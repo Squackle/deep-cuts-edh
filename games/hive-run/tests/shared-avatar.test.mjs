@@ -98,7 +98,7 @@ test("avatar URL contract rejects hostile origins, prefixes, suffixes and malfor
   valid.replace("&format=image","&format=text"),
   valid.replace("&version=art_crop","&version=normal"),
   valid.replace("?exact=","?unused=1&exact="),
-  valid.replace("%2C","%2c"),
+  valid.replaceAll("%2C","%2c"),
   valid+"?extra=1",
   "",null,undefined
  ]){
