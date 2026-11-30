@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {chicagoDay,latestWeekly} from "../scripts/production-health.mjs";
+import {chicagoDay,latestWeekly,accessGuarded,OWNER_PATHS} from "../scripts/production-health.mjs";
 test("puzzle day follows Chicago midnight like the site",()=>{
  assert.equal(chicagoDay(new Date("2026-12-01T05:59:00Z")),"2026-11-30");
  assert.equal(chicagoDay(new Date("2026-12-01T06:01:00Z")),"2026-12-01");
@@ -10,4 +10,10 @@ test("latest weekly report date comes from the weekly sitemap",()=>{
  const xml='<urlset><url><loc>https://x/rescues/2026-11-20</loc></url><url><loc>https://x/rescues/2026-11-27</loc></url></urlset>';
  assert.equal(latestWeekly(xml),"2026-11-27");
  assert.equal(latestWeekly("<urlset></urlset>"),null);
+});
+test("owner pages count as protected only when redirected to Cloudflare Access",()=>{
+ assert.equal(accessGuarded(302,"https://muddy-field-8281.cloudflareaccess.com/cdn-cgi/access/login/x"),true);
+ assert.equal(accessGuarded(200,null),false);
+ assert.equal(accessGuarded(302,"https://evil.example/cloudflareaccess.com/"),false);
+ assert.ok(OWNER_PATHS.includes("/member-operations.html")&&OWNER_PATHS.includes("/api/kofi-diagnostics"));
 });
