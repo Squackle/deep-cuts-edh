@@ -33,7 +33,8 @@ for(const file of menuPages){
  check(JSON.stringify(labels)===JSON.stringify(expected),file+': inconsistent menu: '+labels.join(' / '));
 }
 const html=read('index.html');
-check(html.includes('Four mysteries. <em>Every day.</em>'),'Homepage shows obsolete daily-game total');
+check(html.includes('Hive Run, Mana Heist, Stackbreaker, and four daily puzzles.'),'Homepage Arcade card must name Hive Run, Mana Heist, Stackbreaker, and four daily puzzles');
+check(!html.includes('Four mysteries. <em>Every day.</em>'),'Homepage shows obsolete daily-game total');
 for(const name of ['cold-case','obscurity-ladder','arcane-cipher','conspiracy-board']){
  check(html.includes('href="/games/'+name+'"'),'Missing homepage shortcut: '+name);
  check(exists('games/'+name+'.html'),'Missing playable game: '+name);
