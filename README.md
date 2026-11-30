@@ -77,7 +77,8 @@ Cloudflare Pages Functions (`functions/api/nominations.js`) and D1 store communi
 2. Unzip `deep-cuts-edh.zip`, then upload the **contents** to the repository root. `index.html` must be at root, not within another folder.
 3. In Cloudflare dashboard go to **Workers & Pages** → **Create application** → **Pages** → **Connect to Git** (labels vary).
 4. Link your GitHub account and select the repository.
-5. Framework preset: **None**; build command: `exit 0` or none; output directory: `.` (repository root).
+5. Framework preset: **None**; build command: `node scripts/pages-output.mjs`; output directory: `dist`.
+   The build copies the public site and leaves `src/`, markdown, lockfiles, and tests out of the upload. Pages Functions stay in the repository-root `functions/` directory. Set secret `ARCANE_DAILY_SECRET` before 2026-12-01 00:00 America/Chicago (`wrangler pages secret put ARCANE_DAILY_SECRET`, or Pages → Settings → Variables and Secrets). If it is unset, daily puzzles still generate from a public fallback and the rest of the site keeps working.
 6. Deploy. Each later push to the production branch causes Cloudflare Pages to publish a new version.
 
 This is 100% static. There are no environment variables, API keys, or install commands.

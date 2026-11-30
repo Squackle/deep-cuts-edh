@@ -7,13 +7,17 @@
  // Every main-site game already loads this shared header. Install the lightweight
  // game switcher only on these seven playable routes; no game engine is altered.
  const gameRoute=location.pathname.replace(/\/index\.html$/i,"/").replace(/\.html$/i,"").replace(/\/+$/,"");
+ const assetVersion=document.querySelector('meta[name="dc-asset"]')?.content||"";
+ const withVersion=path=>assetVersion&&!/[?&]v=/.test(path)?path+"?v="+encodeURIComponent(assetVersion):path;
  if(/^\/games\/(?:cold-case|obscurity-ladder|arcane-cipher|conspiracy-board|hive-run|mana-heist|stackbreaker)$/.test(gameRoute)){
   const gameStyles=document.createElement("link");
   gameStyles.rel="stylesheet";
-  gameStyles.href="/arcade-crossgame.css";
+  gameStyles.href=withVersion("/arcade-crossgame.css");
+  gameStyles.media="print";
+  gameStyles.onload=()=>{gameStyles.media="all";gameStyles.onload=null;};
   document.head.append(gameStyles);
   const gameNavigation=document.createElement("script");
-  gameNavigation.src="/arcade-crossgame.js";
+  gameNavigation.src=withVersion("/arcade-crossgame.js");
   gameNavigation.async=true;
   document.head.append(gameNavigation);
  }
@@ -24,7 +28,7 @@
  if(!analyticsExcluded&&
     !document.querySelector('script[src="/site-analytics.js"]')){
   const analytics=document.createElement("script");
-  analytics.src="/site-analytics.js";
+  analytics.src=withVersion("/site-analytics.js");
   analytics.async=true;
   document.head.append(analytics);
  }
@@ -78,12 +82,12 @@
    photo.removeAttribute("src");
    caption.textContent="PROFILE";
    button.title="Sign in or create a Community profile";
-   button.setAttribute("aria-label","Sign in or create your investigator profile");
+   button.setAttribute("aria-label","PROFILE. Sign in or create your investigator profile");
    return;
   }
   caption.textContent="MY PROFILE";
   button.title="Open @"+profile.handle+"'s investigator dossier";
-  button.setAttribute("aria-label","Open @"+profile.handle+"'s investigator profile");
+  button.setAttribute("aria-label","MY PROFILE. Open @"+profile.handle+"'s investigator profile");
   if(typeof profile.avatar!=="string"||!profile.avatar){
    photo.removeAttribute("src");button.classList.remove("has-portrait");
    return;
@@ -238,7 +242,7 @@
   toggle.type="button";
   toggle.setAttribute("aria-controls",nav.id);
   toggle.setAttribute("aria-expanded","false");
-  toggle.setAttribute("aria-label","Open site navigation menu");
+  toggle.setAttribute("aria-label","MENU. Open site navigation menu");
   const glyph=node("span","site-menu-glyph");
   glyph.setAttribute("aria-hidden","true");
   for(let i=0;i<3;i++)glyph.append(node("span"));
@@ -258,7 +262,7 @@
   const setOpen=open=>{
    nav.classList.toggle("site-nav-open",open);
    toggle.setAttribute("aria-expanded",String(open));
-   toggle.setAttribute("aria-label",open?"Close site navigation menu":"Open site navigation menu");
+   toggle.setAttribute("aria-label",open?"CLOSE. Close site navigation menu":"MENU. Open site navigation menu");
    title.textContent=open?"CLOSE":"MENU";
   };
   toggle.addEventListener("click",()=>setOpen(!nav.classList.contains("site-nav-open")));
@@ -356,7 +360,7 @@
   setupSupporterTicker(root);
   button=node("a","header-profile-button");
   button.href=ACCOUNT_URL;
-  button.setAttribute("aria-label","Sign in or create your investigator profile");
+  button.setAttribute("aria-label","PROFILE. Sign in or create your investigator profile");
   button.title="Sign in or create a Community profile";
   const frame=node("span","header-profile-frame");
   placeholder=node("span","header-profile-placeholder");
@@ -377,7 +381,7 @@
   if(root.closest(".site-header")){
    const support=root.querySelector(".header-action")||node("a","header-action");
    support.href="/supporters";
-   support.setAttribute("aria-label","Support Deep Cuts EDH");
+   support.removeAttribute("aria-label");
    support.textContent="SUPPORT THE SITE ↗";
    support.classList.add("site-support-action");
    if(!support.parentElement)root.append(support);
@@ -406,6 +410,9 @@
    document.addEventListener("pointerdown",e=>{if(!menu.contains(e.target))menu.open=false});
    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;trigger.focus()}});
    menu.addEventListener("click",e=>{if(e.target.closest("a"))menu.open=false});
+  }
+  if(typeof document.querySelectorAll==="function"){
+   document.querySelectorAll("a.wordmark, header.lab-header a.brand").forEach(link=>link.removeAttribute?.("aria-label"));
   }
   window.addEventListener("deepcuts:profile-change",event=>{
    requestVersion++;

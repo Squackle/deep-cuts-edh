@@ -1,4 +1,20 @@
 # Cloudflare Pages static responses. API Function headers must be reviewed separately.
+# HTML is revalidated on every visit. Fingerprinted CSS, JS, and brand assets
+# can stay cached; Pages HTML is rewritten with ?v=<CF_PAGES_COMMIT_SHA>.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.mjs
+  Cache-Control: public, max-age=31536000, immutable
+/*.svg
+  Cache-Control: public, max-age=31536000, immutable
+/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

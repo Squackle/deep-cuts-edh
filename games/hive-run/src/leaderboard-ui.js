@@ -8,7 +8,11 @@ export function renderLeaderboard(root,data){
  if(!root)return;
  const doc=root.ownerDocument;root.replaceChildren();
  const entries=Array.isArray(data?.entries)?data.entries.slice(0,10):[];
- if(!entries.length){root.append(el(doc,"p","NO HIGH SCORES YET — BE THE FIRST IN THE HIVE.","board-empty"));return}
+ if(!entries.length){
+  root.append(el(doc,"p","NO HIGH SCORES YET — BE THE FIRST IN THE HIVE.","board-empty"));
+  root.append(el(doc,"p","Guest scores stay on this device until a replay is submitted.","board-empty"));
+  return;
+ }
  for(let i=0;i<entries.length;i++){
   const entry=entries[i],r=el(doc,"div",undefined,"board-row"+(entry.isYou?" is-you":""));
   r.append(el(doc,"span",ordinal(i+1),"rank"));
@@ -33,6 +37,9 @@ export function renderLeaderboard(root,data){
   const score=el(doc,"div",undefined,"board-stat");
   score.append(el(doc,"strong",Number(entry.score||0).toLocaleString("en-US")));
   r.append(score);root.append(r);
+ }
+ if(data?.rulesVersion&&entries.every(entry=>entry.rulesVersion&&entry.rulesVersion!==data.rulesVersion)){
+  root.append(el(doc,"p","Showing verified scores from earlier rules. Current rules are "+data.rulesVersion+".","board-empty"));
  }
 }
 export function renderPersonalBest(root,data,localBest=0){
