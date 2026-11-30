@@ -1,6 +1,7 @@
 // Read-only production health check run by .github/workflows/production-health.yml.
 // Checks: today's two daily puzzles exist (Chicago day, same as the site), and
-// on Saturday/Sunday that a Friday Rescue Report from the last 8 days is listed.
+// on Saturday/Sunday that a Friday Rescue Report from the last 8 days is listed,
+// and that owner-only pages and APIs are behind Cloudflare Access.
 // Prints one line per check and exits 1 if any fail. Never sends personal data.
 const BASE=process.env.HEALTH_BASE||"https://deep-cuts-edh.pages.dev";
 export const chicagoDay=(now=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
@@ -41,8 +42,24 @@ export async function checkHome(){
  try{await get("/");return [{name:"homepage",ok:true,detail:"200"}]}
  catch(e){return [{name:"homepage",ok:false,detail:String(e?.message||e)}]}
 }
+// Owner tools must stay behind Cloudflare Access (issue #108): an anonymous
+// request has to be redirected to the Access sign-in, never served.
+export const OWNER_PATHS=Object.freeze(["/member-operations.html","/member-operations","/diagnostics.html","/diagnostics",
+ "/api/owner-ops","/api/owner-members","/api/kofi-diagnostics","/api/kofi-member-issue"]);
+export const accessGuarded=(status,location)=>(status===302||status===303)&&/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com\//.test(location||"");
+export async function checkOwnerAccess(){
+ const out=[];
+ for(const path of OWNER_PATHS){
+  try{
+   const r=await fetch(BASE+path,{redirect:"manual",headers:{"User-Agent":"deep-cuts-health-check"}});
+   const ok=accessGuarded(r.status,r.headers.get("location"));
+   out.push({name:`owner sign-in ${path}`,ok,detail:ok?"redirects to Access":`HTTP ${r.status}`});
+  }catch(e){out.push({name:`owner sign-in ${path}`,ok:false,detail:String(e?.message||e)})}
+ }
+ return out;
+}
 if(import.meta.url===`file://${process.argv[1]}`){
- const results=[...await checkHome(),...await checkPuzzles(),...await checkWeekly()];
+ const results=[...await checkHome(),...await checkOwnerAccess(),...await checkPuzzles(),...await checkWeekly()];
  for(const r of results)console.log(`${r.ok?"PASS":"FAIL"} ${r.name}: ${r.detail}`);
  process.exitCode=results.every(r=>r.ok)?0:1;
 }
