@@ -2,9 +2,9 @@
 
 This work continues issue #66, Weekly Dispatch. It does not send email, subscribe anybody, change member records, spend money or alter Card Library.
 
-The public /feed.xml Pages Function reads the deployed homepage index.html and includes ONLY the linked public reports in the nav named "Published Commander rescue reports". Publishing a new approved report AND adding it to this homepage published list introduces a new RSS item automatically following deployment. The full canonical report URL is the stable GUID. Editing titles or moving report order cannot change GUID identity.
+The public /feed.xml Pages Function reads the deployed homepage index.html and includes ONLY the linked public reports in the nav named "Published Commander rescue reports". That list contains the original case files and the dated Weekly Rescue Reports. Publishing a new approved report AND adding it to this homepage published list introduces a new RSS item automatically following deployment. The full canonical report URL is the stable GUID. Editing titles or moving report order cannot change GUID identity.
 
-The existing four public reports form the initial feed baseline. The owner must confirm the provider does not email the historical archive as if newly published. No item publication dates are invented (RSS permits omission of pubDate). Malformed, duplicate or empty published listings produce HTTP 503 instead of an empty or misleading feed.
+Weekly items include pubDate for 10:00 America/Chicago on the issue date, because that date is the publication. Original case files still omit pubDate; their first-publication day is not stored, and RSS permits the omission. Adding historical weeklies can look like new items to an email provider that keys off GUID rather than pubDate. Confirm that behavior before relying on subscriber mail. Malformed, duplicate or empty published listings produce HTTP 503 instead of an empty or misleading feed.
 
 This does not automatically discover or publish newly released Commander cards from Scryfall and does not announce randomized Matchmaker suggestions. New reports remain editorially approved.
 

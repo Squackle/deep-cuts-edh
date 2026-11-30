@@ -100,9 +100,13 @@ test('publisher, homepage, dated archive, canonical reports, sitemap and existin
   assert.equal((await reportRoute({params:{week:fixtureDate(14)}})).status,404);
   const feed=await legacyFeedRoute(ctx);assert.equal(feed.status,200);
   const xml=await feed.text(),guid=[...xml.matchAll(/<guid isPermaLink="true">([^<]+)<\/guid>/g)].map(m=>m[1]);
-  assert.equal(guid.length,4);assert.equal(new Set(guid).size,4);
-  assert.ok(guid.every(url=>url.startsWith(root+'/reports/')));
-  assert.doesNotMatch(xml,/\/rescues\/20\d\d-/,'Do not silently add dated articles to the consent-gated subscriber feed');
+  const homeWeeklies=[...new Set([...read('index.html').matchAll(/class="hub-case-link" href="(\/rescues\/20\d\d-\d\d-\d\d)"/g)].map(m=>root+m[1]))];
+  assert.ok(homeWeeklies.length>=5);
+  for(const url of homeWeeklies)assert.ok(guid.includes(url),url);
+  assert.ok(guid.filter(url=>url.startsWith(root+'/reports/')).length>=4);
+  assert.equal(new Set(guid).size,guid.length);
+  assert.ok(!guid.includes(root+'/rescues/'+date),'Unpublished fixture dates stay out of the subscriber feed');
+  assert.match(xml,/<pubDate>[^<]+<\/pubDate>/);
   down=true;
   assert.equal((await onRequestGet()).status,503);
   const fallback=await archiveRoute(ctx);assert.equal(fallback.status,200);

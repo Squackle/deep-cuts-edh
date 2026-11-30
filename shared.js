@@ -22,7 +22,12 @@ export function compactCard(c){
  if(!c)return null;
  return {name:c.name,mana_cost:c.mana_cost||"",cmc:c.cmc||0,type_line:c.type_line||"",oracle_text:c.oracle_text||c.card_faces?.map(x=>x.oracle_text||"").join(" // ")||"",color_identity:c.color_identity||[],produced_mana:c.produced_mana||[],legalities:c.legalities||{},prices:{usd:c.prices?.usd||null},image:c.image_uris?.normal||c.card_faces?.[0]?.image_uris?.normal||"",scryfall_uri:c.scryfall_uri||"",keywords:c.keywords||[]};
 }
-export function cardImage(c){return c.image_uris?.normal||c.card_faces?.find(x=>x.image_uris?.normal)?.image_uris?.normal||""}
+export function cardImage(c,version="normal"){
+ const uris=c?.image_uris||c?.card_faces?.find(x=>x?.image_uris)?.image_uris;
+ if(!uris)return "";
+ const pick=uris[version]||uris.normal||uris.small||"";
+ return typeof pick==="string"?pick:"";
+}
 export function getStoredCard(name){return readDeck().cards.find(x=>normalizedName(x.name)===normalizedName(name))?.card}
 export async function scryfall(url,options={}){
  const response=await fetch(url,{...options,headers:{"Accept":"application/json",...(options.headers||{})}});
