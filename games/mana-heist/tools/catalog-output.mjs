@@ -231,6 +231,14 @@ function validateSnapshot(snapshot){
  if(Object.keys(snapshot.counts_by_type).some(k=>!TYPES.includes(k)))
   throw new Error('Unexpected type count');
 }
+// JSON.stringify already escapes quotes and backslashes; these five characters are only
+// re-encoded as JSON \uXXXX escapes so the file stays inert if ever embedded in HTML.
+const JSON_HTML_ESCAPES=new Map([['<','\\u003c'],['>','\\u003e'],['&','\\u0026'],['\u2028','\\u2028'],['\u2029','\\u2029']]);
+function escapeJsonForHtml(json){
+ let out='';
+ for(const ch of json)out+=JSON_HTML_ESCAPES.get(ch)??ch;
+ return out;
+}
 export async function writeCatalogSnapshot(destination,snapshot){
  if(!(destination instanceof URL)||destination.protocol!=='file:'||destination.host||
     destination.search||destination.hash)throw new Error('Invalid snapshot destination');
@@ -240,9 +248,7 @@ export async function writeCatalogSnapshot(destination,snapshot){
   throw new Error('Snapshot must stay within the game data directory');
  validateSnapshot(snapshot);
  // JSON-only output; escape HTML delimiters as defense in depth if data is viewed in HTML.
- const json=JSON.stringify(snapshot,null,2).replace(/[<>&\u2028\u2029]/g,ch=>({
-  '<':'\\u003c','>':'\\u003e','&':'\\u0026','\u2028':'\\u2028','\u2029':'\\u2029'
- }[ch]));
+ const json=escapeJsonForHtml(JSON.stringify(snapshot,null,2));
  if(Buffer.byteLength(json,'utf8')>MAX_SNAPSHOT_BYTES)throw new Error('Catalog snapshot exceeds byte limit');
  await mkdir(DATA_DIR,{recursive:true});
  const stat=await lstat(DATA_DIR);
