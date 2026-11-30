@@ -86,11 +86,3 @@ jobs:
       - uses: github/codeql-action/analyze@v4
         with:
           category: "/language:javascript-typescript"
-          output: sarif-results
-      - name: Keep SARIF for alert review
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: codeql-sarif
-          path: sarif-results
-          retention-days: 3
