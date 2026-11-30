@@ -21,6 +21,23 @@ async function renderPng(svg,env,request){
  return renderCardPng(svg,loadFont);
 }
 
+export async function onRequestHead({params}){
+ const match=/^(20\d\d-\d\d-\d\d)\.(svg|png)$/.exec(String(params.card||''));
+ if(!match)return notFound();
+ const [,date,format]=match;
+ let report;
+ try{report=await loadReport(date)}
+ catch(error){
+  console.error('Share card report read failed',String(error));
+  return text('Card temporarily unavailable',503,{'Retry-After':'300'});
+ }
+ if(!report||report.date!==date)return notFound();
+ const headers=format==='png'
+  ?{'Content-Type':'image/png','Cache-Control':'public, max-age=86400, s-maxage=86400','X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':'*'}
+  :{'Content-Type':'image/svg+xml; charset=utf-8','Cache-Control':'public, max-age=3600, s-maxage=3600','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'none'",'Access-Control-Allow-Origin':'*'};
+ return new Response(null,{status:200,headers});
+}
+
 export async function onRequestGet({request,env,params,waitUntil}){
  const match=/^(20\d\d-\d\d-\d\d)\.(svg|png)$/.exec(String(params.card||''));
  if(!match)return notFound();

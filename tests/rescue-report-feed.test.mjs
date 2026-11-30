@@ -43,8 +43,19 @@ test('Cloudflare Pages endpoint serves public feed and fails closed on missing a
 test('published entries come from actual public report assets',()=>{
  const publicHomepage=readFileSync('index.html','utf8');
  const entries=extractPublishedRescueReports(publicHomepage);
- assert.ok(entries.length>=4);
- for(const entry of entries)assert.ok(existsSync('.'+entry.path+'.html'),entry.path+' is not a public report asset');
+ assert.ok(entries.length>=9);
+ const weeklies=entries.filter(entry=>/^\/rescues\/20\d\d-\d\d-\d\d$/.test(entry.path));
+ assert.ok(weeklies.length>=5);
+ const rss=renderRescueReportFeed(publicHomepage);
+ for(const entry of weeklies){
+  const url=(origin+entry.path).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  assert.match(rss,new RegExp('<link>'+url+'</link>\\s*<guid isPermaLink="true">'+url+'</guid>\\s*<pubDate>[^<]+</pubDate>'));
+ }
+ for(const entry of entries){
+  if(weeklies.includes(entry))continue;
+  assert.ok(existsSync('.'+entry.path+'.html'),entry.path+' is not a public report asset');
+  assert.equal(entry.pubDate,'');
+ }
 });
 
 test('metadata rejects raw nested, repeated and malformed markup instead of deleting substrings',()=>{

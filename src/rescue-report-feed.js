@@ -1,4 +1,5 @@
 // Published-report RSS derives only from the editorial published archive.
+import {validWeeklyDate} from '../home-weekly-feature.mjs';
 const SITE = 'https://deep-cuts-edh.pages.dev';
 const archivePattern = /<nav\b(?=[^>]*\baria-label=["']Published Commander rescue reports["'])[^>]*>([\s\S]*?)<\/nav>/i;
 const attr = (attrs, name) => attrs.match(new RegExp('\\b' + name + '=["\']([^"\']*)["\']', 'i'))?.[1] || '';
@@ -46,28 +47,43 @@ export function extractPublishedRescueReports(html) {
  for (const match of archive.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
   if (!attr(match[1],'class').split(/\s+/).includes('hub-case-link')) continue;
   const path = decode(attr(match[1],'href'));
-  if (!/^\/reports\/[a-z0-9]+(?:-[a-z0-9]+)*(?![\s\S])/.test(path)) throw new Error('Invalid published case link');
+  const weekly = path.match(/^\/rescues\/(20\d\d-\d\d-\d\d)$/);
+  const staticReport = /^\/reports\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path);
+  if (!staticReport && !(weekly && validWeeklyDate(weekly[1]))) throw new Error('Invalid published case link');
   if (seen.has(path)) throw new Error('Duplicate published report');
   const title = readable(match[2].match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/i)?.[1] || '');
   const excerpt = readable(match[2].match(/<small\b[^>]*>([\s\S]*?)<\/small>/i)?.[1] || '');
   if (!title || title.length > 200 || excerpt.length > 500) throw new Error('Invalid published metadata');
-  reports.push({title,excerpt,path}); seen.add(path);
+  reports.push({title,excerpt,path,pubDate:weekly?weeklyIssuePubDate(weekly[1]):''}); seen.add(path);
  }
  if (!reports.length || reports.length > 100) throw new Error('No valid published reports');
  return reports;
 }
+// Weekly issue dates are the real Friday publication, 10:00 America/Chicago.
+// Static case files have no stored first-publication timestamp, so they omit pubDate.
+export function weeklyIssuePubDate(isoDate){
+ for (let hour=14; hour<=17; hour++){
+  const when=new Date(isoDate+'T'+String(hour).padStart(2,'0')+':00:00Z');
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'}).formatToParts(when);
+  const get=type=>parts.find(part=>part.type===type)?.value;
+  if (get('year')+'-'+get('month')+'-'+get('day')===isoDate && get('hour')==='10') return when.toUTCString();
+ }
+ return new Date(isoDate+'T16:00:00Z').toUTCString();
+}
 export function renderRescueReportFeed(html) {
- const items = extractPublishedRescueReports(html).map(({title,excerpt,path}) => {
+ const items = extractPublishedRescueReports(html).map(({title,excerpt,path,pubDate}) => {
   const url=SITE+path;
-  // Canonical URLs are immutable GUIDs. Avoid fabricating unknown first-publication dates.
+  // Canonical URLs are immutable GUIDs. pubDate is included only when the
+  // homepage link itself is a dated weekly issue.
   return [
    '    <item>',
    '      <title>'+escapeXml(title)+' — Rescue Report | Deep Cuts EDH</title>',
    '      <link>'+escapeXml(url)+'</link>',
    '      <guid isPermaLink="true">'+escapeXml(url)+'</guid>',
+   pubDate?'      <pubDate>'+escapeXml(pubDate)+'</pubDate>':'',
    '      <description>'+escapeDescription(excerpt ? excerpt+'. Read the published Deep Cuts EDH Commander Rescue Report.' : 'Read the published Deep Cuts EDH Commander Rescue Report.')+'</description>',
    '    </item>'
-  ].join('\n');
+  ].filter(Boolean).join('\n');
  }).join('\n');
  return [
   '<?xml version="1.0" encoding="UTF-8"?>',

@@ -78,7 +78,7 @@
 .dc-external-links a:hover{color:#99703c}
 #libraryShareFallback:not([hidden]){display:block;width:100%;max-width:760px;padding:9px 12px;margin-top:10px;border:1px solid #9aad9b;background:#fffefa;color:#284634}
 .tool-page .ornate-panel:has(.dc-library-search)>#libraryStatus{margin:0;padding:12px 22px 3px;font:800 12px ui-sans-serif,system-ui,sans-serif;color:#365c45}
-.tool-page .ornate-panel:has(.dc-library-search)>.retro-caption{padding:0 22px;margin:6px 0;font-size:11px;color:#728171}
+.tool-page .ornate-panel:has(.dc-library-search)>.retro-caption{padding:0 22px;margin:6px 0;font-size:11px;color:#5d7164}
 .tool-page .ornate-panel:has(.dc-library-search)>.library-resource-links{padding:0 22px 18px;font-size:11px}
 @media(max-width:1200px){
  .dc-advanced-row{grid-template-columns:repeat(3,minmax(0,1fr))}

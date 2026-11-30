@@ -109,7 +109,7 @@ test("Library preserves loaded cards and stops malformed or looping pagination, 
   });
   await page.route("**/api/card-inclusion?*",route=>route.fulfill({json:{available:false}}));
   await page.goto(url+"/library",{waitUntil:"domcontentloaded"});
-  await page.locator("#cardGallery h3").first().waitFor();
+  await page.locator("#cardGallery .library-card-title").first().waitFor();
   await page.locator("#loadMore").click();
   await page.waitForFunction(()=>document.querySelectorAll("#cardGallery .library-card").length===2&&document.querySelector("#loadMore").hidden);
   assert.match(await page.locator("#pageStats").textContent(),/Additional results are unavailable/);

@@ -52,7 +52,7 @@ test("Sitemap passes a strict XML parser and contains no stray text or escape se
  for(const [uri,date] of entries){
   const u=new URL(uri);assert.equal(u.origin,origin);assert.equal(u.search,"");assert.equal(u.hash,"");
   assert.equal(u.href,origin+u.pathname);
-  assert.match(date,/^2026-10-(?:13|14|15|16|19|20|26|27)$/);
+  assert.match(date,/^2026-(?:10-(?:13|14|15|16|19|20|26|27)|11-30)$/);
   assert.ok(Date.parse(date+"T00:00:00Z")<=Date.now(),"Future sitemap lastmod");
   assert.ok(!/\/(?:api|admin|diagnostics|member-operations|members|profile)(?:\/|$)/.test(u.pathname));
   assert.ok(!u.pathname.endsWith(".html"));
@@ -62,20 +62,20 @@ test("Sitemap dates reflect source-verified, substantive page changes rather tha
  const rows=new Map([...sitemap.matchAll(/<url>[\s\S]*?<\/url>/g)].map(x=>[x[0].match(/<loc>https:\/\/deep-cuts-edh\.pages\.dev([^<]+)<\/loc>/)?.[1],x[0].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]]));
  // See GitHub source history for launch/major content changes, not today's build time.
  const expected={
-  "/":"2026-10-19", // Matchmaker discovery link and follow.it homepage signup launched
+  "/":"2026-11-30", // Weekly archive, share tags, navigation and Arcade card
   "/games/hive-run/":"2026-10-19", // Dominion 2.0 launch
-  "/games":"2026-10-27", // New verified Arcade Daily/Classic choices, game discoverability and accurate descriptors
+  "/games":"2026-11-30", // Share image and Rescue Report navigation
   "/games/mana-heist/":"2026-10-26", // Owner-authorized unranked beta
   "/games/stackbreaker":"2026-10-20", // Daily board and rankings overhaul (#93)
   "/games/stackbreaker/classic/":"2026-10-27", // Owner-authorized 250-stage first-party Classic promotion
-  "/binder-to-brew":"2026-10-16", // Specialist deckbuilding resource changes
-  "/deep-cut-finder":"2026-10-19", // Matchmaker discovery link integrated
-  "/combos":"2026-10-16", // Specialist handoffs
-  "/library":"2026-10-15", // Artist search and distinct art options
-  "/deck":"2026-10-16", // Broken external deck-tutor destination removed
-  "/community":"2026-10-16", // Rescue Challenge submissions
-  "/nominations":"2026-10-15", // Rescue Board findings and nomination display
-  "/privacy":"2026-10-19" // follow.it newsletter data disclosures
+  "/binder-to-brew":"2026-11-30", // Share tags and Rescue Report navigation
+  "/deep-cut-finder":"2026-11-30", // Share tags and Rescue Report navigation
+  "/combos":"2026-11-30", // Share tags and Rescue Report navigation
+  "/library":"2026-11-30", // Smaller card images, caption contrast, share tags
+  "/deck":"2026-11-30", // Kicker contrast, link underline, share tags
+  "/community":"2026-11-30", // Share tags and Rescue Report navigation
+  "/nominations":"2026-11-30", // Share tags and Rescue Report navigation
+  "/privacy":"2026-11-30" // Share tags and Rescue Report navigation
  };
  for(const [path,date] of Object.entries(expected)){
   assert.equal(rows.get(path),date,"Unverified or stale material lastmod: "+path);

@@ -45,3 +45,102 @@
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
   X-Robots-Tag: noindex, follow
+
+# Static CSS, JS, fonts and images. HTML stays on the platform default
+# (revalidate every time). Middleware appends ?v=<commit> in HTML when
+# CF_PAGES_COMMIT_SHA is present, so a deploy does not wait out this lifetime.
+# These rules do not replace the security headers above.
+/*.css
+  Cache-Control: public, max-age=604800
+/*/*.css
+  Cache-Control: public, max-age=604800
+/*/*/*.css
+  Cache-Control: public, max-age=604800
+/*/*/*/*.css
+  Cache-Control: public, max-age=604800
+/*/*/*/*/*.css
+  Cache-Control: public, max-age=604800
+/*/*/*/*/*/*.css
+  Cache-Control: public, max-age=604800
+/*.js
+  Cache-Control: public, max-age=604800
+/*/*.js
+  Cache-Control: public, max-age=604800
+/*/*/*.js
+  Cache-Control: public, max-age=604800
+/*/*/*/*.js
+  Cache-Control: public, max-age=604800
+/*/*/*/*/*.js
+  Cache-Control: public, max-age=604800
+/*/*/*/*/*/*.js
+  Cache-Control: public, max-age=604800
+/*.mjs
+  Cache-Control: public, max-age=604800
+/*/*.mjs
+  Cache-Control: public, max-age=604800
+/*/*/*.mjs
+  Cache-Control: public, max-age=604800
+/*/*/*/*.mjs
+  Cache-Control: public, max-age=604800
+/*.svg
+  Cache-Control: public, max-age=604800
+/*/*.svg
+  Cache-Control: public, max-age=604800
+/*/*/*.svg
+  Cache-Control: public, max-age=604800
+/*.png
+  Cache-Control: public, max-age=604800
+/*/*.png
+  Cache-Control: public, max-age=604800
+/*/*/*.png
+  Cache-Control: public, max-age=604800
+/*/*/*/*.png
+  Cache-Control: public, max-age=604800
+/*/*/*/*/*.png
+  Cache-Control: public, max-age=604800
+/*/*/*/*/*/*.png
+  Cache-Control: public, max-age=604800
+/*.jpg
+  Cache-Control: public, max-age=604800
+/*/*.jpg
+  Cache-Control: public, max-age=604800
+/*/*/*.jpg
+  Cache-Control: public, max-age=604800
+/*/*/*/*.jpg
+  Cache-Control: public, max-age=604800
+/*.jpeg
+  Cache-Control: public, max-age=604800
+/*/*.jpeg
+  Cache-Control: public, max-age=604800
+/*.webp
+  Cache-Control: public, max-age=604800
+/*/*.webp
+  Cache-Control: public, max-age=604800
+/*/*/*.webp
+  Cache-Control: public, max-age=604800
+/*/*/*/*.webp
+  Cache-Control: public, max-age=604800
+/*/*/*/*/*.webp
+  Cache-Control: public, max-age=604800
+/*/*/*/*/*/*.webp
+  Cache-Control: public, max-age=604800
+/*.gif
+  Cache-Control: public, max-age=604800
+/*/*.gif
+  Cache-Control: public, max-age=604800
+/*.ico
+  Cache-Control: public, max-age=604800
+/*.woff
+  Cache-Control: public, max-age=604800
+/*/*.woff
+  Cache-Control: public, max-age=604800
+/*.woff2
+  Cache-Control: public, max-age=604800
+/*/*.woff2
+  Cache-Control: public, max-age=604800
+/*.ttf
+  Cache-Control: public, max-age=604800
+/*/*.ttf
+  Cache-Control: public, max-age=604800
+/*/*/*.ttf
+  Cache-Control: public, max-age=604800

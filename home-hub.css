@@ -60,7 +60,7 @@
 .hub-reports-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .hub-case-link{display:flex;align-items:center;gap:11px;min-width:0;border:1px solid #d3d7c4;border-radius:4px;background:#fffdf8;padding:13px 11px;color:#2e4333;text-decoration:none}
 .hub-case-link:hover{background:#f0eedf;border-color:#aaaf92}
-.hub-case-number{display:grid;place-items:center;flex:0 0 32px;height:36px;border:1px solid #bdc7b1;background:#e7ede1;color:#5a7256;font:900 10px ui-monospace,monospace}
+.hub-case-number{display:grid;place-items:center;flex:0 0 42px;height:36px;border:1px solid #bdc7b1;background:#e7ede1;color:#5a7256;font:900 9px ui-monospace,monospace;letter-spacing:-.03em}
 .hub-case-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
 .hub-case-copy strong{font:700 13px/1.25 Georgia,serif;color:#2b4334}
 .hub-case-copy small{font:500 10px/1.35 ui-sans-serif,system-ui;color:#758276}
