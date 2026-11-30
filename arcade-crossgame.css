@@ -60,9 +60,14 @@
 }
 /* The Mana Heist tabletop covers the page body while a vault is active. */
 @media(max-width:700px){
+ body.dc-arcade-page .site-header,
+ body.dc-arcade-page header.lab-header{position:static;top:auto}
  body.dc-arcade-page .dc-cross-game{
   position:static;right:auto;bottom:auto;width:min(100% - 24px,28rem);margin:16px auto 8px
  }
+}
+body.dc-arcade-page .site-header .site-supporter-name{
+ display:inline-flex;align-items:center;min-height:24px;padding-block:2px
 }
 body.in-heist .dc-cross-game{
   top:calc(var(--mana-site-header-h,118px) + 8px);bottom:auto

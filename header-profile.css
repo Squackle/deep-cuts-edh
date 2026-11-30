@@ -457,10 +457,7 @@
  outline:3px solid #f5d695;outline-offset:3px;
 }
 
-/* Supporter recognition ribbon. Links stay at least 24px tall for touch. */
-@media(max-width:700px){
- body.dc-arcade-page .site-header,body.dc-arcade-page header.lab-header{position:static;top:auto}
-}
+/* Slim opt-in supporter recognition ribbon; adds only 28px below the header. */
 .site-header .site-supporter-strip{
  border-top:1px solid #36533e;background:linear-gradient(90deg,#17291f,#1e3829 55%,#18291f);
  width:100%;min-height:28px;overflow:hidden;
@@ -478,7 +475,7 @@
 .site-header .site-supporter-group{display:inline-flex;align-items:center;gap:23px;padding-inline-end:23px;flex:none}
 .site-header .site-supporter-unit{display:inline-flex;align-items:center;gap:23px;flex:none}
 .site-header .site-supporter-track.is-scrolling{min-width:0;will-change:transform;animation:site-supporter-roll var(--site-supporter-duration,36s) linear infinite}
-.site-header .site-supporter-name{display:inline-flex;align-items:center;min-height:24px;white-space:nowrap;padding:4px 0;text-shadow:0 0 7px #0004}
+.site-header .site-supporter-name{display:inline-block;white-space:nowrap;padding:5px 0;text-shadow:0 0 7px #0004}
 .site-header .site-supporter-chief{color:#f4d17f}
 .site-header .site-supporter-detective{color:#d5e2e8}
 .site-header .site-supporter-informant{color:#d5a07e}
