@@ -1,5 +1,16 @@
 # D1 retention, staging hygiene and index audit — 2026-10-20
 
+## Update 2026-11-30: owner approved and executed (issue #95)
+
+Logan approved issue #95 on 2026-11-30. What now runs:
+
+- **Retention** (`src/db-retention.js`, called from `functions/_middleware.js`): about 1 in 50 API POSTs schedules one background pass that deletes, 200 rows per table at most, daily limit counters older than **45 days**, device sessions expired more than **30 days** ago and email/recovery challenges expired more than **14 days** ago. Nothing else is touched (no scores, decks, profiles, payments, Ko-fi/Stripe, audit trails or Hive data). It ships with Pages, so no extra Worker, binding or secret. Tests: `tests/db-retention.test.mjs` (cutoffs, year rollover, empty/missing tables, overlapping runs, batch bound).
+- **Indexes**: the four lookups in `db/maintenance-indexes-2026-11-30.sql` were applied to production `deep-cuts-nominations` and the isolated preview community DB. Rollback lines are in the file.
+- **Alerts**: `.github/workflows/production-health.yml` checks the homepage and both daily puzzles every day at 06:40 UTC and the Friday report every Saturday. A failure opens a `production-alert` GitHub issue assigned to the owner (GitHub emails them) and closes it after the next pass.
+- **Backups**: D1 Time Travel is always on for both production databases; the pre-change restore point is 2026-11-30 01:30 UTC.
+- Not done, still owner-gated: schema `CHECK(length())` table rebuilds and moving member/payment tables to a separate D1 (no concrete gap found that justifies the risk).
+
+
 **Status: planning and read-only verification only. NO production D1 cleanup, migration, schema rebuild, staging deletion, data export or secret changes authorized by this document.**
 
 ## Confirmed configuration
@@ -41,7 +52,7 @@ Read-only production `EXPLAIN QUERY PLAN` on 2026-10-20:
 - `community_playtests` queried by `author_id`: **SCAN community_playtests**
 - `community_decks` queried by `commander`: **SCAN community_decks**
 
-These are opportunities, not proof of meaningful latency at current table sizes. See `db/maintenance-indexes-proposed.sql` for four optional named indexes. BEFORE applying: obtain permission for a D1 schema change, compare with actual application WHERE/ORDER BY clauses, capture aggregate data volume (not private rows), rehearse on synthetic staging with `EXPLAIN QUERY PLAN`, confirm cost of extra write amplification, back up DB and verify rollout/rollback. This SQL file is **never imported automatically by Pages or cron**.
+These are opportunities, not proof of meaningful latency at current table sizes. See `db/maintenance-indexes-2026-11-30.sql` for four optional named indexes. BEFORE applying: obtain permission for a D1 schema change, compare with actual application WHERE/ORDER BY clauses, capture aggregate data volume (not private rows), rehearse on synthetic staging with `EXPLAIN QUERY PLAN`, confirm cost of extra write amplification, back up DB and verify rollout/rollback. This SQL file is **never imported automatically by Pages or cron**.
 
 ## Phase D: schema length constraints
 

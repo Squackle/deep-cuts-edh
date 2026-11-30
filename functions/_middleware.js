@@ -4,6 +4,7 @@
  * This avoids client-side flashes, network fetches and tracking for members.
  */
 import {checkAdFree} from "../src/kofi-adfree.js";
+import {maybeScheduleRetention} from "../src/db-retention.js";
 const AD_TAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1885127351876276" crossorigin="anonymous"></script>';
 const AD_PAGES=new Set([
  "/", "/index.html", "/library", "/library.html",
@@ -33,6 +34,7 @@ function decorate(response,path,method){
 export async function onRequest(context){
  const request=context.request;
  const url=new URL(request.url);
+ maybeScheduleRetention(context);
  // The root middleware also runs in front of static assets. A Pages _redirects
  // rule may not execute on Function-served requests, so enforce this here too.
  if((request.method==="GET"||request.method==="HEAD")&&url.pathname==="/games/index.html")
