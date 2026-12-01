@@ -1,4 +1,4 @@
-import {IDEAS,THEMES,COLORS,selectIdeas} from "./matchmaker-core.js";
+import {IDEAS,THEMES,COLORS,SYNERGIES,selectIdeas} from "./matchmaker-core.js";
 const $=id=>document.getElementById(id);
 const node=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=String(txt);if(cls)el.className=cls;return el};
 const prep=()=>({theme:$("mmTheme").value,color:$("mmColor").value,max:$("mmBudget").value});
@@ -60,11 +60,28 @@ function resultCard(pick,index){
  footer.append(node("span",THEMES[pick.theme]||pick.theme));
  if(!pick.matchedTheme)footer.append(node("span","Alternative playstyle"));
  if(card.prices?.usd!=null&&Number.isFinite(Number(card.prices.usd)))footer.append(node("span","Card from $"+Number(card.prices.usd).toFixed(2)+"*"));
- info.append(line,title,theme,why,footer);
+ info.append(line,title,theme,why);
+ // Current Oracle text from the verified Scryfall record, so the pitch can be checked.
+ const oracle=String(card.oracle_text||"").trim();
+ if(oracle){const d=node("details",undefined,"mm-oracle");d.append(node("summary","WHAT THE CARD SAYS"),node("p",oracle.length>700?oracle.slice(0,699)+"…":oracle));info.append(d)}
+ const synergies=SYNERGIES[card.name]||[];
+ if(synergies.length){
+  const box=node("div",undefined,"mm-synergies");box.append(node("h4","KEY SYNERGIES"));
+  const list=node("ul");
+  for(const [name,reason] of synergies){
+   const li=node("li");const a=node("a",name+" ↗");
+   a.href="https://scryfall.com/search?q="+encodeURIComponent('!"'+name+'"');a.target="_blank";a.rel="noopener noreferrer";
+   li.append(a,node("span"," "+reason));list.append(li);
+  }
+  box.append(list,node("p","Starting points, not a decklist.","mm-synergy-note"));info.append(box);
+ }
+ info.append(footer);
  const buttons=node("div",undefined,"mm-card-links");
  buttons.append(profileLink(card.name));
  const share=node("a","MAKE A SHAREABLE CASE FILE ↗","mm-link mm-muted");
  share.href="/case-file?commander="+encodeURIComponent(card.name);buttons.append(share);
+ const library=node("a","FIND IN CARD LIBRARY ↗","mm-link mm-muted");
+ library.href="/library?q="+encodeURIComponent(card.name);buttons.append(library);
  const scryfall=outbound(card.scryfall_uri);
  if(scryfall){const a=node("a","CHECK CARD ↗","mm-link mm-muted");a.href=scryfall;a.target="_blank";a.rel="noopener noreferrer";buttons.append(a)}
  info.append(buttons);item.append(art,info);return item;
