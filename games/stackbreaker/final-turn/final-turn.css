@@ -1,0 +1,10 @@
+/* Stackbreaker Final Turn — main-site shell only; game CSS is isolated inside play.html. */
+.sb-final-main .sb-final-hero{padding-bottom:16px}
+.sb-final-main .sb-final-hero h1{margin-bottom:12px}
+.sb-final-main .sb-final-hero p{max-width:840px}
+.sb-final-stage{width:min(1600px,calc(100% - 24px));margin:12px auto 26px;padding:5px;background:#071214;border:1px solid #b9aa87;box-shadow:0 12px 24px #332c201d}
+#finalGame{width:100%;height:min(1100px,140svh);min-height:900px;display:block;border:0;background:#071214}
+.sb-final-guide{margin-bottom:34px}
+.sb-final-main :is(a,button):focus-visible{outline:3px solid #ac7533;outline-offset:3px}
+@media(max-width:640px){.sb-final-main .sb-final-hero{padding-bottom:9px}.sb-final-stage{width:calc(100% - 10px);padding:2px;margin-top:8px}#finalGame{min-height:1250px}.sb-final-guide{padding-inline:3px}}
+@media(prefers-reduced-motion:reduce){.sb-final-main *{scroll-behavior:auto}}
