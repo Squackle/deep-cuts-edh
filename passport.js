@@ -1,4 +1,5 @@
 import {state} from "./community.js";
+import {verifiedMilestones,deviceMilestones} from "./passport-milestones.js";
 const $=id=>document.getElementById(id);
 const node=(tag,value,cls)=>{const el=document.createElement(tag);if(value!=null)el.textContent=String(value);if(cls)el.className=cls;return el};
 const card=(name,value)=>{const box=node("div",null,"passport-stat");box.append(node("strong",String(value)),node("span",name));return box};
@@ -49,15 +50,45 @@ function renderAwards(awards,results){
   awards.append(item);
  }
 }
+const dateText=d=>d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+function renderMilestones(box,passport){
+ const list=verifiedMilestones(passport);
+ if(!list)throw Error("Verified milestone data was unavailable.");
+ box.replaceChildren();
+ for(const m of list){
+  const item=node("article",null,"passport-milestone"+(m.tier?" is-earned":""));
+  const head=node("div",null,"passport-milestone-head");
+  head.append(node("strong",m.title),node("span",m.tier?m.tier+" · tier "+m.tierIndex+" of "+m.tiers:"Not started",m.tier?"passport-tier":"passport-tier is-locked"));
+  item.append(head,node("p",m.description,"passport-milestone-desc"));
+  const bar=node("div",null,"passport-progress");
+  bar.setAttribute("role","progressbar");bar.setAttribute("aria-valuemin","0");bar.setAttribute("aria-valuemax","100");bar.setAttribute("aria-valuenow",String(m.percent));
+  bar.setAttribute("aria-label",m.title+" progress");
+  const fill=node("span");fill.style.width=m.percent+"%";bar.append(fill);item.append(bar);
+  item.append(node("small",m.next===null?m.count+" "+m.unit+" · every tier reached":m.count+" "+m.unit+" · "+m.remaining+" more for "+(m.tier?"the next tier":"your first tier")+" ("+m.next+")"));
+  if(m.earnedAt)item.append(node("small","First earned "+dateText(m.earnedAt),"passport-earned"));
+  box.append(item);
+ }
+}
+function renderDevice(box){
+ if(!box)return;
+ let items=[];try{items=deviceMilestones(window.localStorage)}catch{}
+ box.replaceChildren();
+ for(const m of items){
+  const a=node("a",null,"passport-device-item");a.href=m.link;
+  a.append(node("strong",String(m.count)),node("span",m.title));
+  box.append(a);
+ }
+}
 async function refresh(){
- const p=state.me,stats=$("passportStats"),awards=$("passportAwards"),status=$("passportStatus");
+ const p=state.me,stats=$("passportStats"),awards=$("passportAwards"),status=$("passportStatus"),milestones=$("passportMilestones");
+ renderDevice($("passportDevice"));
  if(!stats||!awards||!status)return;
  // pageshow and the profile event may arrive together; share the pending read.
  if(p&&active?.profile===p)return;
  const seq=++nonce;
  active?.controller.abort();active=null;
  // Never display the previous investigator's numbers while a new read is pending.
- stats.replaceChildren();awards.replaceChildren();
+ stats.replaceChildren();awards.replaceChildren();milestones?.replaceChildren();
  if(!p){status.textContent="Sign in to see your field records.";return}
  const controller=new AbortController();
  active={profile:p,controller};
@@ -73,11 +104,13 @@ async function refresh(){
   let statsOk=false,awardsOk=false;
   if(passport.status==="fulfilled"){
    try{renderStats(stats,passport.value);statsOk=true}catch{/* unavailable, not zero */}
+   if(statsOk&&milestones){try{renderMilestones(milestones,passport.value)}catch{milestones.replaceChildren(node("p","Milestones are temporarily unavailable.","cm-note"))}}
   }
   if(results.status==="fulfilled"){
    try{renderAwards(awards,results.value);awardsOk=true}catch{/* unavailable, not zero */}
   }
   if(!statsOk)stats.append(node("p","Verified statistics are temporarily unavailable.","cm-note"));
+  if(!statsOk&&milestones)milestones.append(node("p","Milestones are temporarily unavailable.","cm-note"));
   if(!awardsOk)awards.append(node("p","Verified game awards are temporarily unavailable.","cm-note"));
   status.textContent=statsOk&&awardsOk?"Passport updated from existing saved and verified records."
    :statsOk||awardsOk?"Some verified records are temporarily unavailable. Available records are shown below."

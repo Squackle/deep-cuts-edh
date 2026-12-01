@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {launchBrowser} from "./helpers/browser.mjs";
 
 const source=readFileSync(new URL("../passport.js",import.meta.url),"utf8");
+const milestonesSource=readFileSync(new URL("../passport-milestones.js",import.meta.url),"utf8");
 const stats=n=>({verifiedSource:true,games:{daily:[{completed:n,won:1}],arcane:[]},community:{publishedDecks:2,challengeEntries:0,visibleContributions:1,playtests:0}});
 test("Passport retains available verified sections, deduplicates pending refresh and clears stale investigator records",{timeout:45000},async()=>{
  let browser,release,bobStarted;
@@ -16,8 +17,9 @@ test("Passport retains available verified sections, deduplicates pending refresh
   let current="Alice",counts={};
   await page.route("http://passport.test/**",async route=>{
    const u=new URL(route.request().url());
-   if(u.pathname==="/")return route.fulfill({contentType:"text/html",body:'<!doctype html><div id="passportStatus"></div><div id="passportStats"></div><div id="passportAwards"></div><script type="module" src="/passport.js"></script>'});
+   if(u.pathname==="/")return route.fulfill({contentType:"text/html",body:'<!doctype html><div id="passportStatus"></div><div id="passportStats"></div><div id="passportAwards"></div><div id="passportMilestones"></div><div id="passportDevice"></div><script type="module" src="/passport.js"></script>'});
    if(u.pathname==="/passport.js")return route.fulfill({contentType:"application/javascript",body:source});
+   if(u.pathname==="/passport-milestones.js")return route.fulfill({contentType:"application/javascript",body:milestonesSource});
    if(u.pathname==="/community.js")return route.fulfill({contentType:"application/javascript",body:'export const state={me:null,key:""};'});
    if(u.pathname==="/api/community"||u.pathname==="/api/daily-games"){
     const handle=u.searchParams.get("handle")||current;
@@ -43,6 +45,11 @@ test("Passport retains available verified sections, deduplicates pending refresh
   await page.getByText("Alice award",{exact:true}).waitFor();
   assert.equal(await page.locator("#passportStats .passport-stat strong").first().textContent(),"7");
   assert.equal(counts["Alice/api/community"],1);
+  const regular=page.locator("#passportMilestones .passport-milestone").filter({hasText:"Field Regular"});
+  assert.match(await regular.textContent(),/Silver · tier 2 of 4/);
+  assert.match(await regular.textContent(),/7 daily puzzles finished · 23 more for the next tier \(30\)/);
+  assert.equal(await page.locator("#passportMilestones .passport-milestone").count(),6);
+  assert.equal(await page.locator("#passportDevice .passport-device-item").count(),3);
   assert.equal(counts["Alice/api/daily-games"],1);
   await switchTo("Bob");
   await bobPending;
