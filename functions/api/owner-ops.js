@@ -4,6 +4,8 @@ import {ownerAuth} from "../../src/owner-access.js";
 import {reply,random} from "../../src/member-auth.js";
 import {readOwnerCapacity} from "../../src/owner-capacity.js";
 import {countPresence} from "./site-presence.js";
+import {loadArchive} from "../../src/weekly-rescue-archive.js";
+import {composeWeeklyDispatch} from "../../src/weekly-dispatch-issue.js";
 
 const error=(message,status=400)=>reply({error:message},status);
 const query=async(db,sql,...params)=>(await db.prepare(sql).bind(...params).all()).results||[];
@@ -18,6 +20,15 @@ const select={
  },
 
  capacity:async(_db,env)=>readOwnerCapacity(env),
+ // Weekly Dispatch (#66): read-only preview composed from published reports.
+ // No subscriber data, no send. follow.it delivers new reports from /feed.xml.
+ dispatch:async()=>{
+  const {reports,unavailable}=await loadArchive();
+  const d=composeWeeklyDispatch({reports,archiveUnavailable:unavailable});
+  return {dispatch:{ok:d.ok,reason:d.reason||null,sendReady:Boolean(d.sendReady),warnings:d.warnings,lead:d.lead||null,sources:d.sources,
+   subject:d.rendered?.subject||null,html:d.rendered?.html||null,text:d.rendered?.text||null,
+   delivery:{provider:"follow.it (free)",feed:"https://deep-cuts-edh.pages.dev/feed.xml",signup:"https://deep-cuts-edh.pages.dev/subscribe",automaticCustomSends:false}}};
+ },
  overview:async(db)=>({stats:await first(db,`SELECT
     (SELECT COUNT(*) FROM nominations WHERE status='pending') AS nominations,
     (SELECT COUNT(*) FROM community_reports WHERE status='pending') AS reports,
