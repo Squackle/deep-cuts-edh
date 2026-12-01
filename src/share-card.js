@@ -74,6 +74,56 @@ export function rescueCardModel(report){
  };
 }
 
+/* Public card model for a published community deck. All community decks are
+ * public by design (the /community?deck=<id> page shows them to anyone); only
+ * the title, commander, version and author handle are read. Never the list
+ * content, owner id, drafts or any account field. */
+export const DECK_ID=/^[a-f0-9]{32}$/;
+export function deckCardModel(deck){
+ if(!deck||typeof deck!=='object'||!DECK_ID.test(String(deck.id||''))||!deck.title||!deck.commander)
+  throw Error('Not a published community deck');
+ const id=deck.id,title=cleanText(deck.title,60)||'Untitled deck',commander=cleanText(deck.commander,70);
+ const handle=cleanText(deck.handle,24).replace(/[^A-Za-z0-9_.-]/g,'');
+ const version=Number.isInteger(Number(deck.version))&&Number(deck.version)>0?Number(deck.version):1;
+ const path=`/community?deck=${id}`;
+ return {
+  kind:'deck',
+  kicker:`COMMUNITY DECK · VERSION ${version}`,
+  title,subtitle:`Commander: ${commander}`,
+  blurb:handle?`Brewed by @${handle}. Open the full list, version history and playtest discussion on Deep Cuts EDH.`:'Open the full list, version history and playtest discussion on Deep Cuts EDH.',
+  footer:'COMMUNITY BREW',
+  path,url:SITE_ORIGIN+path,
+  imagePath:`/share/decks/${id}.svg?v=${CARD_VERSION}`,
+  pngPath:`/share/decks/${id}.png?v=${CARD_VERSION}`,
+  alt:`Deep Cuts EDH community deck card: ${title}, led by ${commander}`
+ };
+}
+
+/* Public card model for an ACTIVE Rescue Challenge (already passed through
+ * publicChallenge(), so featured-case titles are canonical, never client data). */
+export const CHALLENGE_ID=/^[a-z0-9-]{3,48}$/;
+const challengeDate=v=>{const m=/^(20\d\d-\d\d-\d\d)/.exec(String(v||''));return m?m[1]:''};
+export function challengeCardModel(ch,{entrants=0}={}){
+ if(!ch||typeof ch!=='object'||!CHALLENGE_ID.test(String(ch.id||''))||!ch.title||!ch.commander)
+  throw Error('Not a published Rescue Challenge');
+ const open=ch.format==='open';
+ const title=cleanText(ch.title,60),commander=cleanText(ch.commander,70);
+ const count=Math.max(0,Math.floor(Number(entrants)||0));
+ const closes=challengeDate(ch.closes_at);
+ const path=`/community?challenge=${ch.id}`;
+ return {
+  kind:'challenge',
+  kicker:open?'RESCUE CHALLENGE · OPEN BUILD':'RESCUE CHALLENGE · FEATURED CASE',
+  title,subtitle:open?'Any published Commander deck may enter':`Build around ${commander}`,
+  blurb:`${count} ${count===1?'entry':'entries'} so far${closes?`. Entries close ${closes} (UTC)`:''}. Publish a deck, enter it and vote on Deep Cuts EDH.`,
+  footer:'COMMUNITY CHALLENGE',
+  path,url:SITE_ORIGIN+path,
+  imagePath:`/share/challenges/${ch.id}.svg?v=${CARD_VERSION}`,
+  pngPath:`/share/challenges/${ch.id}.png?v=${CARD_VERSION}`,
+  alt:`Deep Cuts EDH Rescue Challenge card: ${title}`
+ };
+}
+
 const tspans=(lines,x,lineHeight)=>lines.map((l,i)=>`<tspan x="${x}" dy="${i?lineHeight:0}">${xml(l)}</tspan>`).join('');
 
 // Only a base64 JPEG/PNG data URI (built server-side from a verified Scryfall

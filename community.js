@@ -417,7 +417,7 @@ async function boot(){
   await loadHome();
   const p=new URL(location.href).searchParams;
   if(p.has("case")&&["chainer-dementia-master","alena-and-gilanra","commander-mustard","ekthi-contaminator-priest"].includes(p.get("case")))state.caseSlug=p.get("case");
-  const tab=p.has("deck")||p.has("publish")?"decks":p.has("profile")?"network":p.has("evidence")?"evidence":location.hash.slice(1)||"cases";
+  const tab=p.has("deck")||p.has("publish")?"decks":p.has("challenge")?"challenge":p.has("profile")?"network":p.has("evidence")?"evidence":location.hash.slice(1)||"cases";
   setTab(["cases","decks","challenge","lab","network","evidence","compare","reputation"].includes(tab)?tab:"cases");
   if(p.has("profile")){$("profileSearch").value=p.get("profile");showProfile(p.get("profile"))}
   if(p.has("deck")){const id=p.get("deck");if(/^[a-f0-9]{32}$/.test(id))window.DeepCutsOpenDeck?.(id)}
