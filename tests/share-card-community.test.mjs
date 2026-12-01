@@ -28,7 +28,7 @@ test("Deck card model reads only public fields and escapes hostile titles",()=>{
  assert.equal(m.url,"https://deep-cuts-edh.pages.dev/community?deck="+DECK);
  assert.equal(m.pngPath,`/share/decks/${DECK}.png?v=${CARD_VERSION}`);
  const svg=cardSvg(m);
- assert.doesNotMatch(svg,/<script>|owner-secret|example\.com|secret/);
+ assert.doesNotMatch(svg,/<script|owner-secret|example\.com|secret/i);
  assert.match(svg,/&lt;script&gt;/);
  assert.match(svg,/@brewer_1/);
  assert.throws(()=>deckCardModel({id:"../etc",title:"x",commander:"y"}),/Not a published/);
