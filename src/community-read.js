@@ -13,18 +13,20 @@ export async function communityRead(req,db){
   if(!a)return fail("Sign in to view your Investigator Passport.",401);
   const id=a.id;
   const [daily,arcane,decks,entries,comments,playtests]=await Promise.all([
-   db.prepare("SELECT game,COUNT(*) AS completed,SUM(CASE WHEN won=1 THEN 1 ELSE 0 END) AS won FROM daily_game_runs WHERE profile_id=? AND finished_at IS NOT NULL GROUP BY game").bind(id).all(),
-   db.prepare("SELECT game,COUNT(*) AS completed,SUM(CASE WHEN won=1 THEN 1 ELSE 0 END) AS won FROM daily_arcane_runs WHERE profile_id=? AND finished_at IS NOT NULL GROUP BY game").bind(id).all(),
-   db.prepare("SELECT COUNT(*) AS n FROM community_decks WHERE owner_id=?").bind(id).first(),
-   db.prepare("SELECT COUNT(*) AS n FROM community_entries WHERE member_id=?").bind(id).first(),
-   db.prepare("SELECT COUNT(*) AS n FROM community_comments WHERE author_id=? AND status='visible'").bind(id).first(),
-   db.prepare("SELECT COUNT(*) AS n FROM community_playtests WHERE author_id=?").bind(id).first()
+   db.prepare("SELECT game,COUNT(*) AS completed,SUM(CASE WHEN won=1 THEN 1 ELSE 0 END) AS won,MIN(finished_at) AS first_completed,MIN(CASE WHEN won=1 THEN finished_at END) AS first_won FROM daily_game_runs WHERE profile_id=? AND finished_at IS NOT NULL GROUP BY game").bind(id).all(),
+   db.prepare("SELECT game,COUNT(*) AS completed,SUM(CASE WHEN won=1 THEN 1 ELSE 0 END) AS won,MIN(finished_at) AS first_completed,MIN(CASE WHEN won=1 THEN finished_at END) AS first_won FROM daily_arcane_runs WHERE profile_id=? AND finished_at IS NOT NULL GROUP BY game").bind(id).all(),
+   db.prepare("SELECT COUNT(*) AS n,MIN(created_at) AS first FROM community_decks WHERE owner_id=?").bind(id).first(),
+   db.prepare("SELECT COUNT(*) AS n,MIN(created_at) AS first FROM community_entries WHERE member_id=?").bind(id).first(),
+   db.prepare("SELECT COUNT(*) AS n,MIN(created_at) AS first FROM community_comments WHERE author_id=? AND status='visible'").bind(id).first(),
+   db.prepare("SELECT COUNT(*) AS n,MIN(created_at) AS first FROM community_playtests WHERE author_id=?").bind(id).first()
   ]);
   return send({
    games:{daily:daily.results||[],arcane:arcane.results||[]},
    community:{publishedDecks:Number(decks?.n||0),challengeEntries:Number(entries?.n||0),visibleContributions:Number(comments?.n||0),playtests:Number(playtests?.n||0)},
+   // Date of the first stored record per category (read-only; no award table).
+   firsts:{publishedDecks:decks?.first||null,challengeEntries:entries?.first||null,visibleContributions:comments?.first||null,playtests:playtests?.first||null},
    verifiedSource:true,
-   note:"These are already verified or stored records. Commander discoveries are not yet tracked."
+   note:"Milestones are computed from these stored records on every read, so refreshing or replaying cannot award anything twice."
   });
  }
  if(action==="profile"){
