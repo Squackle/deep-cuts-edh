@@ -17,7 +17,7 @@ test("Passport retains available verified sections, deduplicates pending refresh
   let current="Alice",counts={};
   await page.route("http://passport.test/**",async route=>{
    const u=new URL(route.request().url());
-   if(u.pathname==="/")return route.fulfill({contentType:"text/html",body:'<!doctype html><div id="passportStatus"></div><div id="passportStats"></div><div id="passportAwards"></div><div id="passportMilestones"></div><div id="passportDevice"></div><script type="module" src="/passport.js"></script>'});
+   if(u.pathname==="/")return route.fulfill({contentType:"text/html",body:'<!doctype html><div id="passportStatus"></div><div id="passportStats"></div><div id="passportAwards"></div><script type="module" src="/passport.js"></script>'});
    if(u.pathname==="/passport.js")return route.fulfill({contentType:"application/javascript",body:source});
    if(u.pathname==="/passport-milestones.js")return route.fulfill({contentType:"application/javascript",body:milestonesSource});
    if(u.pathname==="/community.js")return route.fulfill({contentType:"application/javascript",body:'export const state={me:null,key:""};'});

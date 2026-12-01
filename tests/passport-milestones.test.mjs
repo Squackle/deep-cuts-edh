@@ -59,5 +59,5 @@ test("Passport stays read-only: no writes, no award table, device data never upl
  const server=readFileSync("src/community-read.js","utf8");
  const block=server.slice(server.indexOf('action==="passport"'),server.indexOf('action==="profile"'));
  assert.doesNotMatch(block,/INSERT|UPDATE|DELETE/i);
- assert.match(readFileSync("profile.html","utf8"),/id="passportMilestones"[\s\S]*id="passportDevice"/);
+ assert.match(readFileSync("passport.js","utf8"),/m\.id="passportMilestones"[\s\S]*d\.id="passportDevice"/);
 });

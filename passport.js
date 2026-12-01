@@ -79,7 +79,20 @@ function renderDevice(box){
   box.append(a);
  }
 }
+// The milestone sections are added next to the existing awards list, so the
+// shared profile page template does not need to change.
+function ensureSections(){
+ const awards=$("passportAwards");
+ if(!awards||$("passportMilestones"))return;
+ const h=node("h4","Verified Milestones","passport-subhead");
+ const m=node("div",null,"passport-milestones");m.id="passportMilestones";
+ const h2=node("h4","On This Device ","passport-subhead");h2.append(node("small","not verified · never uploaded","passport-unverified"));
+ const d=node("div",null,"passport-device");d.id="passportDevice";
+ const note=node("p","Verified milestones are worked out from your saved records each time you open this page, so nothing can be earned twice. Device counts come only from this browser and are not part of your verified record.","cm-note passport-notice");
+ awards.after(h,m,h2,d,note);
+}
 async function refresh(){
+ ensureSections();
  const p=state.me,stats=$("passportStats"),awards=$("passportAwards"),status=$("passportStatus"),milestones=$("passportMilestones");
  renderDevice($("passportDevice"));
  if(!stats||!awards||!status)return;
