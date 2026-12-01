@@ -25,12 +25,32 @@ function saveStorage(key,data){
  try{localStorage.setItem(key,JSON.stringify(data))}catch{}
 }
 const encoded=x=>encodeURIComponent(x);
-function image(name){
+function cdnUrl(value){
+ try{const u=new URL(value);return u.protocol==="https:"&&u.hostname==="cards.scryfall.io"?u.href:""}catch{return ""}
+}
+function portrait(name){
+ if(state?.portraits?.[name])return state.portraits[name];
+ if(state?.solution?.name===name)return state.solution;
+ const rows=[...(Array.isArray(state?.solution)?state.solution:[]),...(state?.cards||[])];
+ return rows.find(card=>card?.name===name)||null;
+}
+function artUrl(name,size){
+ const card=typeof name==="object"?name:portrait(name)||{};
+ if(size==="normal")return cdnUrl(card.normal)||cdnUrl(card.art)||cdnUrl(card.small);
+ return cdnUrl(card.small)||cdnUrl(card.art);
+}
+function legacyImage(name,version){
+ return "https://api.scryfall.com/cards/named?exact="+encoded(name)+"&format=image&version="+version;
+}
+function image(card){
+ const name=typeof card==="string"?card:card.name;
  const img=el("img","games-card-art");
  img.alt="Card art: "+name;img.loading="lazy";img.decoding="async";
  img.referrerPolicy="no-referrer";
- img.src="https://api.scryfall.com/cards/named?exact="+encoded(name)+"&format=image&version=art_crop";
- img.addEventListener("error",()=>{img.hidden=true;img.parentElement.classList.add("games-no-art")});
+ const src=artUrl(card,"small")||(name?legacyImage(name,"small"):"");
+ if(!src){img.hidden=true;return img}
+ img.src=src;
+ img.addEventListener("error",()=>{img.hidden=true;img.parentElement?.classList.add("games-no-art")});
  return img;
 }
 function appendLink(host,title,url){
@@ -69,7 +89,7 @@ function showCardPreview(name,anchor,pinned=false){
  previewSource=anchor;previewPinned=pinned;
  anchor.setAttribute("aria-expanded","true");
  const img=panel.querySelector("img");
- const src="https://api.scryfall.com/cards/named?exact="+encoded(name)+"&format=image&version=normal";
+ const src=artUrl(name,"normal")||("https://api.scryfall.com/cards/named?exact="+encoded(name)+"&format=image&version=normal");
  if(img.getAttribute("src")!==src){panel.classList.remove("games-card-preview-error");img.alt="Full Magic card preview: "+name;img.src=src}
  panel.hidden=false;
  const rect=anchor.getBoundingClientRect();
@@ -111,13 +131,7 @@ function fullUrl(){
 async function request(method,action,params={}){
  let url=new URL("/api/daily-games",location.origin);
  const opts={method,credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}};
- // Match the Field Network's optional temporary login, not only its
- // 90-day HttpOnly device cookie. Never persist a new credential.
- let profileKey="";
- try{
-  const candidate=sessionStorage.getItem("dc-profile-key")||localStorage.getItem("dc-profile-key")||"";
-  if(/^dcprofile1_[a-f0-9]{32}_[a-f0-9]{64}$/.test(candidate))profileKey=candidate;
- }catch{}
+ const profileKey=globalThis.deepCutsReadProfileKey?globalThis.deepCutsReadProfileKey():"";
  if(profileKey)opts.headers.Authorization="Bearer "+profileKey;
  if(method==="GET"){
   url.searchParams.set("action",action);
@@ -128,13 +142,7 @@ async function request(method,action,params={}){
   opts.headers["Content-Type"]="application/json";
   opts.body=JSON.stringify({action,game,mode:practice?"practice":"daily",seed,day:state?.day,...params});
  }
- let r=await fetch(url,opts);
- // An expired old browser key must not mask a still-valid secure device cookie.
- // The first 401 cannot have completed a game move.
- if(r.status===401&&profileKey){
-  delete opts.headers.Authorization;
-  r=await fetch(url,opts);
- }
+ const r=globalThis.deepCutsFetchRetry?await globalThis.deepCutsFetchRetry(url,opts,profileKey):await fetch(url,opts);
  let v;try{v=await r.json()}catch{throw Error("The puzzle server returned an unexpected response. Try refreshing.")}
  if(!r.ok)throw Error(v.error||"Couldn't reach today's game. Try again.");
  return v;
@@ -198,10 +206,21 @@ async function loadGame(){
   if(host)host.replaceChildren(el("p","games-muted","Unable to load the daily case. Try again shortly."));
  }finally{working=false}
 }
-function dateChicago(){
- const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
- const find=k=>parts.find(p=>p.type===k)?.value||"";
- return find("year")+"-"+find("month")+"-"+find("day");
+function dateChicago(at=new Date()){
+ return globalThis.deepCutsChicagoDate(at);
+}
+async function publishResult(value){
+ const mobile=window.matchMedia?.("(max-width: 700px)").matches;
+ if(mobile&&navigator.share){
+  try{await navigator.share({text:value});announce("Shared your spoiler-free result.");return}catch(error){if(error?.name==="AbortError")return}
+ }
+ try{
+  await navigator.clipboard.writeText(value);
+  announce("Copied! Share your result without revealing the answer.");
+ }catch{
+  const area=el("textarea","games-copy-fallback");area.value=value;
+  document.querySelector(".games-result-actions")?.append(area);area.select();announce("Select and copy your result from the text box.");
+ }
 }
 function shareText(){
  const name=gameNames[game],done=state.finished;
@@ -213,16 +232,7 @@ function shareText(){
 function resultActions(){
  const footer=el("div","games-result-actions");
  const share=el("button","games-button games-button-primary","COPY SPOILER-FREE RESULT");
- share.type="button";share.addEventListener("click",async()=>{
-  const value=shareText();
-  try{
-   await navigator.clipboard.writeText(value);
-   announce("Copied! Share your result without revealing the answer.");
-  }catch{
-   const area=el("textarea","games-copy-fallback");area.value=value;
-   footer.append(area);area.select();announce("Select and copy your result from the text box.");
-  }
- });
+ share.type="button";share.addEventListener("click",()=>publishResult(shareText()));
  footer.append(share);
  const play=el("button","games-button games-button-quiet","TRY A PRACTICE PUZZLE ↗");
  play.type="button";play.addEventListener("click",startPractice);footer.append(play);
@@ -254,7 +264,8 @@ async function submitColdGuess(name,button){
   const previous=state.attempts||[];
   const result=await request("POST","guess",{guess:name,history:previous});
   state={...state,...result};
-  if(practice||!state.authenticated)saveStorage(storageKey("cold",practice?"practice":state.day),{day:state.day,attempts:state.attempts});
+  if(practice||!state.authenticated)saveStorage(storageKey("cold",practice?"practice":state.day),{day:state.day,attempts:state.attempts,finished:!!state.finished,won:!!state.won});
+  if(!practice&&state.won)globalThis.deepCutsRecordGuestWin?.(localStorage,"cold",state.day);
   renderCold();updateArcadeJourney();
   const counter=$("gamesProgress");
   if(counter)counter.textContent=state.finished?"CASE CLOSED":"GUESS "+Math.min(5,(state.attempts?.length||0)+1)+" OF 5";
@@ -330,9 +341,16 @@ function renderCold(){
 function move(listIndex,change){
  const other=listIndex+change;
  if(other<0||other>=list.length)return;
+ const name=list[listIndex].name;
  [list[listIndex],list[other]]=[list[other],list[listIndex]];
- renderLadder();const row=$("ladderRow"+other);
- row?.querySelector("button")?.focus();
+ renderLadder();
+ const row=$("ladderRow"+other);
+ const direction=change<0?"up":"down";
+ const same=row?.querySelector('button[data-move="'+direction+'"]:not(:disabled)');
+ const fallback=row?.querySelector(".games-move:not(:disabled)");
+ (same||fallback)?.focus();
+ const place=other===0?"least used":other===list.length-1?"most used":"position "+(other+1)+" of "+list.length;
+ announce("Moved "+name+" "+direction+" to "+place+".");
 }
 function renderLadder(){
  const host=$("gameArea");host.replaceChildren();
@@ -380,6 +398,7 @@ function renderLadder(){
   for(const [label,direction] of [["↑",-1],["↓",1]]){
    const btn=el("button","games-move",label);btn.type="button";
    btn.disabled=index+direction<0||index+direction>=list.length;
+   btn.dataset.move=direction<0?"up":"down";
    btn.setAttribute("aria-label","Move "+c.name+(direction<0?" up":" down"));
    btn.addEventListener("click",()=>move(index,direction));controls.append(btn);
   }
@@ -393,11 +412,23 @@ function renderLadder(){
    const r=await request("POST","submit",{order:list.map(x=>x.name)});
    state={...state,...r};
    if(!practice&&!state.authenticated)saveStorage(storageKey("ladder",state.day),state);
+   if(!practice&&state.won)globalThis.deepCutsRecordGuestWin?.(localStorage,"ladder",state.day);
    announce(state.won?"Perfect line-up! You're a true investigator.":"Verdict filed. Check the official popularity order below.");
    renderLadder();updateArcadeJourney();await loadBoard();
   }catch(e){announce(e.message,true);submit.disabled=false}
   finally{working=false}
  });host.append(submit);
+}
+function guestStreakLine(){
+ if(practice||!globalThis.deepCutsReadGuestStreak)return null;
+ const streak=globalThis.deepCutsReadGuestStreak(localStorage,game,dateChicago());
+ if(!streak.count)return null;
+ const when=streak.lastDay===dateChicago()?"including today":"through "+streak.lastDay;
+ return el("p","games-muted","Guest streak on this device: "+streak.count+" day"+(streak.count===1?"":"s")+" ("+when+"). Sign in to save it to your profile.");
+}
+function countdownLine(){
+ if(!globalThis.deepCutsMsUntilChicagoMidnight||!globalThis.deepCutsFormatCountdown)return null;
+ return el("p","games-muted","Next Central midnight puzzle in "+globalThis.deepCutsFormatCountdown(globalThis.deepCutsMsUntilChicagoMidnight())+".");
 }
 async function loadBoard(){
  const host=$("gamesLeaderboard");if(!host)return;
@@ -405,7 +436,9 @@ async function loadBoard(){
  try{
   const result=await request("GET","board",{game});
   host.replaceChildren();
-  if(!result.leaders?.length)return host.append(el("p","games-muted","Be the first signed-in investigator on today's board."));
+  const finishes=Number(result.completions);
+  if(Number.isInteger(finishes))host.append(el("p","games-muted",finishes+" signed-in finish"+(finishes===1?"":"es")+" today."));
+  if(!result.leaders?.length)host.append(el("p","games-muted","No signed-in investigator has finished today's puzzle yet. Your guest result stays on this device."));
   for(let i=0;i<result.leaders.length;i++){
    const entry=result.leaders[i],row=el("div","games-board-row");
    row.append(el("span","",String(i+1).padStart(2,"0")));
@@ -414,6 +447,8 @@ async function loadBoard(){
    row.append(profile,el("strong","",String(entry.score)+" pts"));
    host.append(row);
   }
+  const streak=guestStreakLine();if(streak)host.append(streak);
+  const countdown=countdownLine();if(countdown)host.append(countdown);
  }catch{host.replaceChildren(el("p","games-muted","The daily investigator board is temporarily unavailable."))}
 }
 function startPractice(){
@@ -435,6 +470,8 @@ function setupHub(){
 }
 function setup(){
  if(game==="hub")return setupHub();
+ const today=dateChicago();
+ globalThis.deepCutsPruneStorage?.(localStorage,today,{keep:[storageKey(game,practice?"practice":today)]});
  $("newPractice")?.addEventListener("click",startPractice);
  if(practice){
   const back=$("dailyReturn");if(back){back.hidden=false;back.href=location.pathname}

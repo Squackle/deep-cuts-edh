@@ -13,6 +13,7 @@
   const normalize=path=>path.replace(/\/index\.html$/i,"/").replace(/\.html$/i,"").replace(/\/+$/,"");
   const current=games.find(game=>normalize(game.path)===normalize(window.location.pathname));
   if(!current)return;
+  document.body?.classList?.add("dc-arcade-page");
 
   const element=(tag,className,text)=>{
     const node=document.createElement(tag);

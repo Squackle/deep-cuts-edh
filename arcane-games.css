@@ -63,7 +63,7 @@
 .arcane-card.selected{background:#3a6750;border-color:#244b37;box-shadow:0 0 0 2px #afbd9c}
 .arcane-card.selected button{color:#fffaf0}
 .arcane-card.selected button:hover{background:#48795e}
-.arcane-card a{padding:5px;text-align:center;color:#345d49;background:#f8f2e5;border-top:1px solid #d5c5a6;text-decoration:none;font:750 10px ui-monospace,monospace}
+.arcane-card a{display:flex;align-items:center;justify-content:center;min-height:24px;padding:6px 8px;text-align:center;color:#1f4d38;background:#f8f2e5;border-top:1px solid #d5c5a6;text-decoration:none;font:750 11px ui-monospace,monospace}
 .arcane-card a:hover{text-decoration:underline}
 .arcane-counter{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0}
 .arcane-counter strong{font:900 11px ui-monospace,monospace;letter-spacing:.04em;color:#4e624e}

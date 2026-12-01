@@ -5,7 +5,7 @@
  * Data source distinction: edhrec_rank is a CARD inclusion/popularity rank,
  * NOT the number of decks led by a commander. The interface labels it that way.
  */
-import {COMMANDERS,SNAPSHOT_DATE,coldCase,obscurityLadder,hashSeed,shuffle,previousDay} from "./daily-games-data.js";
+import {SNAPSHOT_DATE,coldCase,obscurityLadder,hashSeed,shuffleFor,previousDay} from "./daily-games-data.js";
 export const AUTOMATION_START="2026-10-14"; // preserve Oct 13 launch puzzles
 const CACHE_SECONDS=7*86400;
 const RETRY_SECONDS=1800;
@@ -62,6 +62,8 @@ function describeMechanic(c){
 }
 function cardOf(raw){
  const front=raw.card_faces?.[0],type=raw.type_line||front?.type_line||"";
+ const uris=raw.image_uris||front?.image_uris||{};
+ const cdn=value=>typeof value==="string"&&value.startsWith("https://cards.scryfall.io/")?value:"";
  const oracle=raw.oracle_text||front?.oracle_text||"";
  const rank=Number(raw.edhrec_rank);
  const name=raw.name;
@@ -75,7 +77,8 @@ function cardOf(raw){
   oracle:shortText(oracle,600),
   theme:describeMechanic({oracle,type}),
   power:shortText(raw.power||front?.power||"",16),
-  toughness:shortText(raw.toughness||front?.toughness||"",16)
+  toughness:shortText(raw.toughness||front?.toughness||"",16),
+  small:cdn(uris.small),art:cdn(uris.art_crop),normal:cdn(uris.normal)
  };
 }
 function safeCatalog(input){
@@ -151,7 +154,8 @@ function automaticCold(day,cards,recent,catalogAt){
  const start=hashSeed("deepcuts-cold-"+day)%cards.length;
  const answer=Array.from({length:cards.length},(_,i)=>cards[(start+i)%cards.length])
   .find(c=>!used.has(c.name))||cards[start];
- const choices=shuffle([answer,...shuffle(cards.filter(c=>c.name!==answer.name),hashSeed(day+"-suspects")).slice(0,11)],hashSeed(day+"-choices"));
+ const mix=shuffleFor(day,"daily");
+ const choices=mix([answer,...mix(cards.filter(c=>c.name!==answer.name),hashSeed(day+"-suspects")).slice(0,11)],hashSeed(day+"-choices"));
  const subtype=answer.type.replace(/^Legendary Creature\s*[—-]\s*/,"");
  const trailing=answer.power&&answer.toughness?" with printed stats "+answer.power+"/"+answer.toughness:"";
  // Prevent revealing the answer when a card name occurs in its own rules text.
@@ -165,7 +169,8 @@ function automaticCold(day,cards,recent,catalogAt){
   {label:"EVIDENCE 04 · THE INTERROGATION",text:"A clue from its rules: "+shortText(excerpt,145)},
   {label:"EVIDENCE 05 · FINAL IDENTIFICATION",text:"Its type line includes "+subtype+trailing+"."+manaHint}
  ];
- return {answer,choices:choices.map(x=>x.name),clues,origin:"scryfall",snapshot:new Date(catalogAt*1000).toISOString().slice(0,10)};
+ const portraits=Object.fromEntries(choices.map(card=>[card.name,{small:card.small||"",art:card.art||"",normal:card.normal||""}]));
+ return {answer,choices:choices.map(x=>x.name),portraits,clues,origin:"scryfall",snapshot:new Date(catalogAt*1000).toISOString().slice(0,10)};
 }
 function automaticLadder(day,cards,catalogAt){
  const qualified=cards.filter(hasRank).sort((a,b)=>a.rank-b.rank);
@@ -180,7 +185,7 @@ function automaticLadder(day,cards,catalogAt){
   seen.add(picked.rank);entries.push(picked);
  }
  return {
-  entries:shuffle(entries,hashSeed("ladder-order-"+day)),
+  entries:shuffleFor(day,"daily")(entries,hashSeed("ladder-order-"+day)),
   solution:[...entries].sort((a,b)=>b.rank-a.rank),
   metric:"rank",origin:"scryfall",snapshot:new Date(catalogAt*1000).toISOString().slice(0,10),
   explanation:"Higher Scryfall EDHREC rank = lower usage as a card in Commander decklists. This is NOT the count of decks led by each commander."
