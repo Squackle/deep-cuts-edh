@@ -9,3 +9,23 @@
 .budget-section-head a{color:#255b43;text-decoration:underline;text-underline-offset:3px}
 .budget-disclosure a{color:#255b43}
 @media(max-width:480px){.underplayed-table th,.underplayed-table td{padding:10px 11px;font-size:13px}}
+/* Budget Commander decks page */
+.bc-decks{display:grid;gap:18px}
+.bc-deck{background:#fffcf4;border:1px solid #c9b998;border-top:4px solid #9b7849;padding:clamp(18px,2.4vw,30px);box-shadow:0 7px 22px #4939230b;scroll-margin-top:90px}
+.bc-deck h3{font:700 clamp(24px,3vw,32px)/1.16 Georgia,serif;color:#243f32;margin:16px 0 8px}
+.bc-deck p{font-size:15px;line-height:1.72;color:#405449;margin:0 0 13px;max-width:900px}
+.bc-total strong{font:700 clamp(26px,3vw,34px)/1 Georgia,serif;color:#255b43;margin-right:6px}
+.bc-total span{font-size:13px;color:#5c6a59}
+.bc-list{margin:16px 0;border:1px solid #d8c7a6;background:#fffaf0}
+.bc-list summary{cursor:pointer;padding:13px 16px;font-weight:800;color:#255b43;font-size:14px}
+.bc-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 22px;padding:4px 16px 12px}
+.bc-role h4,.bc-import-head{font:800 11px/1.5 ui-monospace,monospace;letter-spacing:.08em;color:#725734;margin:12px 0 6px;text-transform:uppercase}
+.bc-role h4 small{font-weight:600}
+.bc-role ul{list-style:none;margin:0;padding:0}
+.bc-role li{display:flex;justify-content:space-between;gap:10px;font-size:13px;line-height:1.55;color:#33473b;border-bottom:1px dotted #e1d4b9;padding:2px 0}
+.bc-role li span:last-child{font-variant-numeric:tabular-nums;color:#5c6a59;white-space:nowrap}
+.bc-import-head{padding:0 16px}
+.bc-import{margin:0 16px 16px;max-height:260px;overflow:auto;background:#fff;border:1px solid #d8c7a6;padding:12px;font:13px/1.5 ui-monospace,monospace;color:#2f4437;white-space:pre}
+@media(max-width:950px){.bc-roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.bc-roles{grid-template-columns:1fr}.bc-import{margin:0 10px 12px}}
+.bc-deck .budget-read{display:inline-block;color:#255b43;text-decoration:underline;text-underline-offset:4px;font-weight:800;font-size:13px;line-height:1.6;padding-top:6px}
