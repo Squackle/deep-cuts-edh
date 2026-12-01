@@ -1,5 +1,26 @@
 import {$,state,el,clear,msg,badge,button,link,card,empty,api,write,attempt,showComments,setTab,appendProfileMentions} from "./community.js";
 import {normalizeDeckSourceUrl} from "./src/challenge-source-url.js";
+// Case File Card share panel (issue #65). Images come from /share/<kind>/<id>
+// routes that 404 for anything unpublished; text uses textContent only.
+export const SHARE_CARD_VERSION="3";
+export function sharePanel(kind,id,shareText){
+ const path=kind==="deck"?"/community?deck="+id:"/community?challenge="+id;
+ const image="/share/"+(kind==="deck"?"decks":"challenges")+"/"+id+".svg?v="+SHARE_CARD_VERSION;
+ const file="deep-cuts-"+kind+"-"+id;
+ const panel=el("section",null,"share-card-panel cm-share-card");
+ Object.assign(panel.dataset,{shareCard:"",shareUrl:location.origin+path,shareImage:image,shareFile:file,shareText});
+ panel.append(el("h2",kind==="deck"?"Share this deck":"Share this challenge"));
+ const img=el("img",null,"share-card-preview");Object.assign(img,{src:image,width:1200,height:630,loading:"lazy",decoding:"async",alt:"Deep Cuts EDH share card: "+shareText});
+ panel.append(img,el("p",shareText,"share-card-text"));
+ const actions=el("div",null,"share-card-actions");
+ const act=(label,action,hidden)=>{const b=el("button",label);b.type="button";b.dataset.shareAction=action;b.hidden=!!hidden;actions.append(b)};
+ act("COPY LINK","copy");act("DOWNLOAD IMAGE (PNG)","png");
+ const svg=el("a","DOWNLOAD SVG");svg.href=image;svg.download=file+".svg";actions.append(svg);
+ act("SHARE…","native",typeof navigator.share!=="function");
+ const status=el("p",null,"share-card-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+ panel.append(actions,status);
+ return panel;
+}
 function cardsFromInput(text){
  const rows=text.trim().split(/\r?\n/).filter(Boolean).map(line=>{const m=/^(\d+)\s+(.+)$/.exec(line.trim());return m?{qty:Number(m[1]),name:m[2].trim()}:null});
  if(!rows.length||rows.some(x=>!x||!x.name))throw Error("Use one quantity and card name per line (e.g. 1 Sol Ring).");
@@ -49,6 +70,7 @@ export async function openDeck(id){
  const source=normalizeDeckSourceUrl(raw.sourceUrl);
  if(source){const a=link("VIEW ORIGINAL DECK SOURCE ↗",source);a.target="_blank";a.rel="noopener noreferrer";n.append(a)}
  n.append(button("EXPORT DECK SNAPSHOT ↧",()=>exportDeckSnapshot(r.deck),true));
+ n.append(sharePanel("deck",r.deck.id,r.deck.title+": a "+r.deck.commander+" brew by @"+r.deck.handle+" on Deep Cuts EDH"));
  if(state.me?.id===r.deck.owner_id){
   n.append(button("EDIT NEW VERSION",()=>{state.editing=r.deck.id;fillForm(raw,r.deck.title);$("saveDeck").textContent="SAVE NEW VERSION ↗";$("deckForm").elements.title.disabled=true;$("deckForm").scrollIntoView({block:"start",behavior:"smooth"})}));
   n.append(button("DELETE PUBLIC DECK",async()=>{if(!confirm("Permanently delete this public deck, its history and discussion?"))return;const x=await attempt(()=>write({action:"delete_deck",id:r.deck.id}));if(x){section.hidden=true;state.deck=null;loadGallery()}},true));
@@ -130,6 +152,7 @@ async function loadChallengeDetail(){
  const open=now>=ch.opens_at&&now<=ch.closes_at;
  box.append(el("h3",ch.title),el("p",ch.format==="open"?"OPEN BUILD: Any published Commander deck may enter, including clearly labeled experimental builds.":"FEATURED CASE: Only decks whose sole commander is "+ch.commander+" may enter. The featured case follows the homepage rescue report."));
  box.append(el("p",(open?"Entries and votes close ":"Challenge closed ")+ch.closes_at+" UTC","cm-note"));
+ box.append(sharePanel("challenge",ch.id,ch.title+": a Deep Cuts EDH Rescue Challenge"));
  if(ch.format==="open")box.append(el("p","This is a community creativity showcase, not a tournament or Commander-legality certification.","cm-note"));
  const select=$("challengeDeck"),previous=select.value;clear(select);
  const defaultOption=el("option","Select a published deck");defaultOption.value="";select.append(defaultOption);

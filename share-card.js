@@ -33,15 +33,14 @@
  async function native(panel){
   try{await navigator.share({title:document.title,text:panel.dataset.shareText,url:panel.dataset.shareUrl})}catch{}
  }
- function init(){
-  for(const panel of document.querySelectorAll('[data-share-card]')){
-   const nativeBtn=panel.querySelector('[data-share-action="native"]');
-   if(nativeBtn&&typeof navigator.share==='function')nativeBtn.hidden=false;
-   panel.addEventListener('click',e=>{
-    const action=e.target.closest('[data-share-action]')?.dataset.shareAction;
-    if(action==='copy')copy(panel);else if(action==='png')png(panel);else if(action==='native')native(panel);
-   });
-  }
- }
- document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
+ // Delegated, so panels added later (community deck and challenge views) work.
+ const showNative=root=>{if(typeof navigator.share!=='function')return;for(const b of root.querySelectorAll('[data-share-card] [data-share-action="native"]'))b.hidden=false};
+ window.DeepCutsShareCards={refresh:()=>showNative(document)};
+ document.addEventListener('click',e=>{
+  const btn=e.target.closest?.('[data-share-action]');const panel=btn?.closest('[data-share-card]');
+  if(!panel)return;
+  const action=btn.dataset.shareAction;
+  if(action==='copy')copy(panel);else if(action==='png')png(panel);else if(action==='native')native(panel);
+ });
+ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>showNative(document)):showNative(document);
 })();
