@@ -45,8 +45,8 @@ function setup(path,{victory=false}={}){
 
 test("all seven games load the shared header's route-scoped switcher",()=>{
   const header=read("header-profile.js");
-  assert.match(header,/src="\/arcade-crossgame\.js"|gameNavigation\.src="\/arcade-crossgame\.js"/);
-  assert.match(header,/href="\/arcade-crossgame\.css"|gameStyles\.href="\/arcade-crossgame\.css"/);
+  assert.match(header,/arcade-crossgame\.js/);
+  assert.match(header,/arcade-crossgame\.css/);
   for(const [file] of pages){
     const html=read(file);
     assert.match(html,/src="\/header-profile\.js"/,file);

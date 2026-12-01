@@ -2,6 +2,7 @@
    daily moves, stores authenticated progress, and freezes dated puzzles. */
 import {send,fail,auth,body,originOK,quota,safe} from "../../src/community-core.js";
 import {buildArcanePuzzle,cipherFeedback,cipherLetters,cipherPattern,gameHash,gameShuffle,boardMatch,boardOneAway,chicagoDate,nextBoardPracticeSeed,BOARD_CATEGORIES} from "../../src/arcane-game-data.js";
+import {SEALED_DAILY_START,buildSealedDailyPuzzle} from "../../src/arcane-daily-seal.js";
 const GAMES=new Set(["cipher","board"]);
 export const ARCANE_BADGES={
  cipher_solved:{title:"🔐 Cipher Breaker",detail:"Solve a daily Arcane Cipher."},
@@ -20,7 +21,7 @@ function normalizeGame(u){
  if(!GAMES.has(game)||!validSeed(seed))return null;
  return {game,mode,seed,day:chicagoDate()};
 }
-async function puzzleFor(db,params){
+async function puzzleFor(db,params,env){
  const {game,mode,seed,day}=params;
  if(mode==="practice")return buildArcanePuzzle(game,"practice",mode,seed); // Stable for this seed across dates and sessions.
  const existing=await db.prepare("SELECT payload FROM daily_arcane_puzzles WHERE game=? AND day=?").bind(game,day).first();
@@ -39,7 +40,7 @@ async function puzzleFor(db,params){
   }
   return frozen;
  }
- const chosen=buildArcanePuzzle(game,day);
+ const chosen=day>=SEALED_DAILY_START?await buildSealedDailyPuzzle(game,day,env?.ARCANE_DAILY_SECRET||""):buildArcanePuzzle(game,day);
  await db.prepare("INSERT OR IGNORE INTO daily_arcane_puzzles(game,day,payload) VALUES(?,?,?)").bind(game,day,JSON.stringify(chosen)).run();
  const frozen=await db.prepare("SELECT payload FROM daily_arcane_puzzles WHERE game=? AND day=?").bind(game,day).first();
  if(!frozen?.payload)throw Error("Puzzle snapshot unavailable");
@@ -138,7 +139,7 @@ async function grantBadges(db,profileId,game,day,state){
 }
 async function loadState(request,env,p,historyOverride=null){
  const a=await auth(request,env.DB);
- const puzzle=await puzzleFor(env.DB,p);
+ const puzzle=await puzzleFor(env.DB,p,env);
  const run=a&&p.mode==="daily"?await runFor(env.DB,a.id,p.game,p.day):null;
  const history=a&&p.mode==="daily"?(run?parseHistory(run.progress):[]):(historyOverride??[]);
  const state=stateFor(puzzle,p.game,history);
@@ -171,7 +172,8 @@ export async function onRequestGet({request,env}){
   }
   if(action==="board"){
    const r=await env.DB.prepare("SELECT p.handle,r.score,r.won,r.finished_at,r.progress FROM daily_arcane_runs r JOIN community_profiles p ON p.id=r.profile_id WHERE r.game=? AND r.day=? AND r.finished_at IS NOT NULL ORDER BY r.score DESC,r.finished_at ASC LIMIT 12").bind(p.game,p.day).all();
-   return send({game:p.game,day:p.day,leaders:(r.results||[]).map(({progress,...row})=>({
+   const completions=await env.DB.prepare("SELECT COUNT(*) AS n FROM daily_arcane_runs WHERE game=? AND day=? AND finished_at IS NOT NULL").bind(p.game,p.day).first();
+   return send({game:p.game,day:p.day,completions:Number(completions?.n)||0,leaders:(r.results||[]).map(({progress,...row})=>({
     ...row,assisted:p.game==="cipher"&&(parseHistory(progress)||[]).includes(HINT_TURN)
    }))});
   }
@@ -183,7 +185,7 @@ export async function onRequestGet({request,env}){
   if(!data)return fail("Invalid game history.",400);
   // Ignore caller-provided history for signed-in daily play.
   if(!data.authenticated&&history.length){
-   const puzzle=await puzzleFor(env.DB,p),state=stateFor(puzzle,p.game,history);
+   const puzzle=await puzzleFor(env.DB,p,env),state=stateFor(puzzle,p.game,history);
    if(!state)return fail("Invalid game history.",400);
    return send({...data,...state});
   }
@@ -201,7 +203,7 @@ export async function onRequestPost({request,env}){
  const a=await auth(request,env.DB),p={game,mode,seed,day};
  if(!await quota(env.DB,env,request,"arcane-"+game,120,a||undefined))return fail("Daily request limit reached. Try again tomorrow.",429);
  try{
-  const puzzle=await puzzleFor(env.DB,p);
+  const puzzle=await puzzleFor(env.DB,p,env);
   let run=a&&mode==="daily"?await runFor(env.DB,a.id,game,day):null;
   if(run?.finished_at){
    const existing=stateFor(puzzle,game,parseHistory(run.progress));

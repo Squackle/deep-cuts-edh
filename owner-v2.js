@@ -9,7 +9,7 @@ const stage=document.querySelector(".owner-panel-stage");
 if(!main||!stage||!$("opsForm")||!document.querySelector(".owner-main-nav"))return;
 const el=(tag,text="",cls="")=>{const x=document.createElement(tag);if(text!==null)x.textContent=String(text);if(cls)x.className=cls;return x;};
 const groups=[
- ["Content",[["publishing","Publishing"],["nominations","Nominations"],["seo","Search & indexing"]]],
+ ["Content",[["publishing","Publishing"],["dispatch","Weekly Dispatch"],["nominations","Nominations"],["seo","Search & indexing"]]],
  ["Community",[["moderation","Moderation"],["feedback","Feedback"],["directory","Member directory"],["evidence","Evidence"]]],
  ["Games",[["games","Game statistics"],["integrity","Score integrity"],["schedule","Scheduled content"]]],
  ["Business",[["members","Paid memberships"],["grants","Free keys"],["adfree","Ad-free"],["revenue","Revenue records"]]],
@@ -486,9 +486,28 @@ const renderers={
   links(node,[["Cloudflare D1 backup and restore","https://dash.cloudflare.com/"],["Database operations guide","https://github.com/Squackle/deep-cuts-edh/blob/main/db/OPERATIONS.md"]]);
   message(node,"No database restoration, secret export, or deletion can be triggered from this dashboard.");
  },
+ dispatch:(node,d)=>{
+  const x=d.dispatch||{};
+  message(node,"This week's newsletter, built only from published Rescue Reports, the daily Arcade puzzles and public tools. Nothing is sent from here: subscribers already get every new Rescue Report automatically through follow.it.");
+  if(!x.ok){message(node,x.reason||"No issue can be built yet.");return;}
+  stats(node,{"Send-ready":x.sendReady?"Yes":"No — see note","Lead report":x.lead?.date||"—","Automatic custom sends":"Off"});
+  for(const w of x.warnings||[])node.append(el("p","Note: "+w,"owner-v2-muted"));
+  titled(node,x.subject||"Preview");
+  const frame=document.createElement("iframe");
+  frame.setAttribute("sandbox","");frame.title="Weekly Dispatch email preview";frame.className="owner-v2-dispatch-frame";
+  frame.style.cssText="width:100%;min-height:560px;border:1px solid #aa945f;border-radius:6px;background:#122419";
+  frame.srcdoc=String(x.html||"");node.append(frame);
+  const copyRow=el("div",null,"owner-v2-nomination-actions");
+  const copy=(labelText,value)=>action(copyRow,labelText,async()=>{await navigator.clipboard.writeText(String(value||""));panelStatus("dispatch",labelText.replace("Copy ","")+" copied.");});
+  copy("Copy plain text",x.text);copy("Copy HTML",x.html);copy("Copy subject",x.subject);
+  node.append(copyRow);
+  titled(node,"Sources");table(node,x.sources||[],[["Date","date"],["Commander","commander"],["Link","url"]]);
+  titled(node,"Delivery");
+  line(node,"Provider",x.delivery?.provider);line(node,"Feed",x.delivery?.feed);line(node,"Sign-up page",x.delivery?.signup);
+ },
  audit:(node,d)=>{titled(node,"Recent owner actions");table(node,d.audit||d.latest,[["Category","category"],["Action","action"],["Target","target"],["Time",r=>readableDate(r.occurred_at)]])}
 };
-const readers={capacity:"capacity",nominations:"nominations",moderation:"moderation",feedback:"feedback",publishing:"publishing",games:"games",integrity:"integrity",schedule:"schedule",site:"site",revenue:"revenue",analytics:"analytics",features:"features",recovery:"recovery",audit:"site"};
+const readers={dispatch:"dispatch",capacity:"capacity",nominations:"nominations",moderation:"moderation",feedback:"feedback",publishing:"publishing",games:"games",integrity:"integrity",schedule:"schedule",site:"site",revenue:"revenue",analytics:"analytics",features:"features",recovery:"recovery",audit:"site"};
 async function load(id){
  const code=readers[id];if(!code)return;
  const panel=spaces.get(id),area=panel?.querySelector(".owner-v2-data");

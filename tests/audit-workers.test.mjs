@@ -6,6 +6,7 @@ import {build} from 'esbuild';
 import {hash} from '../src/community-core.js';
 import {emailHash,encryptEmail,codeHash} from '../src/profile-email.js';
 import {chicagoDate,buildArcanePuzzle,cipherLetters} from '../src/arcane-game-data.js';
+import {SEALED_DAILY_START,buildSealedDailyPuzzle} from '../src/arcane-daily-seal.js';
 const root=new URL('../',import.meta.url);
 const profileId='a'.repeat(32),key='dcprofile1_'+profileId+'_'+'b'.repeat(64);
 const deck={commanders:['Commander Mustard'],cards:[{name:'Plains',qty:35}],targetBracket:2};
@@ -66,7 +67,7 @@ test('Cloudflare workerd + isolated D1: persistence, sessions, recovery and dail
  });
  await t.test('daily puzzles freeze in D1 and replayed wins cannot add scores or badges',async()=>{
   const state=await req('/api/arcane-games?game=cipher');assert.equal(state.status,200);
-  const day=chicagoDate(),puzzle=buildArcanePuzzle('cipher',day),guess=cipherLetters(puzzle.word);
+  const day=chicagoDate(),puzzle=day>=SEALED_DAILY_START?await buildSealedDailyPuzzle('cipher',day,''):buildArcanePuzzle('cipher',day),guess=cipherLetters(puzzle.word);
   const snapshot=await db.prepare("SELECT payload FROM daily_arcane_puzzles WHERE game='cipher' AND day=?").bind(day).first();
   assert.ok(snapshot);
   const win=await req('/api/arcane-games',{action:'guess',game:'cipher',day,guess});
