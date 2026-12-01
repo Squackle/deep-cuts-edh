@@ -74,8 +74,14 @@ function entry(card){
  const box=create("article","library-card");window.DeepCutsGuide?.registerCardNames([card.name]);
  box.addEventListener("pointerenter",()=>checkInclusion(card,box),{once:true});
  box.addEventListener("focusin",()=>checkInclusion(card,box),{once:true});
- const img=create("img");img.alt=card.name+" card illustration";img.loading="lazy";img.decoding="async";img.src=cardImage(card)||"assets/favicon.svg";
- const title=create("h3");const cardLink=create("a","dc-card-link",card.name);
+ const img=create("img");img.alt=card.name+" card illustration";img.loading="lazy";img.decoding="async";img.fetchPriority="low";
+ // Grid tiles are about 180px. Scryfall "small" (~146px, well under the ~100KB
+ // normal JPEG) keeps the full card and stays inside Scryfall's image guidance.
+ // The detail dialog still requests normal. A srcset that also offers normal
+ // makes phone screens pick the large file, so the grid does not advertise it.
+ const small=cardImage(card,"small"),normal=cardImage(card,"normal");
+ img.width=146;img.height=204;img.src=small||normal||"assets/favicon.svg";
+ const title=create("p","library-card-title");const cardLink=create("a","dc-card-link",card.name);
  cardLink.href=card.scryfall_uri||window.DeepCutsGuide?.scryfallUrl(card.name)||("https://scryfall.com/search?q="+encodeURIComponent('!"'+card.name+'"'));
  cardLink.target="_blank";cardLink.rel="noopener noreferrer";cardLink.title="View "+card.name+" on Scryfall";
  title.append(cardLink);

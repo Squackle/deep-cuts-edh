@@ -52,9 +52,7 @@
 .nomination-feedback.error{color:#efbdad}
 .nomination-submit:disabled{opacity:.65;cursor:wait}
 @media(max-width:600px){.leader-spotlight strong{font-size:25px}}
-
 /* SOURCE: retro.css */
-
 /* Deep Cuts EDH — inspired by the feel of 1990s tabletop fantasy cards.
    Entirely original CSS, no copied MTG frame artwork. */
 :root{--bg:#21160f;--ink:#302517;--mute:#725d43;--gold:#b68b42;--line:#8d724e;--panel:#efe1bc;--green:#465a38;--rust:#8a4633;}
@@ -162,7 +160,7 @@ dialog{background:#e8d6ac;color:#322313;border:8px ridge #986c3c}
 .card-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:17px}
 .library-card{border:5px ridge #876942;background:linear-gradient(#eee0b9,#c4a573);padding:8px;display:flex;flex-direction:column;box-shadow:3px 5px #a5895d}
 .library-card img{width:100%;aspect-ratio:488/680;object-fit:contain;border:2px solid #31291e;border-radius:5px;background:#1c1b1a}
-.library-card h3{font:18px Georgia;margin:9px 0 6px;color:#392510}
+.library-card .library-card-title{font:18px Georgia;margin:9px 0 6px;color:#392510}
 .library-card .meta{font-size:12px;color:#6e5437;margin-bottom:12px;line-height:1.5}
 .library-card .card-controls{display:flex;gap:6px;margin-top:auto}
 .library-card button{border:3px ridge #b69b60;background:#efe0ae;color:#392615;padding:8px;flex:1;font-size:12px;font-weight:bold}
@@ -199,17 +197,16 @@ dialog{background:#e8d6ac;color:#322313;border:8px ridge #986c3c}
 .warning-item{color:#90412d;font-weight:bold}
 .success-item{color:#43603c;font-weight:bold}
 @media(max-width:960px){.tool-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.deck-columns{grid-template-columns:1fr}}
-@media(max-width:650px){.tool-page{padding:35px 0}.tool-controls{grid-template-columns:1fr}.tool-controls .span-two{grid-column:span 1}.card-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.library-card{padding:5px;border-width:3px}.library-card h3{font-size:14px}.library-card .card-controls{flex-direction:column}.analysis-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.analysis-stat{padding:6px}.analysis-stat strong{font-size:22px}.report-side{position:static}}
+@media(max-width:650px){.tool-page{padding:35px 0}.tool-controls{grid-template-columns:1fr}.tool-controls .span-two{grid-column:span 1}.card-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.library-card{padding:5px;border-width:3px}.library-card .library-card-title{font-size:14px}.library-card .card-controls{flex-direction:column}.analysis-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.analysis-stat{padding:6px}.analysis-stat strong{font-size:22px}.report-side{position:static}}
 
 /* Small-screen retro navigation stays usable rather than disappearing entirely. */
 @media(max-width:950px){.site-header .header-inner{display:flex;flex-wrap:wrap;justify-content:center;padding:9px 0;gap:8px}.site-header .primary-nav{display:flex;order:3;width:100%;justify-content:center;flex-wrap:wrap;gap:13px;padding:7px 0}.site-header .primary-nav a{font-size:10px;white-space:nowrap}.site-header .header-action{display:none}}
 @media(max-width:600px){.site-header .primary-nav{gap:9px}.site-header .primary-nav a{font-size:10px}.wordmark-copy{font-size:17px}}
 .library-card{position:relative;outline:1px solid #3f2d1a;outline-offset:-10px}
-.library-card h3{border:3px ridge #a38758;padding:8px;background:linear-gradient(90deg,#eee0b5,#d7c299);border-radius:8px;color:#362518}
+.library-card .library-card-title{border:3px ridge #a38758;padding:8px;background:linear-gradient(90deg,#eee0b5,#d7c299);border-radius:8px;color:#362518}
 .library-card:before,.library-card:after{content:"✦";font-size:10px;line-height:1;color:#815a2f;position:absolute;top:3px;z-index:1}
 .library-card:before{left:6px}.library-card:after{right:6px}
 .nomination-feedback{color:#3e6034}.nomination-feedback.error{color:#a13c27}
-
 /* SOURCE: theme-v2.css */
 /* Deep Cuts design system 2026-10 — original classic-card-inspired styling.
    The visual language nods to old Magic frames without using proprietary frame artwork. */
@@ -348,7 +345,7 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 .deck-row button,.cut-suggestion button,.swap-suggestion button{background:#e5ebe1;color:#2a523c;border:1px solid #bacbb9;border-radius:5px}
 .library-card{background:#fffdf6;border:1px solid #c5d2c5;border-radius:10px;box-shadow:0 4px 13px #17302416;outline:0}
 .library-card:before,.library-card:after{display:none}
-.library-card h3{background:transparent;border:0;color:#273d31;padding:0;font:650 16px Georgia,serif}
+.library-card .library-card-title{background:transparent;border:0;color:#273d31;padding:0;font:650 16px Georgia,serif}
 .library-card .meta{color:#637367}
 .library-card img{border:0;border-radius:8px}
 .library-card button{border:1px solid #c2d3c1;border-radius:6px;background:#eaf1e8;color:#2f503e}
@@ -478,7 +475,6 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 .hero-feature:hover .feature-card-shell::before{opacity:1}
 .hero-feature:hover .feature-card-shell img{filter:drop-shadow(0 0 13px rgba(236,197,117,.33))}
 @media(prefers-reduced-motion:reduce){.hero-feature .feature-card-shell::before,.hero-feature .feature-card-shell img{transition:none}}
-
 /* SOURCE: header-profile.css */
 /* Always-present Community profile shortcut.
    Loaded after theme-v2.css so the new avatar has a dedicated rightmost slot. */
@@ -993,7 +989,6 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
  .site-footer .fine-print{margin-top:18px;padding-top:15px;font-size:10px;line-height:1.55}
 }
 @media(max-width:350px){.site-footer .footer-links{grid-template-columns:1fr}}
-
 /* SOURCE: release-polish.css */
 /* Deep Cuts EDH — October quality & discoverability release */
 .dc-hero-play{border-color:#cdae76!important;color:#f6e5be!important}
@@ -1018,7 +1013,6 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 @media(max-width:650px){.dc-daily-games-grid{width:100%}.dc-hero-game-strip{gap:6px}.dc-hero-game-strip a{font-size:10px}.dc-community-start{padding:16px}.dc-community-actions button{flex-basis:100%}}
 @media(max-width:350px){.dc-daily-games-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.dc-hero-game-strip a,.dc-daily-games-grid>a{transition:none}}
-
 /* SOURCE: home-hub.css */
 /* Deep Cuts EDH — lean homepage / navigational field office.
    Self-contained, scoped styles; no shared game or app UI selectors changed. */
@@ -1082,7 +1076,7 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 .hub-reports-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .hub-case-link{display:flex;align-items:center;gap:11px;min-width:0;border:1px solid #d3d7c4;border-radius:4px;background:#fffdf8;padding:13px 11px;color:#2e4333;text-decoration:none}
 .hub-case-link:hover{background:#f0eedf;border-color:#aaaf92}
-.hub-case-number{display:grid;place-items:center;flex:0 0 32px;height:36px;border:1px solid #bdc7b1;background:#e7ede1;color:#5a7256;font:900 10px ui-monospace,monospace}
+.hub-case-number{display:grid;place-items:center;flex:0 0 42px;height:36px;border:1px solid #bdc7b1;background:#e7ede1;color:#5a7256;font:900 9px ui-monospace,monospace;letter-spacing:-.03em}
 .hub-case-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
 .hub-case-copy strong{font:700 13px/1.25 Georgia,serif;color:#2b4334}
 .hub-case-copy small{font:500 10px/1.35 ui-sans-serif,system-ui;color:#758276}
@@ -1135,7 +1129,6 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
  .hub-page .hub-intro{padding:22px 0 27px}
  .hub-page .hub-intro h1{margin:10px 0}
 }
-
 /* SOURCE: rescue-subscribe.css */
 /* Deep Cuts EDH: self-contained, accessible follow.it subscription panel. */
 .dc-subscribe {
@@ -1169,7 +1162,6 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 @media(max-width:740px){.dc-subscribe-grid{grid-template-columns:1fr;gap:23px}.dc-subscribe{padding:34px 0}.dc-follow-box{width:100%}}
 @media(max-width:420px){.dc-follow-fields{display:block}.dc-follow-fields input,.dc-follow-fields button{display:block;width:100%}.dc-follow-fields button{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.dc-follow-fields button{transition:none}}
-
 /* SOURCE: feedback.css */
 /* Sitewide feedback launcher; intentionally small and unobtrusive. */
 .dc-feedback-launch{position:fixed;z-index:90;right:19px;bottom:18px;min-height:44px;padding:11px 17px;border:1px solid #87aa90;background:#29553f;color:#fff9e9;box-shadow:0 5px 15px #1028204a;font:700 12px ui-sans-serif,system-ui,sans-serif;border-radius:30px;cursor:pointer;letter-spacing:.03em}
@@ -1188,7 +1180,6 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 .dc-feedback-send:disabled{opacity:.7;cursor:wait}
 .dc-feedback-turnstile{min-height:65px}
 @media(max-width:580px){.dc-feedback-launch{right:10px;bottom:12px;padding:10px 14px}.dc-feedback-dialog{padding:18px}}
-
 /* SOURCE: home-stability.css */
 /* PageSpeed desktop 2026-10-19: the main layout shifted while the
    progressive header was assembled. Reserve its final block size before JS
@@ -1265,7 +1256,6 @@ html.dc-js .hub-page .site-header:not(:has(>.site-supporter-strip))::after{
 .hub-page .hub-case-number{color:#3f5d43}
 .hub-page .hub-index-note{color:#455a43}
 .hub-page :is(.hub-directory,.hub-reports) .hub-eyebrow{color:#455d45}
-
 /* SOURCE: site-presence.css */
 /* The ordinary site uses a single 28px utility ribbon: acknowledgments
    scroll on the left and the browser count stays pinned in the right slot.
