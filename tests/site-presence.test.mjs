@@ -27,6 +27,7 @@ test("One open browser across multiple pages/tabs is exactly one, anonymous and 
  assert.equal(kv.puts[0].options.expirationTtl,180);
  const response=await onRequestGet({env}),json=await response.json();
  assert.equal(json.online,2);
+ assert.match(response.headers.get("Cache-Control"),/s-maxage=30/);
  assert.equal("pages" in json,false,"Public browser counts never leak page-by-page analytics");
  assert.equal("registeredMembers" in json,false,"No member totals on public endpoint");
 });

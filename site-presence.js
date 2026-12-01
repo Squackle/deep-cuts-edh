@@ -3,7 +3,7 @@
  */
 (()=>{
  "use strict";
- const ENDPOINT="/api/site-presence",KEY="deep-cuts-browser-presence-v1",LAST_PAGE="deep-cuts-browser-last-page-v1",INTERVAL=30000;
+ const ENDPOINT="/api/site-presence",KEY="deep-cuts-browser-presence-v1",LAST_PAGE="deep-cuts-browser-last-page-v1",INTERVAL=120000;
  const path=location.pathname.toLowerCase();
  const page=path==="/"||path==="/index.html"?"Home":
   path.startsWith("/library")?"Card Library":
@@ -82,7 +82,7 @@
  };
  const refresh=async()=>{
   try{
-   const r=await fetch(ENDPOINT,{cache:"no-store"});
+   const r=await fetch(ENDPOINT,{cache:"default"});
    if(!r.ok)throw Error("Unavailable");
    const data=await r.json();if(!Number.isSafeInteger(data.online)||data.online<0)throw Error("Invalid count");
    count.textContent=data.online.toLocaleString();
@@ -94,7 +94,11 @@
    pill.title="Online count temporarily unavailable";
   }
  };
- const pulse=async()=>{await heartbeat();await refresh()};
+ const pulse=async()=>{
+  if(document.visibilityState==="hidden")return;
+  await heartbeat();
+  await refresh();
+ };
  window.addEventListener("focus",()=>{savePage();pulse()});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){savePage();pulse()}});
  window.addEventListener("online",pulse);window.addEventListener("pageshow",pulse);

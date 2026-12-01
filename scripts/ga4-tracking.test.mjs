@@ -20,11 +20,17 @@ const visit=(pathname="/games",options={})=>{
   createElement:tag=>({tag,async:false,src:""}),
   head:{append:tag=>appended.push(tag)}
  };
+ const pending={idle:null,events:{}};
+ w.requestIdleCallback=fn=>{pending.idle=fn;return 1};
+ w.setTimeout=fn=>{pending.idle=fn;return 1};
+ w.addEventListener=(name,fn)=>{pending.events[name]=fn};
+ w.removeEventListener=name=>{delete pending.events[name]};
  const context=vm.createContext({
   window:w,document,navigator:{globalPrivacyControl:!!options.gpc},Date,URL
  });
  vm.runInContext(ga,context,{filename:"site-analytics.js"});
- return {appended,w,context};
+ if(options.flush!==false&&pending.idle)pending.idle();
+ return {appended,w,context,pending};
 };
 
 test("GA4 tag initializes once and sends a public pageview",()=>{

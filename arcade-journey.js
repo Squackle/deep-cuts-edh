@@ -11,11 +11,7 @@
  });
  const validDay=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x);
  const inRange=(x,max)=>Number.isFinite(Number(x))?Math.max(0,Math.min(max,Math.floor(Number(x)))):0;
- const centralDay=()=>{
-  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
-  const get=k=>parts.find(p=>p.type===k)?.value||"";
-  return get("year")+"-"+get("month")+"-"+get("day");
- };
+ const centralDay=()=>typeof globalThis.deepCutsChicagoDate==="function"?globalThis.deepCutsChicagoDate(new Date()):new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const pathFor=(game,mode,seed)=>{
   const p="/games/"+GAMES[game].slug;
   return mode==="practice"?p+"?practice="+seed:p;

@@ -7,7 +7,7 @@ import {launchBrowser} from './helpers/browser.mjs';
 
 const pages=['/','/library','/deck','/deep-cut-finder','/combos','/set-watch','/games','/community','/profile','/members','/supporters','/nominations','/reports/chainer-dementia-master','/reports/commander-mustard','/privacy'];
 
-const PUBLIC_DIRS=new Set(['assets','games','reports','images','fonts','media','data']);
+const PUBLIC_DIRS=new Set(['assets','games','reports','images','fonts','media','data','shared']);
 const PUBLIC_EXT=new Set(['.html','.js','.mjs','.css','.svg','.json','.webp','.png','.jpg','.jpeg','.gif','.ico','.woff','.woff2','.ttf','.avif','.webmanifest']);
 const TYPES={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.avif':'image/avif','.webmanifest':'application/manifest+json'};
 
