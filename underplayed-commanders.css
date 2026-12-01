@@ -1,0 +1,11 @@
+/* Underplayed Commanders hub: extends the budget editorial layout with a roster table. */
+.underplayed-cards .budget-card{scroll-margin-top:90px}
+.underplayed-table-wrap{overflow-x:auto;border:1px solid #c9b998;background:#fffcf4}
+.underplayed-table{width:100%;border-collapse:collapse;font-size:14px;color:#2f4437}
+.underplayed-table th,.underplayed-table td{padding:12px 15px;text-align:left;border-bottom:1px solid #e3d7bd;vertical-align:top}
+.underplayed-table th{font:800 11px/1.5 ui-monospace,monospace;letter-spacing:.08em;color:#725734;background:#f4e9d3}
+.underplayed-table tr:last-child td{border-bottom:0}
+.underplayed-table a{color:#255b43;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.budget-section-head a{color:#255b43;text-decoration:underline;text-underline-offset:3px}
+.budget-disclosure a{color:#255b43}
+@media(max-width:480px){.underplayed-table th,.underplayed-table td{padding:10px 11px;font-size:13px}}

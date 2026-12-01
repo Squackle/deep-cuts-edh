@@ -102,7 +102,8 @@ test('All destination pages remain reachable from explicit semantic links',()=>{
   assert.ok(html.includes('href="'+link+'"'),link+' is accessible');
  }
  assert.ok(html.includes('href="#latest"'));
- assert.ok(html.includes('href="/#archive"'));
+ assert.ok(html.includes('href="/underplayed-commanders"'));
+ assert.ok(html.includes('id="archive"'),'#archive anchor stays for old bookmarks');
  assert.ok(html.includes('href="#directory"'));
 });
 test('Homepage loads only the shared lightweight UI scripts',()=>{
@@ -251,7 +252,7 @@ test('Brand-search copy describes the actual Commander site without losing its i
  assert.match(matchmaker,/not an entire deck/,'Never imply the Matchmaker prices complete decklists');
  const inputs=[title,desc,ogTitle,ogDesc];
  for(const input of inputs)assert.ok((input.toLowerCase().match(/deep cuts edh/g)||[]).length<=1,'No brand keyword stuffing');
- assert.ok(!html.includes('href="/underplayed-commanders"'),'Future hub navigation waits until Step 08');
+ assert.ok(html.includes('href="/underplayed-commanders"'),'Step 08 hub is linked from the homepage navigation');
  assert.ok(!html.includes('href="/budget-commanders"'),'Budget hub waits for reviewed complete decklists');
  assert.ok(Buffer.byteLength(html)+Buffer.byteLength(css)<26000,'Preserve strict combined homepage performance budget');
  assert.match(html,/name="google-site-verification"/);
