@@ -14,4 +14,22 @@
 .passport-award small{font:600 10px/1.4 ui-sans-serif,system-ui;color:#60785d}
 .passport-notice{margin-top:17px}
 .passport-notice a{color:#43634c;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:630px){.passport-panel{padding:13px}.passport-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.passport-awards{grid-template-columns:1fr}}
+.passport-milestones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.passport-milestone{border:1px solid #c4d2ba;border-radius:5px;background:#fffdf8;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.passport-milestone.is-earned{border-color:#b39a5e;background:#fffaf0}
+.passport-milestone-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.passport-milestone-head strong{font:700 15px/1.3 Georgia,serif;color:#23472f}
+.passport-tier{font:800 10px/1.4 ui-sans-serif,system-ui;letter-spacing:.06em;text-transform:uppercase;color:#7a5c22;background:#f3e6c4;border-radius:3px;padding:2px 6px}
+.passport-tier.is-locked{color:#5e735f;background:#e6ece0}
+.passport-milestone-desc{margin:0;font-size:12px;line-height:1.5;color:#506a50}
+.passport-progress{height:8px;border-radius:4px;background:#e1e8da;overflow:hidden}
+.passport-progress span{display:block;height:100%;background:linear-gradient(90deg,#3e6b4a,#b39a5e)}
+.passport-milestone small{font:600 11px/1.4 ui-sans-serif,system-ui;color:#566f57}
+.passport-milestone .passport-earned{color:#7a5c22}
+.passport-unverified{font:700 10px/1 ui-sans-serif,system-ui;letter-spacing:.05em;text-transform:uppercase;color:#7b6a4d;margin-left:6px}
+.passport-device{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.passport-device-item{display:flex;flex-direction:column;gap:3px;border:1px dashed #a9b89f;border-radius:5px;padding:11px;color:#3d5a45;text-decoration:none;min-width:0}
+.passport-device-item strong{font:750 22px/1.1 ui-sans-serif,system-ui;font-variant-numeric:tabular-nums}
+.passport-device-item span{font-size:11px;line-height:1.4}
+.passport-device-item:focus-visible{outline:3px solid #b39a5e;outline-offset:2px}
+@media(max-width:630px){.passport-panel{padding:13px}.passport-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.passport-awards,.passport-milestones{grid-template-columns:1fr}.passport-device{grid-template-columns:1fr}}
