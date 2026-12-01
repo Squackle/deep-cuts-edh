@@ -83,3 +83,39 @@ export function selectIdeas(verified,preferences={},seed=99,limit=5){
  }
  return selected;
 }
+/* Key synergies (issue #63). Every card name, color identity, Commander
+ * legality and the Oracle text each reason relies on were checked against
+ * Scryfall on 2026-12-01. Each card fits inside its commander's color identity.
+ * These are starting points for a brew, not a decklist. */
+export const SYNERGIES=Object.freeze({
+ "Toshiro Umezawa":[["Grave Pact","When your creatures die, each other player sacrifices one, and every opposing death lets Toshiro recast an instant."],["Snuff Out","An instant that kills a nonblack creature, so Toshiro can recast it from your graveyard when the next opposing creature dies."]],
+ "Rionya, Fire Dancer":[["Siege-Gang Commander","Every hasty copy enters and makes three Goblin tokens that stay after the copy is exiled."],["Inferno Titan","Each copy deals 3 damage when it enters and again when it attacks."]],
+ "Tameshi, Reality Architect":[["Azorius Chancery","Its enter trigger returns a land to your hand, which draws you a card off Tameshi."],["Sun Titan","Returns cheap artifacts and enchantments too, stacking recursion on top of Tameshi's."]],
+ "The Council of Four":[["Howling Mine","Every player draws a second card in their draw step, so Council draws you a card on each player's turn."],["Kami of the Crescent Moon","A second extra-draw effect that can't be turned off by tapping it."]],
+ "Gretchen Titchwillow":[["Lotus Cobra","Each land Gretchen puts onto the battlefield also adds a mana."],["Tatyova, Benthic Druid","Each land Gretchen puts onto the battlefield also gains 1 life and draws a card."]],
+ "Ghen, Arcanum Weaver":[["History of Benalia","Sagas go to the graveyard after chapter III, and Ghen brings them back to run again: two more Knights."],["The Eldest Reborn","A Saga worth replaying: an edict, a discard and a reanimation each time Ghen returns it."]],
+ "Sefris of the Hidden Ways":[["Entomb","An instant that puts any creature card into your graveyard, starting a venture on demand."],["Buried Alive","Puts up to three creature cards into your graveyard at once to fuel Sefris's reanimation."]],
+ "Kros, Defense Contractor":[["Forgotten Ancient","Grows from every spell cast, then moves its counters onto opposing creatures, which goads each of them."],["Ivy Lane Denizen","When your green creatures enter, it can put a +1/+1 counter on an opponent's creature and goad it."]],
+ "Mazirek, Kraul Death Priest":[["Viscera Seer","A free sacrifice outlet. Each creature you sacrifice puts a counter on every creature you control."],["Tireless Provisioner","Makes Food or Treasure on every land drop, and sacrificing those tokens triggers Mazirek too."]],
+ "Ovika, Enigma Goliath":[["Stroke of Genius","X counts toward mana value on the stack, so a big Stroke draws cards and makes a matching Goblin army."],["Impact Tremors","Every Goblin token Ovika makes deals 1 damage to each opponent as it enters."]],
+ "Grismold, the Dreadsower":[["Skullclamp","Equip a 1/1 Plant: it dies, you draw two cards and Grismold gets a counter."],["Zulaport Cutthroat","Each of your tokens that dies drains every opponent for 1."]],
+ "Kaza, Roil Chaser":[["Baral, Chief of Compliance","Another Wizard for Kaza's count, and it cuts every instant and sorcery by one more."],["Talrand, Sky Summoner","A Wizard that turns each cheap spell into a 2/2 flying Drake."]],
+ "Kitt Kanto, Mayhem Diva":[["Adeline, Resplendent Cathar","Makes a Human token for each opponent every time you attack: spare bodies to tap for Kitt Kanto."],["Raise the Alarm","An instant that makes two tokens, exactly what Kitt Kanto taps on an opponent's turn."]],
+ "Jaxis, the Troublemaker":[["Siege-Gang Commander","Each copy makes three Goblins that stay, and the copy draws a card when it's sacrificed."],["Solemn Simulacrum","Each copy fetches a basic land, then draws a card when it dies (Jaxis's copy draws one more)."]],
+ "Kambal, Consul of Allocation":[["Thalia, Guardian of Thraben","Taxes the same noncreature spells Kambal punishes."],["Smothering Tithe","Another tax on opponents: a Treasure for you whenever they draw and don't pay 2."]],
+ "Syr Konrad, the Grim":[["Living Death","Every creature card leaving a graveyard and every creature dying triggers Konrad, so one Living Death can deal a lot of damage."],["Mesmeric Orb","Every permanent untapping mills a card, and each creature card milled pings each opponent."]],
+ "Obeka, Brute Chronologist":[["Final Fortune","Take the extra turn, then tap Obeka to end it before the end step, so the lose-the-game trigger never happens."]],
+ "Yurlok of Scorch Thrash":[["Mana Flare","Every land makes extra mana for every player, so unspent mana costs opponents more life."],["Heartbeat of Spring","A green copy of the Mana Flare effect for more mana burn."]],
+ "Kwain, Itinerant Meddler":[["Smothering Tithe","Every opponent who accepts Kwain's card either pays 2 or gives you a Treasure."],["Psychosis Crawler","Each card you draw from Kwain costs each opponent 1 life."]],
+ "Saryth, the Viper's Fang":[["Gaea's Cradle","Saryth untaps it for a second burst of green mana for each creature."],["Elvish Archdruid","Saryth untaps it to add green mana for every Elf twice in one turn."]],
+ "Arjun, the Shifting Flame":[["Psychosis Crawler","Every card Arjun draws makes each opponent lose 1 life."],["Niv-Mizzet, Parun","Every card Arjun draws becomes 1 damage to any target."]],
+ "Doran, the Siege Tower":[["Indomitable Ancients","A 2/10 that hits for 10 under Doran."],["Assault Formation","A backup Doran effect that also lets defenders attack."]],
+ "Hanna, Ship's Navigator":[["Mind Stone","Ramp now, cash in for a card later, then Hanna returns it to do it again."],["Wayfarer's Bauble","Sacrifice it for a land, then Hanna returns it for another."]],
+ "Marisi, Breaker of the Coil":[["Rogue's Passage","Makes one attacker unblockable, so Marisi's goad trigger lands every turn."],["Archetype of Aggression","Gives your creatures trample so combat damage reaches the player and goads their whole board."]],
+ "Brudiclad, Telchor Engineer":[["Helm of the Host","Makes a nonlegendary copy of your best creature each combat, then Brudiclad turns every token into it."],["Rite of Replication","Kicked, five token copies of a creature. Brudiclad can then turn all your tokens into the best one."]],
+ "Svella, Ice Shaper":[["Coldsteel Heart","A snow mana rock that helps pay for Svella's eight-mana ability."],["Thousand-Year Elixir","Untaps Svella so it can activate a second time each turn."]],
+ "Shirei, Shizo's Caretaker":[["Bone Shredder","A 1/1 removal creature that comes back each end step to destroy another creature."],["Viscera Seer","A free way to sacrifice your 1-power creatures so Shirei returns them."]],
+ "Sevinne, the Chronoclasm":[["Think Twice","A cheap flashback spell to copy with Sevinne each turn."],["Snapcaster Mage","Gives any instant or sorcery in your graveyard flashback, and Sevinne copies it."]],
+ "Ruxa, Patient Professor":[["Ancient Brontodon","A 9/9 with no abilities that Ruxa pumps and lets hit as though unblocked."],["Muraganda Petroglyphs","Gives your creatures with no abilities another +2/+2."]],
+ "Alandra, Sky Dreamer":[["Brainstorm","Draws three at instant speed, enough for a Drake on any turn."],["Consecrated Sphinx","Draws you two when an opponent draws, so you reach a second card on their turns too."]]
+});
