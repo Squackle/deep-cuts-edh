@@ -1,0 +1,1893 @@
+{
+ "retrievedAt": "2026-12-01",
+ "source": "Scryfall search API, unique prints, game:paper; lowest listed nonfoil USD price per card across printings; includes basic lands; excludes tax and shipping",
+ "decks": {
+  "commander-mustard": {
+   "totalCents": 8596,
+   "cards": [
+    {
+     "role": "Commander",
+     "name": "Commander Mustard",
+     "qty": 1,
+     "unitCents": 106,
+     "set": "clu",
+     "collectorNumber": "6"
+    },
+    {
+     "role": "Ramp",
+     "name": "Sol Ring",
+     "qty": 1,
+     "unitCents": 133,
+     "set": "fdc",
+     "collectorNumber": "286"
+    },
+    {
+     "role": "Ramp",
+     "name": "Arcane Signet",
+     "qty": 1,
+     "unitCents": 39,
+     "set": "fic",
+     "collectorNumber": "334"
+    },
+    {
+     "role": "Ramp",
+     "name": "Boros Signet",
+     "qty": 1,
+     "unitCents": 56,
+     "set": "mm3",
+     "collectorNumber": "217"
+    },
+    {
+     "role": "Ramp",
+     "name": "Talisman of Conviction",
+     "qty": 1,
+     "unitCents": 29,
+     "set": "trc",
+     "collectorNumber": "503"
+    },
+    {
+     "role": "Ramp",
+     "name": "Mind Stone",
+     "qty": 1,
+     "unitCents": 28,
+     "set": "trc",
+     "collectorNumber": "497"
+    },
+    {
+     "role": "Ramp",
+     "name": "Marble Diamond",
+     "qty": 1,
+     "unitCents": 18,
+     "set": "clb",
+     "collectorNumber": "446"
+    },
+    {
+     "role": "Ramp",
+     "name": "Fire Diamond",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "clb",
+     "collectorNumber": "313"
+    },
+    {
+     "role": "Ramp",
+     "name": "Wayfarer's Bauble",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "clb",
+     "collectorNumber": "344"
+    },
+    {
+     "role": "Ramp",
+     "name": "Sword of the Animist",
+     "qty": 1,
+     "unitCents": 255,
+     "set": "msc",
+     "collectorNumber": "289"
+    },
+    {
+     "role": "Ramp",
+     "name": "Herald's Horn",
+     "qty": 1,
+     "unitCents": 194,
+     "set": "trc",
+     "collectorNumber": "493"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Skullclamp",
+     "qty": 1,
+     "unitCents": 441,
+     "set": "trc",
+     "collectorNumber": "498"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Tocasia's Welcome",
+     "qty": 1,
+     "unitCents": 178,
+     "set": "soc",
+     "collectorNumber": "181"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Welcoming Vampire",
+     "qty": 1,
+     "unitCents": 307,
+     "set": "tdc",
+     "collectorNumber": "140"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Mentor of the Meek",
+     "qty": 1,
+     "unitCents": 17,
+     "set": "fdn",
+     "collectorNumber": "578"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Rumor Gatherer",
+     "qty": 1,
+     "unitCents": 36,
+     "set": "plst",
+     "collectorNumber": "SNC-29"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Idol of Oblivion",
+     "qty": 1,
+     "unitCents": 256,
+     "set": "plst",
+     "collectorNumber": "M3C-297"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Mask of Memory",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "cmr",
+     "collectorNumber": "324"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Faithless Looting",
+     "qty": 1,
+     "unitCents": 37,
+     "set": "ema",
+     "collectorNumber": "128"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Thrill of Possibility",
+     "qty": 1,
+     "unitCents": 17,
+     "set": "dmu",
+     "collectorNumber": "148"
+    },
+    {
+     "role": "Removal",
+     "name": "Swords to Plowshares",
+     "qty": 1,
+     "unitCents": 128,
+     "set": "tdc",
+     "collectorNumber": "134"
+    },
+    {
+     "role": "Removal",
+     "name": "Generous Gift",
+     "qty": 1,
+     "unitCents": 108,
+     "set": "plst",
+     "collectorNumber": "MH1-11"
+    },
+    {
+     "role": "Removal",
+     "name": "Wear // Tear",
+     "qty": 1,
+     "unitCents": 95,
+     "set": "dgm",
+     "collectorNumber": "135"
+    },
+    {
+     "role": "Removal",
+     "name": "Chaos Warp",
+     "qty": 1,
+     "unitCents": 34,
+     "set": "fdc",
+     "collectorNumber": "146"
+    },
+    {
+     "role": "Removal",
+     "name": "Abrade",
+     "qty": 1,
+     "unitCents": 17,
+     "set": "vow",
+     "collectorNumber": "139"
+    },
+    {
+     "role": "Removal",
+     "name": "Rip Apart",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "stx",
+     "collectorNumber": "225"
+    },
+    {
+     "role": "Removal",
+     "name": "Blasphemous Act",
+     "qty": 1,
+     "unitCents": 91,
+     "set": "fdc",
+     "collectorNumber": "140"
+    },
+    {
+     "role": "Removal",
+     "name": "Return to Dust",
+     "qty": 1,
+     "unitCents": 17,
+     "set": "cmr",
+     "collectorNumber": "43"
+    },
+    {
+     "role": "Protection",
+     "name": "Boros Charm",
+     "qty": 1,
+     "unitCents": 407,
+     "set": "gtc",
+     "collectorNumber": "148"
+    },
+    {
+     "role": "Protection",
+     "name": "Unbreakable Formation",
+     "qty": 1,
+     "unitCents": 76,
+     "set": "cmr",
+     "collectorNumber": "388"
+    },
+    {
+     "role": "Protection",
+     "name": "Make a Stand",
+     "qty": 1,
+     "unitCents": 14,
+     "set": "plst",
+     "collectorNumber": "OGW-26"
+    },
+    {
+     "role": "Protection",
+     "name": "Your Temple Is Under Attack",
+     "qty": 1,
+     "unitCents": 51,
+     "set": "plst",
+     "collectorNumber": "CLB-52"
+    },
+    {
+     "role": "Protection",
+     "name": "Selfless Spirit",
+     "qty": 1,
+     "unitCents": 61,
+     "set": "soc",
+     "collectorNumber": "167"
+    },
+    {
+     "role": "Protection",
+     "name": "Loran's Escape",
+     "qty": 1,
+     "unitCents": 128,
+     "set": "bro",
+     "collectorNumber": "14"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Ballyrush Banneret",
+     "qty": 1,
+     "unitCents": 18,
+     "set": "mor",
+     "collectorNumber": "1"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Preeminent Captain",
+     "qty": 1,
+     "unitCents": 66,
+     "set": "m15",
+     "collectorNumber": "25"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Captain of the Watch",
+     "qty": 1,
+     "unitCents": 33,
+     "set": "pip",
+     "collectorNumber": "157"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Daru Warchief",
+     "qty": 1,
+     "unitCents": 142,
+     "set": "scg",
+     "collectorNumber": "6"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Field Marshal",
+     "qty": 1,
+     "unitCents": 398,
+     "set": "10e",
+     "collectorNumber": "15"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Valiant Veteran",
+     "qty": 1,
+     "unitCents": 35,
+     "set": "dmu",
+     "collectorNumber": "38"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Recruitment Officer",
+     "qty": 1,
+     "unitCents": 15,
+     "set": "bro",
+     "collectorNumber": "23"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Resolute Reinforcements",
+     "qty": 1,
+     "unitCents": 11,
+     "set": "plst",
+     "collectorNumber": "DMU-29"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Siege Veteran",
+     "qty": 1,
+     "unitCents": 34,
+     "set": "bro",
+     "collectorNumber": "25"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Coppercoat Vanguard",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "mat",
+     "collectorNumber": "51"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Firemane Commando",
+     "qty": 1,
+     "unitCents": 55,
+     "set": "fdc",
+     "collectorNumber": "31"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Myrel, Shield of Argive",
+     "qty": 1,
+     "unitCents": 1785,
+     "set": "bro",
+     "collectorNumber": "18"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Haazda Marshal",
+     "qty": 1,
+     "unitCents": 32,
+     "set": "grn",
+     "collectorNumber": "13"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Palace Jailer",
+     "qty": 1,
+     "unitCents": 17,
+     "set": "msc",
+     "collectorNumber": "140"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Veteran Swordsmith",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "m10",
+     "collectorNumber": "39"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Veteran Armorsmith",
+     "qty": 1,
+     "unitCents": 13,
+     "set": "ddo",
+     "collectorNumber": "27"
+    },
+    {
+     "role": "Soldiers & Synergy",
+     "name": "Aerial Extortionist",
+     "qty": 1,
+     "unitCents": 79,
+     "set": "plst",
+     "collectorNumber": "NCC-11"
+    },
+    {
+     "role": "Token Makers",
+     "name": "Raise the Alarm",
+     "qty": 1,
+     "unitCents": 8,
+     "set": "ddo",
+     "collectorNumber": "23"
+    },
+    {
+     "role": "Token Makers",
+     "name": "Captain's Call",
+     "qty": 1,
+     "unitCents": 11,
+     "set": "m13",
+     "collectorNumber": "9"
+    },
+    {
+     "role": "Token Makers",
+     "name": "Call the Coppercoats",
+     "qty": 1,
+     "unitCents": 595,
+     "set": "c20",
+     "collectorNumber": "23"
+    },
+    {
+     "role": "Token Makers",
+     "name": "Deploy to the Front",
+     "qty": 1,
+     "unitCents": 118,
+     "set": "40k",
+     "collectorNumber": "184"
+    },
+    {
+     "role": "Token Makers",
+     "name": "Martial Coup",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "msc",
+     "collectorNumber": "138"
+    },
+    {
+     "role": "Token Makers",
+     "name": "Horn of Valhalla",
+     "qty": 1,
+     "unitCents": 69,
+     "set": "clb",
+     "collectorNumber": "26"
+    },
+    {
+     "role": "Token Makers",
+     "name": "Elspeth, Sun's Champion",
+     "qty": 1,
+     "unitCents": 41,
+     "set": "frc",
+     "collectorNumber": "24"
+    },
+    {
+     "role": "Token Makers",
+     "name": "Mobilization",
+     "qty": 1,
+     "unitCents": 72,
+     "set": "c14",
+     "collectorNumber": "81"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Shared Animosity",
+     "qty": 1,
+     "unitCents": 65,
+     "set": "trc",
+     "collectorNumber": "454"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Warleader's Call",
+     "qty": 1,
+     "unitCents": 127,
+     "set": "trc",
+     "collectorNumber": "483"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Impact Tremors",
+     "qty": 1,
+     "unitCents": 209,
+     "set": "plst",
+     "collectorNumber": "DTK-140"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Rally the Ranks",
+     "qty": 1,
+     "unitCents": 38,
+     "set": "khm",
+     "collectorNumber": "20"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Vanquisher's Banner",
+     "qty": 1,
+     "unitCents": 486,
+     "set": "fdc",
+     "collectorNumber": "294"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Intangible Virtue",
+     "qty": 1,
+     "unitCents": 15,
+     "set": "plst",
+     "collectorNumber": "ISD-19"
+    },
+    {
+     "role": "Lands",
+     "name": "Command Tower",
+     "qty": 1,
+     "unitCents": 18,
+     "set": "tdc",
+     "collectorNumber": "107"
+    },
+    {
+     "role": "Lands",
+     "name": "Battlefield Forge",
+     "qty": 1,
+     "unitCents": 20,
+     "set": "trc",
+     "collectorNumber": "514"
+    },
+    {
+     "role": "Lands",
+     "name": "Clifftop Retreat",
+     "qty": 1,
+     "unitCents": 24,
+     "set": "frc",
+     "collectorNumber": "67"
+    },
+    {
+     "role": "Lands",
+     "name": "Temple of Triumph",
+     "qty": 1,
+     "unitCents": 21,
+     "set": "mkc",
+     "collectorNumber": "306"
+    },
+    {
+     "role": "Lands",
+     "name": "Boros Garrison",
+     "qty": 1,
+     "unitCents": 20,
+     "set": "znc",
+     "collectorNumber": "122"
+    },
+    {
+     "role": "Lands",
+     "name": "Wind-Scarred Crag",
+     "qty": 1,
+     "unitCents": 10,
+     "set": "mom",
+     "collectorNumber": "276"
+    },
+    {
+     "role": "Lands",
+     "name": "Alpine Meadow",
+     "qty": 1,
+     "unitCents": 32,
+     "set": "khm",
+     "collectorNumber": "248"
+    },
+    {
+     "role": "Lands",
+     "name": "Lorehold Campus",
+     "qty": 1,
+     "unitCents": 22,
+     "set": "stx",
+     "collectorNumber": "268"
+    },
+    {
+     "role": "Lands",
+     "name": "Rustvale Bridge",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "plst",
+     "collectorNumber": "MH2-253"
+    },
+    {
+     "role": "Lands",
+     "name": "Sacred Peaks",
+     "qty": 1,
+     "unitCents": 22,
+     "set": "soc",
+     "collectorNumber": "402"
+    },
+    {
+     "role": "Lands",
+     "name": "Evolving Wilds",
+     "qty": 1,
+     "unitCents": 6,
+     "set": "m13",
+     "collectorNumber": "224"
+    },
+    {
+     "role": "Lands",
+     "name": "Terramorphic Expanse",
+     "qty": 1,
+     "unitCents": 8,
+     "set": "ddn",
+     "collectorNumber": "74"
+    },
+    {
+     "role": "Lands",
+     "name": "Myriad Landscape",
+     "qty": 1,
+     "unitCents": 26,
+     "set": "c18",
+     "collectorNumber": "269"
+    },
+    {
+     "role": "Lands",
+     "name": "Rogue's Passage",
+     "qty": 1,
+     "unitCents": 38,
+     "set": "c21",
+     "collectorNumber": "312"
+    },
+    {
+     "role": "Lands",
+     "name": "Plains",
+     "qty": 11,
+     "unitCents": 8,
+     "set": "cm2",
+     "collectorNumber": "285"
+    },
+    {
+     "role": "Lands",
+     "name": "Mountain",
+     "qty": 10,
+     "unitCents": 9,
+     "set": "bro",
+     "collectorNumber": "274"
+    }
+   ]
+  },
+  "chainer-dementia-master": {
+   "totalCents": 8329,
+   "cards": [
+    {
+     "role": "Commander",
+     "name": "Chainer, Dementia Master",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "dmr",
+     "collectorNumber": "77"
+    },
+    {
+     "role": "Ramp",
+     "name": "Sol Ring",
+     "qty": 1,
+     "unitCents": 133,
+     "set": "fdc",
+     "collectorNumber": "286"
+    },
+    {
+     "role": "Ramp",
+     "name": "Arcane Signet",
+     "qty": 1,
+     "unitCents": 39,
+     "set": "fic",
+     "collectorNumber": "334"
+    },
+    {
+     "role": "Ramp",
+     "name": "Charcoal Diamond",
+     "qty": 1,
+     "unitCents": 18,
+     "set": "clb",
+     "collectorNumber": "442"
+    },
+    {
+     "role": "Ramp",
+     "name": "Mind Stone",
+     "qty": 1,
+     "unitCents": 28,
+     "set": "trc",
+     "collectorNumber": "497"
+    },
+    {
+     "role": "Ramp",
+     "name": "Wayfarer's Bauble",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "clb",
+     "collectorNumber": "344"
+    },
+    {
+     "role": "Ramp",
+     "name": "Worn Powerstone",
+     "qty": 1,
+     "unitCents": 31,
+     "set": "c17",
+     "collectorNumber": "232"
+    },
+    {
+     "role": "Ramp",
+     "name": "Prismatic Lens",
+     "qty": 1,
+     "unitCents": 28,
+     "set": "ema",
+     "collectorNumber": "230"
+    },
+    {
+     "role": "Ramp",
+     "name": "Burnished Hart",
+     "qty": 1,
+     "unitCents": 10,
+     "set": "c14",
+     "collectorNumber": "232"
+    },
+    {
+     "role": "Ramp",
+     "name": "Everflowing Chalice",
+     "qty": 1,
+     "unitCents": 28,
+     "set": "trc",
+     "collectorNumber": "490"
+    },
+    {
+     "role": "Ramp",
+     "name": "Hedron Archive",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "trc",
+     "collectorNumber": "492"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Sign in Blood",
+     "qty": 1,
+     "unitCents": 26,
+     "set": "m13",
+     "collectorNumber": "110"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Night's Whisper",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "trc",
+     "collectorNumber": "446"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Read the Bones",
+     "qty": 1,
+     "unitCents": 24,
+     "set": "scd",
+     "collectorNumber": "101"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Syphon Mind",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "plst",
+     "collectorNumber": "ONS-175"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Village Rites",
+     "qty": 1,
+     "unitCents": 30,
+     "set": "plst",
+     "collectorNumber": "INR-137"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Deadly Dispute",
+     "qty": 1,
+     "unitCents": 37,
+     "set": "j25",
+     "collectorNumber": "115"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Morbid Opportunist",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "plst",
+     "collectorNumber": "MID-113"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Disciple of Bolas",
+     "qty": 1,
+     "unitCents": 39,
+     "set": "tdc",
+     "collectorNumber": "178"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Ambition's Cost",
+     "qty": 1,
+     "unitCents": 11,
+     "set": "scd",
+     "collectorNumber": "66"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Phyrexian Arena",
+     "qty": 1,
+     "unitCents": 256,
+     "set": "one",
+     "collectorNumber": "104"
+    },
+    {
+     "role": "Removal",
+     "name": "Feed the Swarm",
+     "qty": 1,
+     "unitCents": 18,
+     "set": "cmm",
+     "collectorNumber": "159"
+    },
+    {
+     "role": "Removal",
+     "name": "Go for the Throat",
+     "qty": 1,
+     "unitCents": 36,
+     "set": "acr",
+     "collectorNumber": "91"
+    },
+    {
+     "role": "Removal",
+     "name": "Defile",
+     "qty": 1,
+     "unitCents": 128,
+     "set": "mh1",
+     "collectorNumber": "86"
+    },
+    {
+     "role": "Removal",
+     "name": "Infernal Grasp",
+     "qty": 1,
+     "unitCents": 24,
+     "set": "tdc",
+     "collectorNumber": "182"
+    },
+    {
+     "role": "Removal",
+     "name": "Hero's Downfall",
+     "qty": 1,
+     "unitCents": 15,
+     "set": "plst",
+     "collectorNumber": "VOW-120"
+    },
+    {
+     "role": "Removal",
+     "name": "Mutilate",
+     "qty": 1,
+     "unitCents": 26,
+     "set": "fdc",
+     "collectorNumber": "117"
+    },
+    {
+     "role": "Removal",
+     "name": "Crux of Fate",
+     "qty": 1,
+     "unitCents": 32,
+     "set": "fic",
+     "collectorNumber": "275"
+    },
+    {
+     "role": "Removal",
+     "name": "Plaguecrafter",
+     "qty": 1,
+     "unitCents": 34,
+     "set": "grn",
+     "collectorNumber": "82"
+    },
+    {
+     "role": "Removal",
+     "name": "Soul Shatter",
+     "qty": 1,
+     "unitCents": 366,
+     "set": "znr",
+     "collectorNumber": "127"
+    },
+    {
+     "role": "Sacrifice Outlets",
+     "name": "Viscera Seer",
+     "qty": 1,
+     "unitCents": 45,
+     "set": "cmr",
+     "collectorNumber": "158"
+    },
+    {
+     "role": "Sacrifice Outlets",
+     "name": "Carrion Feeder",
+     "qty": 1,
+     "unitCents": 266,
+     "set": "fdc",
+     "collectorNumber": "88"
+    },
+    {
+     "role": "Sacrifice Outlets",
+     "name": "Woe Strider",
+     "qty": 1,
+     "unitCents": 30,
+     "set": "tdc",
+     "collectorNumber": "201"
+    },
+    {
+     "role": "Sacrifice Outlets",
+     "name": "Yahenni, Undying Partisan",
+     "qty": 1,
+     "unitCents": 20,
+     "set": "plst",
+     "collectorNumber": "2X2-99"
+    },
+    {
+     "role": "Sacrifice Outlets",
+     "name": "Altar of Dementia",
+     "qty": 1,
+     "unitCents": 1450,
+     "set": "mh1",
+     "collectorNumber": "218"
+    },
+    {
+     "role": "Sacrifice Outlets",
+     "name": "Ashnod's Altar",
+     "qty": 1,
+     "unitCents": 1261,
+     "set": "5ed",
+     "collectorNumber": "349"
+    },
+    {
+     "role": "Graveyard Setup",
+     "name": "Stitcher's Supplier",
+     "qty": 1,
+     "unitCents": 31,
+     "set": "fic",
+     "collectorNumber": "287"
+    },
+    {
+     "role": "Graveyard Setup",
+     "name": "Mire Triton",
+     "qty": 1,
+     "unitCents": 19,
+     "set": "scd",
+     "collectorNumber": "92"
+    },
+    {
+     "role": "Graveyard Setup",
+     "name": "Buried Alive",
+     "qty": 1,
+     "unitCents": 235,
+     "set": "mh3",
+     "collectorNumber": "273"
+    },
+    {
+     "role": "Graveyard Setup",
+     "name": "Vile Entomber",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "mh2",
+     "collectorNumber": "108"
+    },
+    {
+     "role": "Graveyard Setup",
+     "name": "Oriq Loremage",
+     "qty": 1,
+     "unitCents": 51,
+     "set": "stx",
+     "collectorNumber": "80"
+    },
+    {
+     "role": "Graveyard Setup",
+     "name": "Corpse Connoisseur",
+     "qty": 1,
+     "unitCents": 20,
+     "set": "plst",
+     "collectorNumber": "ALA-68"
+    },
+    {
+     "role": "Graveyard Setup",
+     "name": "Perpetual Timepiece",
+     "qty": 1,
+     "unitCents": 28,
+     "set": "soc",
+     "collectorNumber": "354"
+    },
+    {
+     "role": "Graveyard Setup",
+     "name": "Final Parting",
+     "qty": 1,
+     "unitCents": 46,
+     "set": "dom",
+     "collectorNumber": "93"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Victimize",
+     "qty": 1,
+     "unitCents": 59,
+     "set": "mh3",
+     "collectorNumber": "278"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Dread Return",
+     "qty": 1,
+     "unitCents": 39,
+     "set": "cmm",
+     "collectorNumber": "153"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Animate Dead",
+     "qty": 1,
+     "unitCents": 600,
+     "set": "4ed",
+     "collectorNumber": "118"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Phyrexian Reclamation",
+     "qty": 1,
+     "unitCents": 260,
+     "set": "tdc",
+     "collectorNumber": "194"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Doomed Necromancer",
+     "qty": 1,
+     "unitCents": 36,
+     "set": "afc",
+     "collectorNumber": "98"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Living Death",
+     "qty": 1,
+     "unitCents": 425,
+     "set": "cmd",
+     "collectorNumber": "88"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Unearth",
+     "qty": 1,
+     "unitCents": 36,
+     "set": "mh1",
+     "collectorNumber": "113"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Stitch Together",
+     "qty": 1,
+     "unitCents": 24,
+     "set": "plst",
+     "collectorNumber": "CMD-102"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Exhume",
+     "qty": 1,
+     "unitCents": 174,
+     "set": "plst",
+     "collectorNumber": "USG-134"
+    },
+    {
+     "role": "Reanimation",
+     "name": "Zombify",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "a25",
+     "collectorNumber": "116"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Gray Merchant of Asphodel",
+     "qty": 1,
+     "unitCents": 67,
+     "set": "fdc",
+     "collectorNumber": "105"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Sepulchral Primordial",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "fic",
+     "collectorNumber": "284"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Solemn Simulacrum",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "fdn",
+     "collectorNumber": "257"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Massacre Girl",
+     "qty": 1,
+     "unitCents": 37,
+     "set": "war",
+     "collectorNumber": "99"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Noxious Gearhulk",
+     "qty": 1,
+     "unitCents": 47,
+     "set": "tdc",
+     "collectorNumber": "191"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Grave Titan",
+     "qty": 1,
+     "unitCents": 36,
+     "set": "ecc",
+     "collectorNumber": "74"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Rune-Scarred Demon",
+     "qty": 1,
+     "unitCents": 93,
+     "set": "fdn",
+     "collectorNumber": "184"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Meteor Golem",
+     "qty": 1,
+     "unitCents": 13,
+     "set": "plst",
+     "collectorNumber": "CMM-399"
+    },
+    {
+     "role": "Lands",
+     "name": "Bojuka Bog",
+     "qty": 1,
+     "unitCents": 147,
+     "set": "cma",
+     "collectorNumber": "243"
+    },
+    {
+     "role": "Lands",
+     "name": "Barren Moor",
+     "qty": 1,
+     "unitCents": 16,
+     "set": "ddj",
+     "collectorNumber": "78"
+    },
+    {
+     "role": "Lands",
+     "name": "Myriad Landscape",
+     "qty": 1,
+     "unitCents": 26,
+     "set": "c18",
+     "collectorNumber": "269"
+    },
+    {
+     "role": "Lands",
+     "name": "Mortuary Mire",
+     "qty": 1,
+     "unitCents": 23,
+     "set": "bfz",
+     "collectorNumber": "240"
+    },
+    {
+     "role": "Lands",
+     "name": "Witch's Cottage",
+     "qty": 1,
+     "unitCents": 37,
+     "set": "fdc",
+     "collectorNumber": "319"
+    },
+    {
+     "role": "Lands",
+     "name": "War Room",
+     "qty": 1,
+     "unitCents": 200,
+     "set": "fdc",
+     "collectorNumber": "317"
+    },
+    {
+     "role": "Lands",
+     "name": "Rogue's Passage",
+     "qty": 1,
+     "unitCents": 38,
+     "set": "c21",
+     "collectorNumber": "312"
+    },
+    {
+     "role": "Lands",
+     "name": "Evolving Wilds",
+     "qty": 1,
+     "unitCents": 6,
+     "set": "m13",
+     "collectorNumber": "224"
+    },
+    {
+     "role": "Lands",
+     "name": "Terramorphic Expanse",
+     "qty": 1,
+     "unitCents": 8,
+     "set": "ddn",
+     "collectorNumber": "74"
+    },
+    {
+     "role": "Lands",
+     "name": "Crypt of Agadeem",
+     "qty": 1,
+     "unitCents": 379,
+     "set": "tdc",
+     "collectorNumber": "354"
+    },
+    {
+     "role": "Lands",
+     "name": "Leechridden Swamp",
+     "qty": 1,
+     "unitCents": 72,
+     "set": "hop",
+     "collectorNumber": "135"
+    },
+    {
+     "role": "Lands",
+     "name": "Swamp",
+     "qty": 27,
+     "unitCents": 10,
+     "set": "ori",
+     "collectorNumber": "263"
+    }
+   ]
+  },
+  "alena-and-gilanra": {
+   "totalCents": 9359,
+   "cards": [
+    {
+     "role": "Commander",
+     "name": "Alena, Kessig Trapper",
+     "qty": 1,
+     "unitCents": 14,
+     "set": "plst",
+     "collectorNumber": "CMR-160"
+    },
+    {
+     "role": "Commander",
+     "name": "Gilanra, Caller of Wirewood",
+     "qty": 1,
+     "unitCents": 16,
+     "set": "plst",
+     "collectorNumber": "CMR-230"
+    },
+    {
+     "role": "Ramp",
+     "name": "Sol Ring",
+     "qty": 1,
+     "unitCents": 133,
+     "set": "fdc",
+     "collectorNumber": "286"
+    },
+    {
+     "role": "Ramp",
+     "name": "Arcane Signet",
+     "qty": 1,
+     "unitCents": 39,
+     "set": "fic",
+     "collectorNumber": "334"
+    },
+    {
+     "role": "Ramp",
+     "name": "Gruul Signet",
+     "qty": 1,
+     "unitCents": 34,
+     "set": "c16",
+     "collectorNumber": "256"
+    },
+    {
+     "role": "Ramp",
+     "name": "Nature's Lore",
+     "qty": 1,
+     "unitCents": 182,
+     "set": "trc",
+     "collectorNumber": "467"
+    },
+    {
+     "role": "Ramp",
+     "name": "Rampant Growth",
+     "qty": 1,
+     "unitCents": 20,
+     "set": "sos",
+     "collectorNumber": "162"
+    },
+    {
+     "role": "Ramp",
+     "name": "Sakura-Tribe Elder",
+     "qty": 1,
+     "unitCents": 35,
+     "set": "soc",
+     "collectorNumber": "285"
+    },
+    {
+     "role": "Ramp",
+     "name": "Cultivate",
+     "qty": 1,
+     "unitCents": 37,
+     "set": "trc",
+     "collectorNumber": "460"
+    },
+    {
+     "role": "Ramp",
+     "name": "Kodama's Reach",
+     "qty": 1,
+     "unitCents": 163,
+     "set": "c16",
+     "collectorNumber": "155"
+    },
+    {
+     "role": "Ramp",
+     "name": "Llanowar Elves",
+     "qty": 1,
+     "unitCents": 26,
+     "set": "fdn",
+     "collectorNumber": "227"
+    },
+    {
+     "role": "Ramp",
+     "name": "Elvish Mystic",
+     "qty": 1,
+     "unitCents": 45,
+     "set": "m15",
+     "collectorNumber": "173"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Garruk's Uprising",
+     "qty": 1,
+     "unitCents": 47,
+     "set": "plst",
+     "collectorNumber": "M21-186"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Elemental Bond",
+     "qty": 1,
+     "unitCents": 238,
+     "set": "plst",
+     "collectorNumber": "ORI-174"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Return of the Wildspeaker",
+     "qty": 1,
+     "unitCents": 199,
+     "set": "peld",
+     "collectorNumber": "172p"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Rishkar's Expertise",
+     "qty": 1,
+     "unitCents": 306,
+     "set": "pw25",
+     "collectorNumber": "1"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Momentous Fall",
+     "qty": 1,
+     "unitCents": 349,
+     "set": "roe",
+     "collectorNumber": "197"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Hunter's Insight",
+     "qty": 1,
+     "unitCents": 31,
+     "set": "cmr",
+     "collectorNumber": "232"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Harmonize",
+     "qty": 1,
+     "unitCents": 19,
+     "set": "dds",
+     "collectorNumber": "46"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Life's Legacy",
+     "qty": 1,
+     "unitCents": 503,
+     "set": "ncc",
+     "collectorNumber": "300"
+    },
+    {
+     "role": "Card Draw",
+     "name": "Soul's Majesty",
+     "qty": 1,
+     "unitCents": 152,
+     "set": "c17",
+     "collectorNumber": "158"
+    },
+    {
+     "role": "Removal",
+     "name": "Beast Within",
+     "qty": 1,
+     "unitCents": 48,
+     "set": "trc",
+     "collectorNumber": "459"
+    },
+    {
+     "role": "Removal",
+     "name": "Chaos Warp",
+     "qty": 1,
+     "unitCents": 34,
+     "set": "fdc",
+     "collectorNumber": "146"
+    },
+    {
+     "role": "Removal",
+     "name": "Krosan Grip",
+     "qty": 1,
+     "unitCents": 77,
+     "set": "tsr",
+     "collectorNumber": "214"
+    },
+    {
+     "role": "Removal",
+     "name": "Return to Nature",
+     "qty": 1,
+     "unitCents": 15,
+     "set": "scd",
+     "collectorNumber": "206"
+    },
+    {
+     "role": "Removal",
+     "name": "Nature's Claim",
+     "qty": 1,
+     "unitCents": 50,
+     "set": "fca",
+     "collectorNumber": "47"
+    },
+    {
+     "role": "Removal",
+     "name": "Decimate",
+     "qty": 1,
+     "unitCents": 24,
+     "set": "fic",
+     "collectorNumber": "323"
+    },
+    {
+     "role": "Removal",
+     "name": "Hull Breach",
+     "qty": 1,
+     "unitCents": 28,
+     "set": "pls",
+     "collectorNumber": "111"
+    },
+    {
+     "role": "Removal",
+     "name": "Blasphemous Act",
+     "qty": 1,
+     "unitCents": 91,
+     "set": "fdc",
+     "collectorNumber": "140"
+    },
+    {
+     "role": "Removal",
+     "name": "Kenrith's Transformation",
+     "qty": 1,
+     "unitCents": 43,
+     "set": "fdc",
+     "collectorNumber": "212"
+    },
+    {
+     "role": "Protection",
+     "name": "Tamiyo's Safekeeping",
+     "qty": 1,
+     "unitCents": 367,
+     "set": "neo",
+     "collectorNumber": "211"
+    },
+    {
+     "role": "Protection",
+     "name": "Snakeskin Veil",
+     "qty": 1,
+     "unitCents": 14,
+     "set": "cmm",
+     "collectorNumber": "323"
+    },
+    {
+     "role": "Protection",
+     "name": "Tyvar's Stand",
+     "qty": 1,
+     "unitCents": 124,
+     "set": "plst",
+     "collectorNumber": "ONE-190"
+    },
+    {
+     "role": "Protection",
+     "name": "Wrap in Vigor",
+     "qty": 1,
+     "unitCents": 112,
+     "set": "plst",
+     "collectorNumber": "FUT-141"
+    },
+    {
+     "role": "Protection",
+     "name": "Blossoming Defense",
+     "qty": 1,
+     "unitCents": 22,
+     "set": "plst",
+     "collectorNumber": "KLD-146"
+    },
+    {
+     "role": "Haste & Untap",
+     "name": "Rhythm of the Wild",
+     "qty": 1,
+     "unitCents": 417,
+     "set": "rna",
+     "collectorNumber": "201"
+    },
+    {
+     "role": "Haste & Untap",
+     "name": "Fires of Yavimaya",
+     "qty": 1,
+     "unitCents": 29,
+     "set": "ddl",
+     "collectorNumber": "70"
+    },
+    {
+     "role": "Haste & Untap",
+     "name": "Swiftfoot Boots",
+     "qty": 1,
+     "unitCents": 181,
+     "set": "m12",
+     "collectorNumber": "219"
+    },
+    {
+     "role": "Haste & Untap",
+     "name": "Lightning Greaves",
+     "qty": 1,
+     "unitCents": 271,
+     "set": "fic",
+     "collectorNumber": "349"
+    },
+    {
+     "role": "Haste & Untap",
+     "name": "Magewright's Stone",
+     "qty": 1,
+     "unitCents": 996,
+     "set": "rvr",
+     "collectorNumber": "462"
+    },
+    {
+     "role": "Haste & Untap",
+     "name": "Quirion Ranger",
+     "qty": 1,
+     "unitCents": 128,
+     "set": "plst",
+     "collectorNumber": "VIS-117"
+    },
+    {
+     "role": "Haste & Untap",
+     "name": "Scryb Ranger",
+     "qty": 1,
+     "unitCents": 32,
+     "set": "tsr",
+     "collectorNumber": "227"
+    },
+    {
+     "role": "Haste & Untap",
+     "name": "Patriar's Seal",
+     "qty": 1,
+     "unitCents": 327,
+     "set": "plst",
+     "collectorNumber": "CLB-332"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Lupine Prototype",
+     "qty": 1,
+     "unitCents": 21,
+     "set": "emn",
+     "collectorNumber": "197"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Phyrexian Soulgorger",
+     "qty": 1,
+     "unitCents": 707,
+     "set": "plst",
+     "collectorNumber": "CSP-141"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Hunted Troll",
+     "qty": 1,
+     "unitCents": 81,
+     "set": "c13",
+     "collectorNumber": "150"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Goreclaw, Terror of Qal Sisma",
+     "qty": 1,
+     "unitCents": 174,
+     "set": "fdc",
+     "collectorNumber": "208"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Quartzwood Crasher",
+     "qty": 1,
+     "unitCents": 202,
+     "set": "iko",
+     "collectorNumber": "201"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Kogla, the Titan Ape",
+     "qty": 1,
+     "unitCents": 340,
+     "set": "piko",
+     "collectorNumber": "162p"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Gigantosaurus",
+     "qty": 1,
+     "unitCents": 48,
+     "set": "fdc",
+     "collectorNumber": "207"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Ghalta, Primal Hunger",
+     "qty": 1,
+     "unitCents": 101,
+     "set": "fdn",
+     "collectorNumber": "222"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Shifting Ceratops",
+     "qty": 1,
+     "unitCents": 33,
+     "set": "lcc",
+     "collectorNumber": "258"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Steel Hellkite",
+     "qty": 1,
+     "unitCents": 25,
+     "set": "scd",
+     "collectorNumber": "278"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Wayward Swordtooth",
+     "qty": 1,
+     "unitCents": 408,
+     "set": "lcc",
+     "collectorNumber": "263"
+    },
+    {
+     "role": "Power Enablers",
+     "name": "Groundbreaker",
+     "qty": 1,
+     "unitCents": 140,
+     "set": "plc",
+     "collectorNumber": "148"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Ulamog's Crusher",
+     "qty": 1,
+     "unitCents": 26,
+     "set": "ddp",
+     "collectorNumber": "44"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Artisan of Kozilek",
+     "qty": 1,
+     "unitCents": 42,
+     "set": "mm2",
+     "collectorNumber": "2"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Titan of Industry",
+     "qty": 1,
+     "unitCents": 35,
+     "set": "ecc",
+     "collectorNumber": "117"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Warstorm Surge",
+     "qty": 1,
+     "unitCents": 49,
+     "set": "fdc",
+     "collectorNumber": "186"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Overwhelming Stampede",
+     "qty": 1,
+     "unitCents": 114,
+     "set": "msc",
+     "collectorNumber": "178"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Ulvenwald Hydra",
+     "qty": 1,
+     "unitCents": 44,
+     "set": "m3c",
+     "collectorNumber": "250"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Desolation Twin",
+     "qty": 1,
+     "unitCents": 33,
+     "set": "bfz",
+     "collectorNumber": "6"
+    },
+    {
+     "role": "Win Conditions",
+     "name": "Soul of the Harvest",
+     "qty": 1,
+     "unitCents": 153,
+     "set": "jmp",
+     "collectorNumber": "432"
+    },
+    {
+     "role": "Lands",
+     "name": "Command Tower",
+     "qty": 1,
+     "unitCents": 18,
+     "set": "tdc",
+     "collectorNumber": "107"
+    },
+    {
+     "role": "Lands",
+     "name": "Cinder Glade",
+     "qty": 1,
+     "unitCents": 18,
+     "set": "fic",
+     "collectorNumber": "380"
+    },
+    {
+     "role": "Lands",
+     "name": "Game Trail",
+     "qty": 1,
+     "unitCents": 18,
+     "set": "scd",
+     "collectorNumber": "302"
+    },
+    {
+     "role": "Lands",
+     "name": "Temple of Abandon",
+     "qty": 1,
+     "unitCents": 17,
+     "set": "fdn",
+     "collectorNumber": "696"
+    },
+    {
+     "role": "Lands",
+     "name": "Gruul Turf",
+     "qty": 1,
+     "unitCents": 21,
+     "set": "ima",
+     "collectorNumber": "239"
+    },
+    {
+     "role": "Lands",
+     "name": "Rugged Highlands",
+     "qty": 1,
+     "unitCents": 10,
+     "set": "c16",
+     "collectorNumber": "318"
+    },
+    {
+     "role": "Lands",
+     "name": "Highland Forest",
+     "qty": 1,
+     "unitCents": 35,
+     "set": "khm",
+     "collectorNumber": "261"
+    },
+    {
+     "role": "Lands",
+     "name": "Kazandu Refuge",
+     "qty": 1,
+     "unitCents": 21,
+     "set": "scd",
+     "collectorNumber": "307"
+    },
+    {
+     "role": "Lands",
+     "name": "Mossfire Valley",
+     "qty": 1,
+     "unitCents": 21,
+     "set": "fic",
+     "collectorNumber": "407"
+    },
+    {
+     "role": "Lands",
+     "name": "Evolving Wilds",
+     "qty": 1,
+     "unitCents": 6,
+     "set": "m13",
+     "collectorNumber": "224"
+    },
+    {
+     "role": "Lands",
+     "name": "Terramorphic Expanse",
+     "qty": 1,
+     "unitCents": 8,
+     "set": "ddn",
+     "collectorNumber": "74"
+    },
+    {
+     "role": "Lands",
+     "name": "Myriad Landscape",
+     "qty": 1,
+     "unitCents": 26,
+     "set": "c18",
+     "collectorNumber": "269"
+    },
+    {
+     "role": "Lands",
+     "name": "Kessig Wolf Run",
+     "qty": 1,
+     "unitCents": 36,
+     "set": "lcc",
+     "collectorNumber": "340"
+    },
+    {
+     "role": "Lands",
+     "name": "Skarrg, the Rage Pits",
+     "qty": 1,
+     "unitCents": 115,
+     "set": "plst",
+     "collectorNumber": "PCA-127"
+    },
+    {
+     "role": "Lands",
+     "name": "Forest",
+     "qty": 12,
+     "unitCents": 8,
+     "set": "sos",
+     "collectorNumber": "281"
+    },
+    {
+     "role": "Lands",
+     "name": "Mountain",
+     "qty": 11,
+     "unitCents": 9,
+     "set": "bro",
+     "collectorNumber": "274"
+    }
+   ]
+  }
+ }
+}

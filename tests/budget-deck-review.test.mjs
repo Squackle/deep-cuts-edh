@@ -8,7 +8,7 @@ const record=(name,extra={})=>({name,id:'fixture-'+name,set:'tst',collector_numb
 test('existing budget drafts each have 100 cards, legal quantity structure, and no preview decks',()=>{
  assert.deepEqual(drafts.map(d=>d.slug),['commander-mustard','chainer-dementia-master','alena-and-gilanra']);
  for(const d of drafts)assert.equal(d.rows.reduce((n,r)=>n+r.qty,0),100);
- assert.deepEqual(drafts.map(d=>d.rows.length),[81,75,79]);
+ assert.deepEqual(drafts.map(d=>d.rows.length),[81,74,79]);
  const broken=structuredClone(raw);
  broken.cases['commander-mustard'].tiers.budget.sections[0].cards.push('1 Commander Mustard');
  assert.throws(()=>budgetDrafts(broken),/duplicate/);

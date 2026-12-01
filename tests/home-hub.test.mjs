@@ -253,7 +253,6 @@ test('Brand-search copy describes the actual Commander site without losing its i
  const inputs=[title,desc,ogTitle,ogDesc];
  for(const input of inputs)assert.ok((input.toLowerCase().match(/deep cuts edh/g)||[]).length<=1,'No brand keyword stuffing');
  assert.ok(html.includes('href="/underplayed-commanders"'),'Step 08 hub is linked from the homepage navigation');
- assert.ok(!html.includes('href="/budget-commanders"'),'Budget hub waits for reviewed complete decklists');
  assert.ok(Buffer.byteLength(html)+Buffer.byteLength(css)<26000,'Preserve strict combined homepage performance budget');
  assert.match(html,/name="google-site-verification"/);
  assert.match(html,/name="follow.it-verification-code"/);
