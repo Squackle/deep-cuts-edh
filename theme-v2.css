@@ -135,7 +135,7 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 .deck-row button,.cut-suggestion button,.swap-suggestion button{background:#e5ebe1;color:#2a523c;border:1px solid #bacbb9;border-radius:5px}
 .library-card{background:#fffdf6;border:1px solid #c5d2c5;border-radius:10px;box-shadow:0 4px 13px #17302416;outline:0}
 .library-card:before,.library-card:after{display:none}
-.library-card h3{background:transparent;border:0;color:#273d31;padding:0;font:650 16px Georgia,serif}
+.library-card .library-card-title{background:transparent;border:0;color:#273d31;padding:0;font:650 16px Georgia,serif}
 .library-card .meta{color:#637367}
 .library-card img{border:0;border-radius:8px}
 .library-card button{border:1px solid #c2d3c1;border-radius:6px;background:#eaf1e8;color:#2f503e}

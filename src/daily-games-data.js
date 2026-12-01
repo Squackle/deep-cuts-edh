@@ -51,6 +51,12 @@ export function shuffle(arr,seed){
  }
  return x;
 }
+import {shuffleFair} from "./fair-shuffle.js";
+export {shuffleFair};
+const FAIR_FROM="2026-12-01";
+export function shuffleFor(day,mode="daily"){
+ return mode==="practice"||String(day)>=FAIR_FROM?shuffleFair:shuffle;
+}
 export function dayIndex(day){
  const ordinal=Math.floor(Date.parse(day+"T00:00:00Z")/86400000);
  // Every entry appears once before repeating; index driven by the date, not a
@@ -60,8 +66,9 @@ export function dayIndex(day){
 export function coldCase(day,mode="daily",seed=0){
  const base=mode==="daily"?dayIndex(day):hashSeed("cold-practice-"+seed)%COMMANDERS.length;
  const answer=COMMANDERS[base];
- const others=shuffle(COMMANDERS.filter(x=>x.name!==answer.name),hashSeed(day+"-suspects-"+base+"-"+seed)).slice(0,11);
- const choices=shuffle([answer,...others],hashSeed("choices-"+day+"-"+base+"-"+seed)).map(x=>x.name);
+ const mix=shuffleFor(day,mode);
+ const others=mix(COMMANDERS.filter(x=>x.name!==answer.name),hashSeed(day+"-suspects-"+base+"-"+seed)).slice(0,11);
+ const choices=mix([answer,...others],hashSeed("choices-"+day+"-"+base+"-"+seed)).map(x=>x.name);
  const clues=[
   {label:"EVIDENCE 01 · COLOR IDENTITY",text:"The suspect's color identity is "+answer.colors+"."},
   {label:"EVIDENCE 02 · FIRST APPEARANCE",text:"First printed around "+answer.year+"."},
@@ -78,13 +85,9 @@ export function obscurityLadder(day,mode="daily",seed=0){
  const sorted=[...COMMANDERS].sort((a,b)=>a.decks-b.decks);
  const pools=[sorted.slice(0,6),sorted.slice(6,12),sorted.slice(12,18),sorted.slice(18,24),sorted.slice(24)];
  const entries=pools.map((pool,i)=>pool[hashSeed("ladder-"+key+"-"+i)%pool.length]);
- return {entries:shuffle(entries,hashSeed("shuffle-ladder-"+key)),solution:[...entries].sort((a,b)=>a.decks-b.decks)};
+ return {entries:shuffleFor(day,mode)(entries,hashSeed("shuffle-ladder-"+key)),solution:[...entries].sort((a,b)=>a.decks-b.decks)};
 }
-export function todayChicago(now=new Date()){
- const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now);
- const get=k=>parts.find(x=>x.type===k)?.value||"";
- return get("year")+"-"+get("month")+"-"+get("day");
-}
+export {chicagoDate as todayChicago} from "../shared/chicago-date.js";
 export function previousDay(day){
  return new Date(Date.parse(day+"T00:00:00Z")-86400000).toISOString().slice(0,10);
 }

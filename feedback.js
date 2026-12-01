@@ -13,8 +13,9 @@
   })
  }
  function start(){
-  const open=el("button","dc-feedback-launch","<escape>Feedback</escape>");open.textContent="✎ Feedback";
-  open.type="button";open.setAttribute("aria-label","Report a bug or suggest a feature");
+  const open=el("button","dc-feedback-launch","✎ Feedback");
+  open.type="button";
+  open.removeAttribute("aria-label");
   const dlg=el("dialog","dc-feedback-dialog");dlg.setAttribute("aria-labelledby","dc-feedback-title");
   const close=el("button","dc-feedback-close","×");close.type="button";close.setAttribute("aria-label","Close feedback");
   const heading=el("h2",null,"Help improve Deep Cuts");heading.id="dc-feedback-title";

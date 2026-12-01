@@ -377,8 +377,8 @@
   if(root.closest(".site-header")){
    const support=root.querySelector(".header-action")||node("a","header-action");
    support.href="/supporters";
-   support.setAttribute("aria-label","Support Deep Cuts EDH");
-   support.textContent="SUPPORT THE SITE ↗";
+   support.textContent="SUPPORT FROM $5 / MONTH ↗";
+   support.removeAttribute("aria-label");
    support.classList.add("site-support-action");
    if(!support.parentElement)root.append(support);
   }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cleanText,wrapText,rescueCardModel,cardSvg,shareMetaTags,sharePanelHtml,fetchCardArt} from '../src/share-card.js';
 import {reportHtml} from '../src/weekly-rescues-html.js';
-import {onRequestGet} from '../functions/share/rescues/[card].js';
+import {onRequestGet,onRequestHead} from '../functions/share/rescues/[card].js';
 import {svgToPng,SHARE_FONT_PATHS} from '../src/share-card-png.js';
 import fs from 'node:fs';
 const root=new URL('../',import.meta.url);
@@ -83,6 +83,23 @@ test('share route serves only published reports and refuses forged dates',async(
   for(const bad of ['../x.svg','2026-10-30','2026-10-30.svg/../','2026-10-30.jpg','2026-10-30.png.svg'])
    assert.equal((await onRequestGet({params:{card:bad}})).status,404,bad);
   assert.equal(seen.length,2,'malformed ids never reach upstream');
+ }finally{globalThis.fetch=realFetch}
+});
+
+test('HEAD answers for a published share card without rendering a body',async()=>{
+ const realFetch=globalThis.fetch;
+ globalThis.fetch=async url=>{
+  const u=new URL(url);
+  const d=u.searchParams.get('date');
+  return d==='2026-10-30'?Response.json({report}):new Response('{}',{status:404});
+ };
+ try{
+  const head=await onRequestHead({params:{card:'2026-10-30.png'}});
+  assert.equal(head.status,200);
+  assert.match(head.headers.get('Content-Type'),/^image\/png/);
+  assert.equal(await head.text(),'');
+  assert.equal((await onRequestHead({params:{card:'2026-12-04.svg'}})).status,404);
+  assert.equal((await onRequestHead({params:{card:'evil.png'}})).status,404);
  }finally{globalThis.fetch=realFetch}
 });
 

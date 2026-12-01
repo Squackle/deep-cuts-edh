@@ -12,7 +12,7 @@ const digest=async s=>{
 async function correctedCardName(input){
  try{
   const response=await fetch("https://api.scryfall.com/cards/named?fuzzy="+encodeURIComponent(input),{
-   headers:{"Accept":"application/json"},signal:AbortSignal.timeout(2500)
+   headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.0 (+https://deep-cuts-edh.pages.dev)"},signal:AbortSignal.timeout(2500)
   });
   if(!response.ok)return input;
   const card=await response.json();

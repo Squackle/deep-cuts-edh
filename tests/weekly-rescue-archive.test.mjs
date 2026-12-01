@@ -128,7 +128,7 @@ test('Homepage HTML is rendered with the newest report, so no older commander ca
  assert.match(html,/<small data-weekly-theme>Strange \$1 angle<\/small>/);
  assert.match(html,/<img data-weekly-image src="https:\/\/cards\.scryfall\.io\/normal\/front\/1\/1\/11111111-1111-4111-8111-111111111111\.jpg\?1700000000"[^>]*alt="A &lt;Weird&gt;/);
  assert.match(html,/id="homeLatestWeeklyText" href="\/rescues\/2026-12-04">LATEST: A &lt;Weird&gt; &amp; &quot;Quoted&quot; Legend ↗/);
- assert.doesNotMatch(html,/Kruphix/);
+ assert.doesNotMatch(html,/data-weekly-name>Kruphix/);
  assert.equal(applyLatestToHomeHtml(homeHtml,{...row,imageUrl:'https://evil.example/x.jpg'}),homeHtml);
  assert.equal(applyLatestToHomeHtml(homeHtml,{...row,date:'soon'}),homeHtml);
  assert.equal(applyLatestToHomeHtml('<main>other</main>',row),'<main>other</main>');

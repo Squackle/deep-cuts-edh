@@ -88,8 +88,8 @@ test("all four practice UIs: clicking, refresh and session privacy (guest and si
       await page.locator(".games-commander-link").first().hover();
       await page.locator(".games-card-tooltip").waitFor({state:"visible"});
       const source=await page.locator(".games-card-tooltip img").getAttribute("src");
-      assert.ok(source.includes("format=image&version=normal"),"Full card preview, not art crop");
-      assert.ok(source.includes(encodeURIComponent(firstName)),"Correct hovered commander card");
+      assert.ok(source.startsWith("https://cards.scryfall.io/normal/"),"Full card from the Scryfall CDN, not the named-image API");
+      assert.equal(await page.locator(".games-card-tooltip img").getAttribute("alt"),"Full Magic card preview: "+firstName);
       await page.keyboard.press("Escape");
       await page.locator(".games-card-tooltip").waitFor({state:"hidden"});
       await page.locator(".games-card-peek").first().click();
