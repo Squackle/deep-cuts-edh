@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {onRequestGet,onRequestPost} from "../functions/api/arcane-games.js";
 import {buildArcanePuzzle,cipherLetters,chicagoDate} from "../src/arcane-game-data.js";
+import {SEALED_DAILY_START,buildSealedDailyPuzzle} from "../src/arcane-daily-seal.js";
+// The live daily switched to server-sealed puzzles on SEALED_DAILY_START; tests run without a secret.
+const dailyPuzzle=async(game,day)=>day>=SEALED_DAILY_START?buildSealedDailyPuzzle(game,day,""):buildArcanePuzzle(game,day);
 const origin="https://deep-cuts-edh.pages.dev";
 const token="dcprofile1_"+"a".repeat(32)+"_"+"b".repeat(64);
 function sample(min,max){
@@ -142,7 +145,7 @@ test("Signed-in daily hints are saved, not client-controlled, and leaderboard do
  assert.equal(fx.runs.get("test-profile:cipher:"+chicagoDate()).progress,'["!HINT","!HINT"]');
  const final=await api(fx,{method:"POST",action:"guess",mode:"daily",auth:true,guess:
   // Reconstruct the answer using a separate fixture of the same frozen daily date.
-  cipherLetters(buildArcanePuzzle("cipher",chicagoDate()).word)});
+  cipherLetters((await dailyPuzzle("cipher",chicagoDate())).word)});
  assert.equal(final.status,200,JSON.stringify(final.data));
  assert.equal(final.data.won,true);
  assert.equal(final.data.score,70);

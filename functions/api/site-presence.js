@@ -30,7 +30,11 @@ export async function countPresence(kv){
 export async function onRequestGet({env}){
  try{
   const {online,updatedAt,approximate,truncated}=await countPresence(env.SITE_PRESENCE);
-  return publicReply({online,updatedAt,approximate,truncated});
+  return new Response(JSON.stringify({online,updatedAt,approximate,truncated}),{status:200,headers:{
+   "Content-Type":"application/json; charset=utf-8",
+   "Cache-Control":"public, max-age=15, s-maxage=30",
+   "X-Content-Type-Options":"nosniff"
+  }});
  }catch{return publicReply({error:"Online count unavailable."},503)}
 }
 export async function onRequestPost({request,env}){

@@ -78,7 +78,8 @@ test("Daily progress keys, signed-in score handlers and Central rollover guards 
  assert.ok(frontend.includes('displayOrder=game==="board"?initialBoardLayout(data)'),'Shuffle first render');
  assert.ok(frontend.includes('saveBoardLayout(state.day,displayOrder)'),'Manual shuffle persists in the same session');
  assert.ok(frontend.includes("msToCentralMidnight"),"Exact day boundary timer is installed");
- assert.ok(frontend.includes('America/Chicago'),"Rollover uses Central timezone not device local");
+ assert.ok(frontend.includes("deepCutsChicagoDate"),"Rollover uses the shared Central calendar");
+ assert.ok(fs.readFileSync(new URL("../shared/chicago-date.js",import.meta.url),"utf8").includes("America/Chicago"),"Rollover uses Central timezone not device local");
  assert.ok(frontend.includes('document.addEventListener("visibilitychange"'),'Sleep/wake refresh is retained');
  assert.ok(api.includes("daily_arcane_runs SET progress=?"),"Signed-in score persistence untouched");
  assert.ok(api.includes("INSERT OR IGNORE INTO daily_arcane_puzzles"),"Daily frozen snapshots untouched");

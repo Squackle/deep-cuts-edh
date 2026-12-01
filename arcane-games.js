@@ -11,7 +11,7 @@
  const node=(tag,cls="",text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e};
  const link=(name,url,cls="")=>{const a=node("a",cls,name);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
  const exactCard=name=>"https://scryfall.com/search?q="+encodeURIComponent('!"'+name+'"');
- const centralDay=(at=new Date())=>{const d=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(at);const part=k=>d.find(p=>p.type===k)?.value||"";return part("year")+"-"+part("month")+"-"+part("day")};
+ const centralDay=(at=new Date())=>globalThis.deepCutsChicagoDate(at);
  // Oct 22 launches a fresh Conspiracy Board edition. Do not replay an
  // anonymous visitor's moves from the retired same-day board into new tiles.
  const boardEdition=game==="board"&&!practice?"v2:":"";
@@ -41,18 +41,10 @@
   }catch{}
   const fresh=reshuffle(tiles);saveBoardLayout(data.day,fresh);return fresh;
  };
- const msToCentralMidnight=()=>{
-  const today=centralDay(),now=Date.now();
-  let low=now,high=now+27*60*60*1000; // Covers 23-, 24-, and 25-hour DST days.
-  while(high-low>1000){
-   const mid=Math.floor((high+low)/2);
-   if(centralDay(new Date(mid))===today)low=mid;else high=mid;
-  }
-  return Math.max(1000,high-Date.now()+30);
- };
+ const msToCentralMidnight=()=>Math.max(1000,(globalThis.deepCutsMsUntilChicagoMidnight?.()||86400000)+30);
  const status=(text,bad=false)=>{const e=$("arcaneMessage");e.textContent=text;e.dataset.kind=bad?"error":"info"};
  const setBusy=busy=>{working=busy;const t=$("arcaneGame");if(t)t.setAttribute("aria-busy",String(busy))};
- function profileKey(){try{const c=sessionStorage.getItem("dc-profile-key")||localStorage.getItem("dc-profile-key")||"";return /^dcprofile1_[a-f0-9]{32}_[a-f0-9]{64}$/.test(c)?c:""}catch{return ""}}
+ function profileKey(){return globalThis.deepCutsReadProfileKey?globalThis.deepCutsReadProfileKey():""}
  async function request(method,action,data={}){
   const url=new URL("/api/arcane-games",location.origin),key=profileKey();
   const opts={method,credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}};
@@ -60,8 +52,7 @@
   if(method==="GET"){url.searchParams.set("action",action);url.searchParams.set("game",game);url.searchParams.set("mode",practice?"practice":"daily");url.searchParams.set("seed",String(seed));
    for(const [k,v] of Object.entries(data))url.searchParams.set(k,typeof v==="string"?v:JSON.stringify(v));
   }else{opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify({action,game,mode:practice?"practice":"daily",seed,day:state?.day,...data})}
-  let res=await fetch(url,opts);
-  if(res.status===401&&key){delete opts.headers.Authorization;res=await fetch(url,opts)}
+  const res=globalThis.deepCutsFetchRetry?await globalThis.deepCutsFetchRetry(url,opts,key):await fetch(url,opts);
   let result;try{result=await res.json()}catch{throw Error("Puzzle server returned an unexpected response. Refresh and retry.")}
   if(!res.ok)throw Error(result.error||"The puzzle could not be reached.");
   return result;
@@ -101,6 +92,7 @@
    for(const symbol of pattern){
     if(symbol!=="_"){
      const mark=node("span","arcane-letter arcane-separator",symbol);
+     mark.setAttribute("role","img");
      mark.setAttribute("aria-label",symbol===" "?"space":symbol==="-"?"hyphen":"apostrophe");
      row.append(mark);continue;
     }
@@ -109,6 +101,7 @@
     const char=guess?.hint?(held||""):guess?guess.guess[letter]||"":held|| (isCurrent?entry[typed++]||"":"");
     const grade=held?"correct":guess&&!guess.hint?guess.feedback[letter]||"":"";
     const tile=node("span","arcane-letter"+(char?" filled":"")+(grade?" "+grade:""),char);
+    tile.setAttribute("role","img");
     tile.setAttribute("aria-label",char?(char+", "+(grade==="correct"?"correct position":grade==="present"?"wrong position":"not in answer")):"empty");
     if(held)tile.setAttribute("aria-label",char+", revealed by hint; fixed correct position");
     row.append(tile);
@@ -176,7 +169,18 @@
    for(const card of remain){
     const item=node("div","arcane-card"+(selected.has(card)?" selected":""));
     const b=node("button","",card);b.type="button";b.setAttribute("aria-pressed",String(selected.has(card)));
-    b.addEventListener("click",()=>toggleCard(card));
+    b.addEventListener("keydown",event=>{
+     if(event.key===" "||event.key==="Enter")event.preventDefault();
+    });
+    b.addEventListener("keyup",event=>{
+     if(event.key!==" "&&event.key!=="Enter")return;
+     event.preventDefault();
+     toggleCard(card);
+    });
+    b.addEventListener("click",event=>{
+     if(event.detail===0)return;
+     toggleCard(card);
+    });
     const cardLink=link("VIEW CARD ↗",exactCard(card));
     cardLink.setAttribute("aria-label","View "+card+" on Scryfall (new tab)");
     item.append(b,cardLink);grid.append(item);
@@ -219,10 +223,14 @@
   other.href=game==="cipher"?"/games/conspiracy-board.html":"/games/arcane-cipher.html";actions.append(other);
   section.append(actions);return section;
  }
- function render(){
+ function render(focus){
   if(!state)return;
   const host=$("arcaneGame");host.replaceChildren();
   if(game==="cipher")renderCipher(host);else renderBoard(host);
+  if(focus?.card){
+   const button=[...host.querySelectorAll(".arcane-card button")].find(item=>item.textContent===focus.card);
+   button?.focus({preventScroll:true});
+  }
   $("arcaneDay").textContent=(practice?"PRACTICE CASE":"TODAY'S FILE")+" · "+state.day+" CENTRAL";
   $("arcaneProgress").textContent=state.finished?"CASE COMPLETE":game==="cipher"?"GUESS "+(state.attempts+1)+" / 6":"GROUPS "+state.solved.length+" / 4";
   const banner=$("arcaneAccount");
@@ -253,7 +261,8 @@
   if(selected.has(card))selected.delete(card);
   else if(selected.size<4)selected.add(card);
   else {status("Four cards maximum. Submit or deselect one first.",true);return}
-  status("");render();
+  status(selected.has(card)?card+" selected. "+selected.size+" of 4.":card+" cleared. "+selected.size+" of 4.");
+  render({card});
  }
  async function move(action,payload){
   if(working||!state||state.finished)return;setBusy(true);
@@ -262,6 +271,7 @@
    const updated=await request("POST",action,{...payload,...((practice||!state.authenticated)?{history:before}:{})});
    state={...state,...updated};
    if(practice||!state.authenticated)writeLocal(state.day,[...before,game==="cipher"?(action==="hint"?"!HINT":payload.guess):payload.cards]);
+   if(!practice&&state.won)globalThis.deepCutsRecordGuestWin?.(localStorage,game,state.day);
    selected.clear();entry="";render();updateArcadeJourney();
    if(state.finished){status(state.won?"Case solved. Outstanding investigation!":"Case closed. Review the revealed answer below.");loadLeaderboard();}
    else if(game==="board")status(state.oneAway?"One away! Three of those cards share an unsolved connection.":state.solved.length?"Correct group filed. Keep investigating.":"Not quite. Review the four cards and try again.",!state.oneAway&&state.remaining<4);
@@ -282,14 +292,24 @@
   if(selected.size!==4){status("Select exactly four cards.",true);return}
   move("group",{cards:[...selected]});
  }
+ function guestExtras(host){
+  if(practice)return;
+  const today=centralDay();
+  const streak=globalThis.deepCutsReadGuestStreak?.(localStorage,game,today);
+  if(streak?.count)host.append(node("p","games-muted","Guest streak on this device: "+streak.count+" day"+(streak.count===1?"":"s")+(streak.lastDay===today?" including today":" through "+streak.lastDay)+"."));
+  if(globalThis.deepCutsMsUntilChicagoMidnight&&globalThis.deepCutsFormatCountdown)host.append(node("p","games-muted","Next Central midnight puzzle in "+globalThis.deepCutsFormatCountdown(globalThis.deepCutsMsUntilChicagoMidnight())+"."));
+ }
  async function loadLeaderboard(){
   if(practice){$("arcaneBoard").replaceChildren(node("p","games-muted","Practice mode has no leaderboard."));return;}
   const host=$("arcaneBoard");
   try{
    const data=await request("GET","board");host.replaceChildren();
-   if(!data.leaders?.length){host.append(node("p","games-muted","Be the first investigator to file a completed case today."));return}
+   const finishes=Number(data.completions);
+   if(Number.isInteger(finishes))host.append(node("p","games-muted",finishes+" signed-in finish"+(finishes===1?"":"es")+" today."));
+   if(!data.leaders?.length)host.append(node("p","games-muted","No signed-in investigator has finished today's puzzle yet. Your guest result stays on this device."));
    data.leaders.forEach((r,i)=>{const row=node("div","arcane-leader-row");
     row.append(node("span","",String(i+1).padStart(2,"0")+" · "+r.handle+(r.assisted?" · Assisted":"")),node("strong","",r.score+" PTS"));host.append(row)});
+   guestExtras(host);
   }catch{host.replaceChildren(node("p","games-muted","Investigator board is temporarily unavailable."))}
  }
  async function load(){
@@ -312,6 +332,11 @@
   const score=state.won?state.score+"/100":"X/100";
   const url=location.origin+(game==="cipher"?"/games/arcane-cipher.html":"/games/conspiracy-board.html");
   const text=name+" · "+state.day+"\n"+(practice?"PRACTICE · ":"")+score+"\n"+marks+"\n"+url;
+ const mobile=window.matchMedia?.("(max-width: 700px)").matches;
+  if(mobile&&navigator.share){
+   navigator.share({text}).then(()=>status("Spoiler-free result shared.")).catch(error=>{if(error?.name!=="AbortError")copyFallback(text)});
+   return;
+  }
   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>status("Spoiler-free result copied.")).catch(()=>copyFallback(text));
   else copyFallback(text);
  }
@@ -333,6 +358,8 @@
   location.href=location.pathname+"?practice="+n;
  }
  function setup(){
+  const today=centralDay();
+  globalThis.deepCutsPruneStorage?.(localStorage,today,{keep:[memoryKey(practice?"practice":today)]});
   $("arcanePractice").addEventListener("click",beginPractice);
   if(practice){$("arcaneReturn").hidden=false;$("arcanePracticeNote").hidden=false;}
   window.addEventListener("keydown",e=>{

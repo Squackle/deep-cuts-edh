@@ -2,6 +2,7 @@
  * achievements, optional anonymous play, and anti-repeat profile scores. */
 import {send,fail,auth,body,originOK,quota,safe} from "../../src/community-core.js";
 import {SNAPSHOT_DATE,todayChicago,previousDay} from "../../src/daily-games-data.js";
+import {CURATED_ART} from "../../src/curated-card-art.js";
 import {getPuzzle,getAutoStatus} from "../../src/automated-games.js";
 import {ARCANE_BADGES} from "./arcane-games.js";
 const BADGES={
@@ -16,11 +17,15 @@ const BADGES={
 };
 const VALID_GAMES=new Set(["cold","ladder"]);
 const MAX_COLD=5;
-const photo=name=>"https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name)+"&format=image&version=art_crop";
+const cdn=value=>typeof value==="string"&&value.startsWith("https://cards.scryfall.io/")?value:"";
+function cardImages(card){
+ const saved=CURATED_ART[card?.name]||{};
+ return {small:cdn(card?.small)||cdn(saved.small),art:cdn(card?.art)||cdn(saved.art),normal:cdn(card?.normal)||cdn(saved.normal)};
+}
 const cardLink=name=>"https://scryfall.com/search?q="+encodeURIComponent('!"'+name+'"');
 const slug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const edhrec=x=>"https://edhrec.com/commanders/"+slug(x.name);
-const compact=x=>({name:x.name,art:photo(x.name)});
+const compact=x=>({name:x.name,...cardImages(x)});
 const delta=(day,prev)=>previousDay(day)===prev;
 const parseJSON=(str,fallback=[])=>{try{const v=JSON.parse(str);return Array.isArray(v)?v:fallback}catch{return fallback}};
 function modeData(u){
@@ -30,7 +35,7 @@ function modeData(u){
  return {game,mode,seed,day:todayChicago()};
 }
 function resultCard(x,puzzle){
- return {name:x.name,art:photo(x.name),decks:x.decks??null,rank:x.rank??null,
+ return {name:x.name,...cardImages(x),decks:x.decks??null,rank:x.rank??null,
   edhrec:edhrec(x),snapshot:puzzle?.snapshot||SNAPSHOT_DATE,scryfall:cardLink(x.name)};
 }
 async function runFor(db,profileId,game,day){
@@ -73,7 +78,13 @@ async function checkAwards(db,id,game,day,score,won,attempts){
 function coldState(puzzle,attempts,finished=false){
  const list=Array.isArray(attempts)?attempts.filter(x=>typeof x==="string").slice(0,MAX_COLD):[];
  const right=list.includes(puzzle.answer.name),done=finished||right||list.length>=MAX_COLD;
- const result={game:"cold",choices:puzzle.choices,clues:puzzle.clues.slice(0,done?5:Math.min(MAX_COLD,list.length+1)),
+ const names=[...(puzzle.choices||[]),puzzle.answer?.name].filter(Boolean);
+ const portraits={};
+ for(const name of names){
+  const images=cardImages({name,...(puzzle.portraits?.[name]||{})});
+  if(images.small||images.art||images.normal)portraits[name]=images;
+ }
+ const result={game:"cold",choices:puzzle.choices,portraits,clues:puzzle.clues.slice(0,done?5:Math.min(MAX_COLD,list.length+1)),
   attempts:list,attemptsLeft:Math.max(0,MAX_COLD-list.length),finished:done,won:right,
   score:done&&right?Math.max(100,600-100*list.length):0};
  if(done)result.solution=resultCard(puzzle.answer,puzzle);
