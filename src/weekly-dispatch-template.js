@@ -9,7 +9,7 @@ function publicURL(url){
  if(typeof url!=="string"||url.length>400)throw Error("Unapproved public URL");
  let u;try{u=new URL(url,ORIGIN)}catch{throw Error("Invalid link")}
  if(u.origin!==ORIGIN||u.username||u.password||u.hash)throw Error("Only public Deep Cuts EDH pages are allowed");
- if(!/^\/(?:reports\/[a-z0-9-]+|community(?:\?.*)?|games(?:\/[a-z0-9-/]+)?|matchmaker|nominations|deep-cut-finder|case-file)(?:\?.*)?$/.test(u.pathname+u.search))
+ if(!/^\/(?:reports\/[a-z0-9-]+|rescues(?:\/\d{4}-\d{2}-\d{2})?|community(?:\?.*)?|games(?:\/[a-z0-9-/]+)?|matchmaker|nominations|deep-cut-finder|binder-to-brew|case-file|subscribe)(?:\?.*)?$/.test(u.pathname+u.search))
   throw Error("Unapproved newsletter destination");
  return u.href;
 }
