@@ -1,5 +1,8 @@
 /* Deep Cuts EDH autonomous weekly Rescue Report research.
- * Cron 15:00/16:00 UTC on Fridays; Chicago local-hour guard yields 10:00 every season.
+ * Cron every 15 minutes 15:00-18:45 UTC on Fridays. The Chicago local-hour guard
+ * publishes at 10:00 every season; 11:00-13:59 local are catch-up retries that
+ * only run while that Friday's report is still missing (Dec 4 2026 was lost
+ * because every 10:00 attempt failed one outline check and nothing retried).
  * No access to production identity, billing, game data or their database.
  * Sources: Scryfall public card records; originality is editorial, never a measured EDHREC deck percentage.
  */
@@ -77,6 +80,23 @@ export function qualityIssues(report){
  if(VAGUE.test(prose+' '+syn.map(x=>x?.why).join(' ')+' '+String(report?.hook||'')))issues.push('replace vague words (utilize, leverage, synergy) with what the cards actually do');
  return issues;
 }
+// The model often writes a hook or reason a little past the layout limit.
+// Trim it at a sentence (or word) boundary instead of discarding the week.
+export function fitText(value,limit){
+ const text=clean(value,4000).replace(/\s+/g,' ');
+ if(text.length<=limit)return text;
+ const cut=text.slice(0,limit);
+ const sentence=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));
+ if(sentence>=limit*0.5)return cut.slice(0,sentence+1);
+ const word=cut.slice(0,limit-1).lastIndexOf(' ');
+ return (word>=limit*0.5?cut.slice(0,word):cut.slice(0,limit-1)).replace(/[\s,;:—-]+$/,'')+'…';
+}
+export function tidyProposal(proposal){
+ if(!proposal||typeof proposal!=='object')return proposal;
+ const next={...proposal};
+ for(const [field,limit] of [['usualBuild',70],['hook',210],['selectionReason',220]])if(typeof next[field]==='string')next[field]=fitText(next[field],limit);
+ return next;
+}
 // Reject an invalid outline before spending card lookup or article tokens.
 export function proposalIssues(proposal,pool){
  const issues=[];
@@ -94,14 +114,15 @@ export function proposalIssues(proposal,pool){
 async function research(env,date){
  const pool=await candidates(date);
  const proposalMessages=[{role:'system',content:editorialSystem},{role:'user',content:`For these three Commander-legal cards, choose the strongest UNUSUAL but strategically plausible alternative to a conventional build. A moderately popular commander with a genuinely different strategy is good. This week's candidate set is ordered across Scryfall EDHREC card-use rank bands, NOT commander deck popularity. Never claim numeric theme adoption. Propose 10-13 EXISTING exact English Magic card names whose effects could support the theme; they will be checked against Scryfall. Return JSON with: "commander" (exact candidate name), "usualBuild" (max 70 chars; label as approximate), "theme" (max 80 chars), "hook" (max 210 chars), "supportCards" (array of 10-13 exact names), "selectionReason" (max 220 chars). ${STYLE} Candidates: ${JSON.stringify(pool)}` }];
- let proposal=await think(env,proposalMessages,1550);
- let problems=proposalIssues(proposal,pool);
- if(problems.length){
-  const correction=proposalMessages.map((message,i)=>i===proposalMessages.length-1?{...message,content:message.content+'\nThe previous outline was rejected: '+problems.join('; ')+'. Return a corrected outline using the same supplied candidates.'}:message);
-  proposal=await think(env,correction,1550);
-  problems=proposalIssues(proposal,pool);
-  if(problems.length)fail('Editorial outline rejected: '+problems.join('; '));
+ let proposal,problems=[];
+ for(let attempt=0;attempt<3;attempt++){
+  const messages=problems.length?proposalMessages.map((message,i)=>i===proposalMessages.length-1?{...message,content:message.content+'\nThe previous outline was rejected: '+problems.join('; ')+'. Return a corrected outline using the same supplied candidates.'}:message):proposalMessages;
+  try{proposal=tidyProposal(await think(env,messages,1550));problems=proposalIssues(proposal,pool)}
+  catch(e){problems=[clean(e?.message,140)||'unreadable outline']}
+  if(!problems.length)break;
+  await sleep(300);
  }
+ if(problems.length)fail('Editorial outline rejected: '+problems.join('; '));
  const commander=pool.find(x=>x.name===proposal.commander);
  await sleep(220);const verified=await verifyCards(proposal.supportCards,commander);
  const articlePrompt=`Write an honest original Commander Rescue Report for an unusual strategic hypothesis, anchored STRICTLY to these verified English Scryfall Oracle texts. Only cite names supplied here and do not state a precise rule interaction without direct support. No deck is playtested; do not claim verified combos, a 100-card list, prices for full decks or measured archetype adoption. Return JSON ONLY with string fields: "headline" (max 95 chars), "diagnosis" (max 500 chars), "prescription" (max 650 chars), "earlyGame" (max 360 chars), "midGame" (max 360 chars), "lateGame" (max 360 chars), "risks" (max 450 chars), "verdict" (max 380 chars), and "synergies" array of at least FIVE objects {"name":"exact evidence card name", "why":"explanation up to 240 chars"}. Commander: ${JSON.stringify(commander)}. Hypothesis: ${JSON.stringify({usualBuild:proposal.usualBuild,theme:proposal.theme,hook:proposal.hook,selectionReason:proposal.selectionReason})}. Verified evidence cards: ${JSON.stringify(verified.map(x=>({name:x.name,oracle:x.oracle,type:x.type,colors:x.colors})))}\n${STYLE}`;
@@ -126,6 +147,8 @@ async function research(env,date){
  }
 }
 export const localReleaseWindow=now=>{const p=chicago(now);return p.weekday==='Fri'&&Number(p.hour)===10};
+// Retries after a failed 10:00 run. publish() skips them once the report exists.
+export const catchUpWindow=now=>{const p=chicago(now);const h=Number(p.hour);return p.weekday==='Fri'&&h>=11&&h<=13};
 const asJSON=(value,fallback)=>{try{return JSON.parse(value??'null')??fallback}catch{return fallback}};
 const status=(env,data)=>env.REPORTS.put('last-status',JSON.stringify({...data,checkedAt:new Date().toISOString()}));
 const validDate=value=>typeof value==='string'&&/^20\d\d-\d\d-\d\d$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
@@ -168,12 +191,14 @@ async function recoverExisting(env,date,item){
 }
 export async function publish(env,now){if(!env.REPORTS)fail('Rescue-only KV binding missing');
  const parts=chicago(now);
- if(!localReleaseWindow(now))return {status:'not_release_window',local:dateKey(parts)+' '+parts.hour};
+ const catchUp=!localReleaseWindow(now)&&catchUpWindow(now);
+ if(!localReleaseWindow(now)&&!catchUp)return {status:'not_release_window',local:dateKey(parts)+' '+parts.hour};
  const date=dateKey(parts);
  try{
   // Repair the public index if an earlier run saved an article but crashed.
   const existing=await readArticle(env,date);
   if(existing)return await recoverExisting(env,date,existing);
+  if(catchUp)console.log('Rescue catch-up retry',date);
   await readIndex(env);
   await status(env,{status:'researching',date});
   const item=await research(env,date);
@@ -198,7 +223,7 @@ export async function scheduledRun(event,env){
  // Use the scheduled timestamp to survive delayed Cloudflare cron execution.
  const epoch=Number(event?.scheduledTime);
  const scheduledAt=new Date(Number.isFinite(epoch)&&epoch>0?epoch:Date.now());
- await env.REPORTS.put('last-trigger',JSON.stringify({scheduledAt:scheduledAt.toISOString(),observedAt:new Date().toISOString(),releaseWindow:localReleaseWindow(scheduledAt)}));
+ await env.REPORTS.put('last-trigger',JSON.stringify({scheduledAt:scheduledAt.toISOString(),observedAt:new Date().toISOString(),releaseWindow:localReleaseWindow(scheduledAt),catchUpWindow:catchUpWindow(scheduledAt)}));
  const result=await publish(env,scheduledAt);
  await env.REPORTS.put('last-run',JSON.stringify({...result,scheduledAt:scheduledAt.toISOString(),observedAt:new Date().toISOString()}));
  return result;
@@ -211,7 +236,7 @@ export default {
   }));
  },
  async fetch(request,env){const u=new URL(request.url);if(request.method!=='GET')return reply({error:'Method not allowed'},405);if(!env.REPORTS)return reply({error:'Publication store unavailable'},503);
-  if(u.pathname==='/v1/health')return reply({ok:true,schedule:'Friday at 10:00 America/Chicago',aiConfigured:!!env.AI,last:asJSON(await env.REPORTS.get('last-status'),null),lastTrigger:asJSON(await env.REPORTS.get('last-trigger'),null),lastRun:asJSON(await env.REPORTS.get('last-run'),null)});
+  if(u.pathname==='/v1/health')return reply({ok:true,schedule:'Friday at 10:00 America/Chicago, retries until 13:59 if missing',aiConfigured:!!env.AI,last:asJSON(await env.REPORTS.get('last-status'),null),lastTrigger:asJSON(await env.REPORTS.get('last-trigger'),null),lastRun:asJSON(await env.REPORTS.get('last-run'),null)});
   if(u.pathname==='/v1/index'||u.pathname==='/v1/latest'){
    try{const list=await readIndex(env);return reply(u.pathname==='/v1/index'?{reports:list}:{report:list[0]||null})}
    catch{return new Response(JSON.stringify({error:'Publication index temporarily unavailable'}),{status:503,headers:{...publicHeaders,'Cache-Control':'no-store','Retry-After':'300'}})}

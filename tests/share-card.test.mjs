@@ -79,7 +79,7 @@ test('share route serves only published reports and refuses forged dates',async(
   assert.equal(ok.status,200);assert.match(ok.headers.get('Content-Type'),/image\/svg\+xml/);
   assert.match(ok.headers.get('Content-Security-Policy'),/default-src 'none'/);
   const okSvg=await ok.text();assert.match(okSvg,/Vhati il-Dal/);assert.match(okSvg,/<image [^>]*href="data:image\/jpeg;base64,/,'commander card embedded');
-  assert.equal((await onRequestGet({params:{card:'2026-12-04.svg'}})).status,404,'unpublished date is not a card');
+  assert.equal((await onRequestGet({params:{card:'2026-12-11.svg'}})).status,404,'unpublished date is not a card');
   for(const bad of ['../x.svg','2026-10-30','2026-10-30.svg/../','2026-10-30.jpg','2026-10-30.png.svg'])
    assert.equal((await onRequestGet({params:{card:bad}})).status,404,bad);
   assert.equal(seen.length,2,'malformed ids never reach upstream');
@@ -98,7 +98,7 @@ test('HEAD answers for a published share card without rendering a body',async()=
   assert.equal(head.status,200);
   assert.match(head.headers.get('Content-Type'),/^image\/png/);
   assert.equal(await head.text(),'');
-  assert.equal((await onRequestHead({params:{card:'2026-12-04.svg'}})).status,404);
+  assert.equal((await onRequestHead({params:{card:'2026-12-11.svg'}})).status,404);
   assert.equal((await onRequestHead({params:{card:'evil.png'}})).status,404);
  }finally{globalThis.fetch=realFetch}
 });

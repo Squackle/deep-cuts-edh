@@ -14,5 +14,5 @@
   "kv_namespaces": [
     { "binding": "REPORTS", "id": "06e0f4985b2645ec9df5f61e3be15a72" }
   ],
-  "triggers": { "crons": ["0,15,30,45 15 * * FRI", "0,15,30,45 16 * * FRI"] }
+  "triggers": { "crons": ["0,15,30,45 15-18 * * FRI"] }
 }

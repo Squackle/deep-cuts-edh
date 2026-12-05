@@ -5,7 +5,7 @@ name: Production health alert
 on:
   schedule:
     - cron: '40 6 * * *'    # after the 05:15/06:15 UTC puzzle clock runs
-    - cron: '40 18 * * 6'   # Saturday: Friday Rescue Report published
+    - cron: '10 20 * * 5'   # Friday: Rescue Report window (incl. retries) has closed
   workflow_dispatch:
 permissions:
   contents: read

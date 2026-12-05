@@ -136,7 +136,7 @@ test('The homepage explains the full site and enlarges the featured card without
  assert.match(css,/\.hub-feature-main\{[^\n]*grid-template-columns:154px minmax\(0,1fr\)/);
  assert.match(css,/\.hub-feature-portrait\{[^\n]*width:154px;height:215px/);
  assert.match(css,/@media\(max-width:430px\)\{\.hub-feature-main\{grid-template-columns:110px/);
- assert.match(html,/id="homeWeeklyFeature" data-weekly-date="2026-11-27" href="\/rescues\/2026-11-27"/);
+ assert.match(html,/id="homeWeeklyFeature" data-weekly-date="2026-12-04" href="\/rescues\/2026-12-04"/);
 });
 
 test('Desktop feature expands only into the right gutter without shifting its grid origin',()=>{
@@ -157,7 +157,7 @@ test("PageSpeed changes stabilize homepage layout without touching AdSense or au
  assert.match(stability,/header-inner:not\(\.header-profile-enabled\)/);
  assert.match(stability,/hub-card-top\{color:#435b47\}/);
  assert.match(stability,/hub-card-desc.*#455c49/);
- assert.ok(html.includes('src="https://cards.scryfall.io/normal/front/b/f/bf708169-a307-494b-b8d8-baae53b2e2f2.jpg?1783904418"'),'Featured card image must use exact trusted Scryfall CDN URL');
+ assert.ok(html.includes('src="https://cards.scryfall.io/normal/front/c/b/cb078fbb-beb9-4c0b-be93-ed1e73e6f8d8.jpg?1783930730"'),'Featured card image must use exact trusted Scryfall CDN URL');
  assert.ok(hasApprovedAdScript(html),'Approved AdSense script retained');
  assert.match(html,/name="google-site-verification"/);
  assert.match(html,/name="follow.it-verification-code"/);

@@ -29,13 +29,22 @@ export function latestWeekly(xml){
  const dates=[...xml.matchAll(/\/rescues\/(20\d\d-\d\d-\d\d)</g)].map(m=>m[1]).sort();
  return dates.at(-1)||null;
 }
+// The newest Friday whose publishing window (10:00-13:59 Chicago) has closed.
+// Before Dec 2026 this allowed 8 days and only looked on weekends, so a missed
+// Friday went unnoticed until the following week.
+export function expectedWeekly(now=new Date()){
+ const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
+ const back=(d.getUTCDay()-5+7)%7;
+ d.setUTCDate(d.getUTCDate()-back);
+ if(back===0&&now.getUTCHours()<20)d.setUTCDate(d.getUTCDate()-7);
+ return d.toISOString().slice(0,10);
+}
 export async function checkWeekly(now=new Date()){
- const dow=now.getUTCDay();
- if(dow!==6&&dow!==0)return [];
  try{
   const latest=latestWeekly(await(await get("/sitemap-weekly.xml")).text());
-  const age=latest?(now-Date.parse(latest+"T00:00:00Z"))/86400000:Infinity;
-  return [{name:"weekly Rescue Report",ok:age<=8,detail:latest?`latest ${latest}`:"none listed"}];
+  const expected=expectedWeekly(now);
+  const ok=!!latest&&latest>=expected;
+  return [{name:"weekly Rescue Report",ok,detail:latest?`latest ${latest}${ok?"":`, expected ${expected}`}`:"none listed"}];
  }catch(e){return [{name:"weekly Rescue Report",ok:false,detail:String(e?.message||e)}]}
 }
 export async function checkHome(){

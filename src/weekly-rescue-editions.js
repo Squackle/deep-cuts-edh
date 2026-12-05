@@ -8,10 +8,44 @@
  * report is listed in /rescues even if KV is unavailable.
  *
  * Every card fact below was checked against Scryfall's API (name, Oracle text,
- * color identity, Commander legality) before publication (Abigale on 2026-11-27,
- * the others on 2026-11-21, Central time).
+ * color identity, Commander legality) before publication (Barrin on 2026-12-04,
+ * Abigale on 2026-11-27, the others on 2026-11-21, Central time).
  */
 const sf=(set,num,slug)=>`https://scryfall.com/card/${set}/${num}/${slug}`;
+
+const BARRIN={
+ version:2,date:'2026-12-04',createdAt:'2026-12-05T03:30:00.000Z',
+ commander:{name:'Barrin, Tolarian Archmage',identity:['U'],
+  oracle:"When Barrin enters, return up to one other target creature or planeswalker to its owner's hand. At the beginning of your end step, if a permanent was put into your hand from the battlefield this turn, draw a card.",
+  scryfall:sf('m21',45,'barrin-tolarian-archmage'),edhrecCardUseRank:8814,
+  imageUrl:'https://cards.scryfall.io/normal/front/c/b/cb078fbb-beb9-4c0b-be93-ed1e73e6f8d8.jpg?1783930730'},
+ theme:'Ninja Tuition',
+ usualBuild:'Approximate: Mono-blue bounce and tempo',
+ hook:"Barrin draws a card at your end step if a permanent went back to your hand. Ninjutsu returns an unblocked attacker to your hand every combat, so every ninja attack pays Barrin's tuition.",
+ selectionReason:"Most Barrin decks bounce opponents' creatures. The draw checks for permanents put into YOUR hand, and ninjutsu does exactly that as part of its cost, turn after turn, in Barrin's own color.",
+ sections:{
+  headline:'Barrin pays you to sneak ninjas past the blockers.',
+  diagnosis:"Barrin, Tolarian Archmage is usually a three-mana tempo play: bounce a creature when he enters, then hope something else gets returned later. The second line is the engine. At the beginning of your end step, if a permanent was put into your hand from the battlefield this turn, you draw a card. It says your hand, so bouncing an opponent's creature doesn't count. Your own permanents coming home do, and blue's ninjas return one as part of their cost.",
+  prescription:"Build a mono-blue ninja deck around cheap evasive attackers. Spectral Sailor and Whirler Rogue's Thopter tokens fly in unblocked, then ninjutsu swaps them for Ninja of the Deep Hours or Moon-Circuit Hacker, which draw when they connect. The returned attacker turns on Barrin's end step draw. Higure, the Still Wind makes ninjas unblockable and fetches more ninjas, Thousand-Faced Shadow copies another attacker, and Sakashima's Student or Man-o'-War give Barrin's own enter trigger a second target: your own creature.",
+  earlyGame:"Turn one or two, play Spectral Sailor or another cheap flyer. Barrin comes down on three; if nothing better is around, his enter trigger can return your own Sailor so the draw happens that very turn. Then keep attacking with the evasive creature and hold ninjutsu mana.",
+  midGame:"Every combat, attack with a flyer or an unblockable creature, then pay ninjutsu. The attacker goes back to your hand, the ninja deals damage and draws, and Barrin draws again at your end step. Recast the cheap attacker afterward and repeat. Whirler Rogue taps two artifacts to make Higure or another ninja unblockable.",
+  lateGame:"Higure connects and finds the ninja you need. Thousand-Faced Shadow enters attacking through ninjutsu and copies Ninja of the Deep Hours for a second draw trigger (copying legendary Higure would just lose one to the legend rule). Sakashima's Student can enter as a copy of Man-o'-War to return a blocker or reset one of your own creatures. By now you are drawing two or three cards a turn.",
+  risks:"Barrin draws only once per end step, however many permanents return. The deck depends on unblocked attacks, so reach creatures and flyers on defense slow it down, and sweepers reset the whole board. Don't ninjutsu Barrin himself back to your hand: he has to be on the battlefield at your end step to draw. Mono-blue has few answers once a big threat sticks.",
+  verdict:"A different Barrin from the usual bounce pile, built around the part of his text that cares about your own hand. Ninjutsu turns every combat into a card, and the deck stays cheap and fast. It's untested and a little fragile against flying blockers, but it plays like nothing else in mono-blue."
+ },
+ synergies:[
+  {name:'Ninja of the Deep Hours',url:sf('j25',108,'ninja-of-the-deep-hours'),why:"Ninjutsu {1}{U} returns an unblocked attacker to your hand, which turns on Barrin's end step draw. Then the ninja draws again when it deals combat damage to a player."},
+  {name:'Moon-Circuit Hacker',url:sf('j25',327,'moon-circuit-hacker'),why:"Ninjutsu for one blue mana. It draws on combat damage, and it only makes you discard if it didn't enter this turn, so a fresh ninjutsu draw is pure profit."},
+  {name:'Higure, the Still Wind',url:sf('pca',18,'higure-the-still-wind'),why:"Pay {2} to make a ninja unblockable, so every attack can carry a ninjutsu swap. When Higure deals combat damage to a player, it searches your library for another ninja."},
+  {name:'Thousand-Faced Shadow',url:sf('neo',86,'thousand-faced-shadow'),why:"Ninjutsu it in and it creates a token copy of another attacking creature. Copy Ninja of the Deep Hours or Moon-Circuit Hacker for a second combat damage draw."},
+  {name:"Sakashima's Student",url:sf('pca',24,'sakashimas-student'),why:"Ninjutsu returns an attacker for Barrin, and the Student can enter as a copy of any creature. Copy Man-o'-War to return a blocker or one of your own creatures."},
+  {name:'Whirler Rogue',url:sf('otc',122,'whirler-rogue'),why:"Two flying Thopter tokens are evasive ninjutsu enablers, and tapping two artifacts makes any creature unblockable, including the ninja you want to connect."},
+  {name:'Spectral Sailor',url:sf('fdn',746,'spectral-sailor'),why:"A one-mana flash flyer: easy to recast after ninjutsu returns it to your hand. Late in the game, {3}{U} draws a card with spare mana."},
+  {name:"Man-o'-War",url:sf('dmr',58,'man-o-war'),why:"Returns target creature when it enters. Bounce a blocker, or return your own creature so Barrin draws at your end step. Barrin's own trigger can also reset Man-o'-War."}
+ ],
+ methodology:'Editorial backfill prepared December 4, 2026 (Central time) for the December 4 issue, which the automated publisher held back after its outline failed a length check. Barrin was one of the three commanders the publisher drew from Scryfall for that date. Every card was checked against Scryfall (Oracle text, color identity and Commander legality). Strategy interactions are editorial hypotheses, not playtested or judge-certified.',
+ status:'AI-assisted source-checked editorial backfill; not independently playtested'
+};
 
 const KRUPHIX={
  version:2,date:'2026-11-20',createdAt:'2026-11-20T16:16:01.897Z',revisedAt:'2026-11-22T03:30:00.000Z',
@@ -147,4 +181,4 @@ const GROTHAMA={
  status:'AI-assisted source-checked editorial backfill; not independently playtested'
 };
 
-export const EDITORIAL_EDITIONS=Object.freeze([ABIGALE,KRUPHIX,GROTHAMA,NYMRIS]);
+export const EDITORIAL_EDITIONS=Object.freeze([BARRIN,ABIGALE,KRUPHIX,GROTHAMA,NYMRIS]);
