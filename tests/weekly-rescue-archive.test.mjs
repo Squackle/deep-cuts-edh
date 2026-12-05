@@ -27,12 +27,12 @@ const fakeWorker=({fail=false}={})=>async path=>{
 
 test('Archive lists every weekly report once, newest first, with repository editions winning',()=>{
  const rows=mergeIndex(workerRows);
- assert.deepEqual(rows.map(x=>x.date),['2026-11-27','2026-11-20','2026-11-13','2026-11-06','2026-10-30']);
- const kruphix=rows[1];
+ assert.deepEqual(rows.map(x=>x.date),['2026-12-04','2026-11-27','2026-11-20','2026-11-13','2026-11-06','2026-10-30']);
+ const kruphix=rows[2];
  assert.equal(kruphix.theme,'Mana Bank Eldrazi','editorial fix replaces the weak automated listing');
  assert.notEqual(kruphix.headline,'Kruphix Rescue Report');
- assert.equal(rows[4].commander,'Vhati il-Dal','Worker-only reports stay listed');
- assert.deepEqual(mergeIndex([{date:'javascript:x()',commander:'Bad'},null,...workerRows,workerRows[1]]).map(x=>x.date),['2026-11-27','2026-11-20','2026-11-13','2026-11-06','2026-10-30']);
+ assert.equal(rows[5].commander,'Vhati il-Dal','Worker-only reports stay listed');
+ assert.deepEqual(mergeIndex([{date:'javascript:x()',commander:'Bad'},null,...workerRows,workerRows[1]]).map(x=>x.date),['2026-12-04','2026-11-27','2026-11-20','2026-11-13','2026-11-06','2026-10-30']);
 });
 
 test('Archive and report pages survive the report service being down',async()=>{
@@ -42,9 +42,10 @@ test('Archive and report pages survive the report service being down',async()=>{
  assert.equal((await loadReport('2026-11-13',fakeWorker({fail:true}))).commander.name,'Grothama, All-Devouring');
  await assert.rejects(loadReport('2026-10-30',fakeWorker({fail:true})),/unavailable/);
  assert.equal((await loadReport('2026-10-30',fakeWorker())).commander.name,'Vhati il-Dal');
- assert.equal(await loadReport('2026-12-04',fakeWorker()),null,'unpublished dates are not invented');
+ assert.equal(await loadReport('2026-12-11',fakeWorker()),null,'unpublished dates are not invented');
+ assert.equal((await loadReport('2026-12-04',fakeWorker({fail:true}))).commander.name,'Barrin, Tolarian Archmage','missed Dec 4 week is backfilled');
  assert.equal(await loadReport('../etc',fakeWorker()),null);
- assert.equal((await loadLatest(fakeWorker())).date,'2026-11-27');
+ assert.equal((await loadLatest(fakeWorker())).date,'2026-12-04');
  const page=readFileSync('rescues.html','utf8');
  const html=staticArchiveHtml(page,down.reports,{unavailable:true});
  assert.match(html,/may be missing while the archive service is unavailable/);
@@ -142,7 +143,7 @@ test('GET / serves the homepage with the latest weekly report and survives an ou
  const old=globalThis.fetch;
  const next=async()=>new Response(homeHtml,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Length':String(homeHtml.length)}});
  try{
-  globalThis.fetch=async url=>{assert.match(String(url),/\/v1\/index$/);return Response.json({reports:[{date:'2026-12-04',commander:'Future Legend',theme:'Next angle',imageUrl:'https://cards.scryfall.io/normal/front/1/1/11111111-1111-4111-8111-111111111111.jpg?1700000000'},...workerRows]})};
+  globalThis.fetch=async url=>{assert.match(String(url),/\/v1\/index$/);return Response.json({reports:[{date:'2026-12-11',commander:'Future Legend',theme:'Next angle',imageUrl:'https://cards.scryfall.io/normal/front/1/1/11111111-1111-4111-8111-111111111111.jpg?1700000000'},...workerRows]})};
   const res=await homepage({next});
   assert.equal(res.status,200);
   assert.equal(res.headers.get('Content-Length'),null);
@@ -151,7 +152,7 @@ test('GET / serves the homepage with the latest weekly report and survives an ou
   assert.match(html,/data-weekly-resolved="true"/);
   globalThis.fetch=async()=>{throw Error('down')};
   const fallback=await (await homepage({next})).text();
-  assert.match(fallback,/data-weekly-name>Abigale, Eloquent First-Year</);
+  assert.match(fallback,/data-weekly-name>Barrin, Tolarian Archmage</);
   assert.doesNotMatch(fallback,/data-weekly-resolved=/);
   const asset=await homepage({next:async()=>new Response('nope',{status:404})});
   assert.equal(asset.status,404);

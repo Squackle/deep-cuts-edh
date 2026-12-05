@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {localReleaseWindow} from '../workers/weekly-rescue-publisher.js';
+import {localReleaseWindow,catchUpWindow} from '../workers/weekly-rescue-publisher.js';
 
 // This is a source-controlled specification, not a configuration that GitHub
 // automatically applies to Cloudflare. Deploy it separately and verify readback.
@@ -12,11 +12,21 @@ test('Cloudflare schedule uses FRI, not numeric 5 (Thursday)',()=>{
  assert.equal(schedule.worker,'deep-cuts-weekly-publisher');
  assert.equal(schedule.timeZone,'America/Chicago');
  assert.equal(schedule.releaseLocalHour,10);
- assert.deepEqual(schedule.crons,[
-  '0,15,30,45 15 * * FRI',
-  '0,15,30,45 16 * * FRI'
- ]);
- for(const cron of schedule.crons)assert.match(cron,/^0,15,30,45 (15|16) \* \* FRI$/);
+ assert.deepEqual(schedule.crons,['0,15,30,45 15-18 * * FRI']);
+ for(const cron of schedule.crons)assert.match(cron,/^0,15,30,45 15-18 \* \* FRI$/);
+});
+
+test('a failed 10am run is retried at least eight times the same Friday, in both DST seasons',()=>{
+ for(const day of ['2026-12-04','2027-06-04']){
+  let retries=0;
+  for(const hour of [15,16,17,18])for(const minute of minutes){
+   const at=new Date(day+'T'+hour+':'+String(minute).padStart(2,'0')+':00Z');
+   assert.ok(!(localReleaseWindow(at)&&catchUpWindow(at)),'windows never overlap');
+   if(catchUpWindow(at))retries++;
+  }
+  assert.ok(retries>=8,day+' catch-up retries: '+retries);
+ }
+ assert.equal(catchUpWindow(new Date('2026-12-03T17:00:00Z')),false,'never on Thursday');
 });
 
 test('all Friday schedules yield four valid local 10am releases per week across DST',()=>{

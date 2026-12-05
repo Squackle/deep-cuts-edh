@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import publisher,{publish,parseStoredIndex,proposalIssues} from '../workers/weekly-rescue-publisher.js';
+import publisher,{publish,parseStoredIndex,proposalIssues,fitText,tidyProposal} from '../workers/weekly-rescue-publisher.js';
 const row=(date,commander='Leader')=>({date,commander,theme:'Distinct strategy',headline:'A genuine headline'});
 const article=(date,commander='Leader')=>({date,commander:{name:commander},theme:'Distinct strategy',sections:{headline:'A genuine headline'}});
 const memory=(entries=[])=>{const map=new Map(entries),writes=[];return {map,writes,async get(k,t){const v=map.get(k)??null;return t==='json'&&v!==null?JSON.parse(v):v},async put(k,v){writes.push(k);map.set(k,v)}}};
@@ -65,4 +65,33 @@ test('outline quality checks reject invented candidates, duplicate evidence and 
  assert.match(proposalIssues({...good,commander:'Invented',theme:'One two three four five six seven',hook:'infinite mana',supportCards:Array(7).fill('Card A'),selectionReason:''},pool).join('\n'),/nonexistent candidate/);
  const issues=proposalIssues({...good,theme:'One two three four five six seven',hook:'infinite mana',supportCards:Array(7).fill('Card A'),selectionReason:''},pool);
  for(const expected of ['Invalid selectionReason','theme must be 2 to 6 words','theme or hook promises infinite effects','Invalid evidence card list'])assert.ok(issues.includes(expected));
+});
+
+test('over-long outline text is trimmed to fit instead of losing the week (Dec 4 2026 miss)',()=>{
+ const pool=[{name:'Real Leader'}];
+ const hook='Barrin draws a card when a permanent returns to your hand. Ninjutsu returns an attacker every combat, so the ninjas pay for themselves. '+'Extra words keep going past the layout limit. '.repeat(3);
+ const reason='Most lists bounce opponents. '.repeat(12);
+ const tidy=tidyProposal({commander:'Real Leader',usualBuild:'Approximate: '+'tempo '.repeat(20),theme:'Ninja tuition',hook,selectionReason:reason,supportCards:Array.from({length:7},(_,i)=>'Card '+i)});
+ assert.deepEqual(proposalIssues(tidy,pool),[]);
+ assert.ok(tidy.hook.length<=210&&tidy.hook.endsWith('.'),tidy.hook);
+ assert.ok(tidy.selectionReason.length<=220&&tidy.selectionReason.endsWith('.'));
+ assert.ok(tidy.usualBuild.length<=70&&tidy.usualBuild.endsWith('…'));
+ assert.equal(fitText('Short and fine.',210),'Short and fine.');
+ assert.equal(fitText('x'.repeat(300),20).length,20);
+ assert.equal(tidyProposal({hook:''}).hook,'','empty fields are still rejected by proposalIssues');
+});
+test('catch-up retries research only while that Friday report is missing',async()=>{
+ const noon=new Date('2026-12-04T18:00:00Z'),date='2026-12-04';
+ const done=memory([['index',JSON.stringify([row(date)])],['article:'+date,JSON.stringify(article(date))]]);
+ const skip=await publish({REPORTS:done,AI:{async run(){assert.fail('must not regenerate a published week')}}},noon);
+ assert.equal(skip.status,'already_published');
+ const old=globalThis.fetch;let lookups=0;
+ globalThis.fetch=async()=>{lookups++;return new Response('{}',{status:503})};
+ let missing;
+ try{missing=await publish({REPORTS:memory([['index',JSON.stringify([row('2026-11-27')])]]),AI:{async run(){throw Error('model offline')}}},noon)}
+ finally{globalThis.fetch=old}
+ assert.equal(missing.status,'held_for_review');
+ assert.ok(lookups>0,'a missing week is researched again');
+ assert.equal(missing.date,date);
+ assert.equal((await publish({REPORTS:memory(),AI:{}},new Date('2026-12-04T20:00:00Z'))).status,'not_release_window');
 });
