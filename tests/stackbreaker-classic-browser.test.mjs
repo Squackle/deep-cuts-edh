@@ -14,8 +14,33 @@ function chrome(){
 }
 async function serve(){
  const root=process.cwd();
+ // Model Pages' extensionless redirect before matching the actual deployed
+ // frame rules. Never grant framing based on the resolved file on disk.
+ const rules=fs.readFileSync(path.join(root,'_headers'),'utf8').split(/\r?\n/);
+ const frameHeaders=requestPath=>{
+  const headers={};
+  let matches=false;
+  for(const line of rules){
+   if(!line.trim()||line.trimStart().startsWith('#'))continue;
+   if(!/^\s/.test(line)){matches=line==='/*'||line===requestPath;continue}
+   if(!matches)continue;
+   const rule=line.trim();
+   if(rule.startsWith('! ')){delete headers[rule.slice(2).toLowerCase()];continue}
+   const colon=rule.indexOf(':');
+   if(colon<0)continue;
+   const name=rule.slice(0,colon).toLowerCase();
+   if(!['x-frame-options','content-security-policy','x-robots-tag'].includes(name))continue;
+   const value=rule.slice(colon+1).trim();
+   headers[name]=headers[name]?headers[name]+', '+value:value;
+  }
+  return headers;
+ };
  const server=http.createServer((req,res)=>{
-  let pathname=new URL(req.url,'http://localhost').pathname;
+  const requestPath=new URL(req.url,'http://localhost').pathname;
+  if(/^\/games\/stackbreaker\/(classic|final-turn)\/play\.html$/.test(requestPath)){
+   return res.writeHead(308,{Location:requestPath.slice(0,-5)}).end();
+  }
+  let pathname=requestPath;
   if(pathname==='/games')pathname='/games.html';
   if(pathname.endsWith('/'))pathname+='index.html';
   else if(!path.extname(pathname))pathname+='.html';
@@ -24,8 +49,7 @@ async function serve(){
   try{
    const data=fs.readFileSync(file),ext=path.extname(file);
    const type=ext==='.html'?'text/html':ext==='.css'?'text/css':ext==='.js'?'application/javascript':ext==='.svg'?'image/svg+xml':'application/octet-stream';
-   const inner=pathname==='/games/stackbreaker/classic/play.html';
-   res.writeHead(200,{'Content-Type':type,'X-Frame-Options':inner?'SAMEORIGIN':'DENY','Content-Security-Policy':inner?"frame-ancestors 'self'; base-uri 'self'; object-src 'none'":"frame-ancestors 'none'; base-uri 'self'; object-src 'none'"}).end(data);
+   res.writeHead(200,{'Content-Type':type,...frameHeaders(requestPath)}).end(data);
   }catch{res.writeHead(404).end('Not found')}
  });
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
@@ -42,6 +66,17 @@ test('Classic is playable on the main route: map, stages, mana, stack controls a
    page.on('pageerror',error=>errors.push(String(error)));
    await page.route(/^https:\/\//,route=>route.abort());
    try{
+    for(const mode of ['classic','final-turn']){
+     const shell=await context.request.get(origin+'/games/stackbreaker/'+mode+'/');
+     assert.equal(shell.headers()['x-frame-options'],'DENY');
+     assert.match(shell.headers()['content-security-policy'],/frame-ancestors 'none'/);
+     const play=await context.request.get(origin+'/games/stackbreaker/'+mode+'/play.html');
+     assert.equal(new URL(play.url()).pathname,'/games/stackbreaker/'+mode+'/play');
+     assert.equal(play.status(),200);
+     assert.equal(play.headers()['x-frame-options'],'SAMEORIGIN');
+     assert.equal(play.headers()['content-security-policy'],"frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
+     assert.equal(play.headers()['x-robots-tag'],'noindex, follow');
+    }
     await page.goto(origin+'/games/stackbreaker/classic/',{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('header.site-header').count(),1);
     assert.equal(await page.locator('footer.site-footer').count(),1);
@@ -58,7 +93,7 @@ test('Classic is playable on the main route: map, stages, mana, stack controls a
     await inner.locator('#closeMapButton').click();
     assert.ok(!(await inner.locator('#worldMap').isVisible()),'map closes');
     await inner.locator('#scenarioSelect').selectOption({index:1});
-    const frame=page.frames().find(f=>f.url().includes('/games/stackbreaker/classic/play.html'));
+    const frame=page.frames().find(f=>new URL(f.url()).pathname==='/games/stackbreaker/classic/play');
     assert.ok(frame,'game served from the main site, not external Game Lab');
     assert.equal(await frame.evaluate(()=>localStorage.getItem('dc-stackbreaker-last-level')),'1');
     assert.ok((await inner.locator('#lands [data-land]').count())>=3,'mana sources rendered');
