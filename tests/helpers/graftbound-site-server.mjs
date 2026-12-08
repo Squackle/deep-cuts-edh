@@ -10,7 +10,7 @@ import * as API from '../../functions/api/graftbound.js';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 
-export function serve({ db, authorization }) {
+export function serve({ db, authorization, legacy = false }) {
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://' + req.headers.host);
@@ -29,6 +29,12 @@ export function serve({ db, authorization }) {
         if (!name) { res.writeHead(404); res.end(); return; }
         const code = (await readFile(join(root, 'tests/helpers', name), 'utf8')).replaceAll('../../src/graftbound-verify/', '/games/graftbound-play/src/').replace("'./graftbound-legal.mjs'", "'/__test/graftbound-legal.mjs'");
         res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(code); return;
+      }
+      // The previous ranked shell is a synthetic test fixture, not a public entry.
+      if (legacy && (url.pathname === '/games/graftbound' || url.pathname === '/games/graftbound-play/')) {
+        const name = url.pathname === '/games/graftbound' ? 'graftbound-r30-shell.html' : 'graftbound-r30-index.html';
+        const body = await readFile(join(root, 'tests/fixtures', name));
+        res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'}); res.end(body); return;
       }
       let path = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
       if (path.includes('..')) { res.writeHead(400); res.end(); return; }

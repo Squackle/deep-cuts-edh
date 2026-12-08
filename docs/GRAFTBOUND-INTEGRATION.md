@@ -1,3 +1,20 @@
+# GRAFTBOUND public unranked beta promotion — candidate, not yet released
+
+Owner authorization: December 7, 2026, reiterated after the initial permission hold. Owner states permission for the real-card material; no independent review of a written grant is claimed. Scope excludes ranked activation, migrations, public score writes, shared catalog changes and other games.
+
+- Lab source: 4bc229551caf4a1d0138db3c9383bd14f2383180 (#408, 1.15.0-beta).
+- Upstream rules: graftbound-rules-1.15.0-beta; real-pool-200-v10; revision 38; 51 files; SHA-256 da361312e1c1a67d66db2fd085d790add818faaa93abb095513311286190ac16.
+- Upstream exact-merge verifier run 47110856629: 864/864. Browser/source-security/release-coordination PR checks 47110258447, 47110258607, 47110258405 passed.
+- Source artifact 15723050145: all 418 included text-file hashes checked independently. Local source-only suite 854 passed, 9 failed due to omitted binary art, generated bundle and sibling Animation Lab file, 1 live Scryfall check skipped. These results are not a full local pass. Exact website candidate must pass complete CI.
+- The existing canonical site shell /games/graftbound remains the only public entry; it uses the standard header/footer. New inner document /games/graftbound-play/beta/ uses 230 exact Lab runtime blobs plus a site-specific noindex bootstrap. It hides the local ranked preview, routes title/pause links to the main Arcade and emits only readiness messages. It uses the upstream hashed browser bundle, with no score bridge. Old direct play entry redirects to the canonical shell. The older ranked shell and index are served only by the synthetic test fixture. The old runtime and r30 verifier remain unchanged for historical parity and tests; r38 verifier lives separately at src/graftbound-verify/r38 and is not connected to the API. No API or database changes.
+- Same-origin local save keys are unchanged. Before first beta boot, existing run and meta raw envelopes are copied to non-overwriting .site-pre-115 backups; if an existing save cannot be protected, boot stops. Lab-origin localStorage is separate and not automatically imported. The new client retains the upstream migration logic. Do not silently replace current progress with a backup.
+- Rollback: revert only this promotion PR after coordinating any Arcade catalog listing removal; avoid full-site rollback if unrelated changes have landed. The r30 client may not understand v7 meta. Before restoring a legacy pre-beta save, retain both current raw beta envelopes and the pre-beta copies; restore only with player consent. Prefer a forward fix that keeps the newer client and saves if feasible. No database rollback or ranked flag change.
+- Release acceptance: exact-head site quality, local unit/Workers/browser, release coordination, template and security checks; actual Cloudflare deployment/route and anonymous gameplay smoke test; exclusive ownership confirmation and shared Arcade listing coordinated in #192. Physical-device acceptance and rights evidence limitations must be stated. Do not publish as ranked.
+
+---
+
+## Historical revision 30 integration (ranked Stage B, dormant)
+
 # GRAFTBOUND ranked integration (Stage B) — review package, NOT launched
 
 ## Scope (additive)

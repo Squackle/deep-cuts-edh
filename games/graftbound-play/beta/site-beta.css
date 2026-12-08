@@ -1,0 +1,2 @@
+/* Hide the local ranked preview before the first paint. */
+button[data-a="ranked"]{display:none!important}
