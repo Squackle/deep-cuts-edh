@@ -1,0 +1,2 @@
+/* 13.92: anti-air badge on build tiles (own file so it stays clear of open PRs that edit styles.css). */
+.tower-choice .air-badge{position:absolute;left:-7px;bottom:-7px;width:20px;height:20px;display:grid;place-items:center;border-radius:999px;background:radial-gradient(circle at 35% 30%,#f2fbff,#6fb7f2 70%);border:1.5px solid #15241c;color:#10243a;font:900 .7rem/1 system-ui;font-style:normal;box-shadow:0 1px 3px #000a;pointer-events:none}

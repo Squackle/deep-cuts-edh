@@ -168,3 +168,32 @@
   Cache-Control: public, max-age=604800
 /*/*/*.ttf
   Cache-Control: public, max-age=604800
+
+# Internal ARCHEMANCY play document only; public Arcade wrapper remains unframeable.
+/games/archemancy/play/
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/games/archemancy/play/index.html
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/games/archemancy/play
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/games/archemancy/play/index
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, nofollow

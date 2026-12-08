@@ -1,0 +1,8 @@
+/* Separate Sound and Music switches (13.84). Loaded after styles.css. */
+/* Title: sound and music have their own tiles; tiles that are still locked stay hidden, so the row sizes itself. */
+.title-icons{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(440px,100%)}
+.illustrated-title .title-icons{width:min(100%,440px)}
+.icon-tile .tile-ico .ico{width:1.2em;height:1.2em}
+.icon-tile.off .tile-ico{opacity:.45}
+/* HUD: five round buttons (sound, music, pause, speed, menu) in two rows of three. */
+.top-right{grid-template-columns:repeat(3,auto)}
