@@ -66,7 +66,7 @@ body[data-daily-game="hub"] .games-breadcrumbs{margin-bottom:8px}
 .arcade-shelf p{font-size:11px;line-height:1.35;margin:0;order:2;flex-basis:100%}
 .arcade-shelf-links,#arcade-continue-links{gap:4px 6px;flex:1 1 240px;align-items:center}
 .arcade-shelf-link,.arcade-shelf .arcade-continue-button,.arcade-filters button{min-height:36px;padding:5px 9px;font-size:12px;line-height:1.2;border-radius:3px}
-.arcade-shelf .arcade-continue-button{min-width:0;animation:none}
+.arcade-shelf .arcade-continue-button{min-width:0}
 .arcade-shelf .arcade-continue-wrap{flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 8px}
 .arcade-shelf .arcade-continue-note{font-size:11px}
 .arcade-library-heading{margin:13px 0 6px}
