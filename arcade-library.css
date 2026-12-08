@@ -36,3 +36,9 @@
 #arcade-no-results{padding:1.25rem;border:1px dashed #a99469;text-align:center}
 @media(max-width:480px){.arcade-control-row label:last-child{flex:1 1 100%}.arcade-library-grid>.games-feature,.arcade-library-grid>.games-hive-feature,.arcade-library-grid>.arcade-pending{padding:.8rem}.arcade-filters{gap:.35rem}.arcade-filters button{padding:.4rem .55rem}}
 @media(prefers-reduced-motion:reduce){.arcade-library-grid *,.arcade-shelf *{animation:none!important;transition:none!important}}
+
+/* Shared Hive feature originally used a dark panel; keep all text readable on parchment. */
+.arcade-library-grid .games-hive-copy h2 em,.arcade-library-grid .games-hive-copy p strong{color:#294b3b}
+.arcade-library-grid .games-hive-copy .games-hive-small{color:#435747;margin:.4rem 0 0}
+.arcade-library-grid .games-hive-copy .games-tag,.arcade-library-grid .games-game-meta .arcade-session-facts{color:#30483b;background:#eee4ca;border-color:#b7a47a}
+.arcade-library-grid .games-feature .arcade-session-facts{color:#30483b}
