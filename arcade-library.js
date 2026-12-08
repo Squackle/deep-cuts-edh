@@ -98,8 +98,6 @@ function placeContinue(){
  const shelf=document.getElementById("arcade-continue-shelf");
  const links=document.getElementById("arcade-continue-links");
  if(existing){
-  const resume=existing.querySelector("a");
-  if(resume)resume.textContent="Resume saved puzzle";
   links.append(existing);
  }
  // Both campaign clients actually restore their last selected stage. A return link
