@@ -40,7 +40,8 @@ function updateButton(card){
  const active=favorites.has(card.id);
  card.favorite.setAttribute("aria-pressed",String(active));
  card.favorite.setAttribute("aria-label",(active?"Remove ":"Add ")+card.title+(active?" from favorites":" to favorites"));
- card.favorite.textContent=active?"★ Favorite":"☆ Favorite";
+ card.favorite.textContent=active?"★":"☆";
+ card.favorite.title=card.favorite.getAttribute("aria-label");
 }
 for(const card of cards){
  const button=element("button","","arcade-favorite");

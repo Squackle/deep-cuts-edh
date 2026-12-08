@@ -38,6 +38,19 @@ test('Arcade library desktop and mobile: search, all filters, sort, persistence,
     const visible=page.locator('.arcade-library-grid > :not([hidden])');
     const choose=async label=>page.getByRole('button',{name:label,exact:true}).click();
     assert.equal(await visible.count(),9);
+    const compact=await page.evaluate(()=>{
+     const grid=document.querySelector('.arcade-library-grid');
+     const cards=[...grid.children].map(el=>el.getBoundingClientRect());
+     const wrap=document.querySelector('.games-main>.games-wrap').getBoundingClientRect();
+     return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,maxCardHeight:Math.max(...cards.map(c=>c.height)),wrapWidth:wrap.width,heroHeight:document.querySelector('.arcade-hub-masthead').getBoundingClientRect().height,detailsOpen:document.querySelector('.arcade-info-details').open};
+    });
+    assert.equal(compact.columns,width===1280?4:1);
+    assert.ok(compact.maxCardHeight<420,'Compact cards at '+width+': '+compact.maxCardHeight);
+    if(width===1280)assert.ok(compact.wrapWidth>=1150&&compact.heroHeight<180,'Use desktop width and compact header');
+    assert.equal(compact.detailsOpen,false);
+    await page.locator('.arcade-info-details>summary').click();
+    assert.equal(await page.locator('.arcade-info-details').getAttribute('open'),'');
+    await page.locator('.arcade-info-details>summary').click();
     assert.equal(await page.locator('#arcade-daily-links a').count(),5);
     assert.equal(await page.locator('#arcade-continue-shelf').isVisible(),false);
     for(const [filter,n] of [['Daily',5],['Campaign',4],['Strategy',4],['Action',1],['Puzzles',6],['Endless',1],['Ranked',6],['Favorites',0],['All Games',9]]){
