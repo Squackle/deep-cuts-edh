@@ -1,0 +1,261 @@
+/* ARCHEMANCY title alignment and market stall. Deliberately separate from telemetry's styles.css. */
+.illustrated-title .title-brand {
+  --menu-width: 390px;
+  width: min(100%, var(--menu-width));
+  min-width: 0;
+}
+.illustrated-title .title-brand > :is(.player-level, .title-actions, .title-icons, .lab-balance-link) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.illustrated-title .title-card {
+  grid-template-rows: minmax(min-content, 1fr) auto;
+}
+.illustrated-title .title-actions > button,
+.illustrated-title .title-actions .title-row > button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.illustrated-title .title-actions:has(> #playDaily[hidden]) > #playGauntlet,
+.illustrated-title .title-actions:has(> #playGauntlet[hidden]) > #playDaily {
+  grid-column: 1 / -1;
+}
+.illustrated-title .title-actions .title-row {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.illustrated-title .title-actions .title-row:not(:has(> button:not([hidden]))) {
+  display: none;
+}
+.illustrated-title .title-icons {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.illustrated-title .title-icons .icon-tile {
+  min-width: 0;
+  justify-content: flex-start;
+}
+.illustrated-title .title-foot {
+  align-self: end;
+  min-width: 0;
+}
+@media (max-width: 540px) {
+  .illustrated-title .title-card {
+    grid-template-rows: auto;
+  }
+  .illustrated-title .title-icons {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .illustrated-title .title-icons:has(> button[hidden]) {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+}
+
+/* A real button with an original stall illustration; JS still owns its live text and stock state. */
+.camp-bar .camp-shop,
+.field-orders .camp-bar .camp-shop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 10px 3px 6px;
+  border: 1px solid #ba925b;
+  border-radius: 7px;
+  background: linear-gradient(165deg, #51402a, #2d2419 64%, #201b16);
+  color: #ffe9bd;
+  text-align: left;
+  box-shadow: inset 0 1px #f6d59b32, 0 2px 0 #140e09;
+}
+.camp-bar .camp-shop::before {
+  content: "";
+  width: 40px;
+  height: 34px;
+  flex: 0 0 40px;
+  background: url("./assets/market-stall.svg") center / contain no-repeat;
+}
+.camp-bar .camp-shop:hover:not(:disabled) {
+  background: linear-gradient(165deg, #6c5336, #3c2d1f);
+  border-color: #efcc87;
+}
+.camp-bar .camp-shop:focus-visible,
+#campShopDialog button:focus-visible {
+  outline: 2px solid #ffe5a4;
+  outline-offset: 3px;
+}
+
+/* The native shop dialog becomes a timber-framed merchant's stand.
+   The existing live inventory, offers, credits, prices and controls remain ordinary DOM. */
+#campShopDialog {
+  --market-wood: #513521;
+  --market-brass: #c4a16b;
+  width: min(96vw, 940px);
+  max-height: calc(100dvh - 24px);
+  padding: 12px clamp(12px, 2.1vw, 24px) 16px;
+  border: 3px solid #977047;
+  border-radius: 11px;
+  background:
+    linear-gradient(90deg, #160d08a0, transparent 7%, transparent 93%, #160d08a0),
+    repeating-linear-gradient(90deg, #52372322 0 2px, transparent 2px 74px),
+    radial-gradient(ellipse at 50% 0%, #815b32 0%, #3e2c20 36%, #261c16 80%);
+  box-shadow: 0 18px 55px #000c, inset 0 0 0 3px #d5a96b2b, inset 0 0 30px #100a06a0;
+  color: #f8e7c6;
+  scrollbar-color: #9e784a #2a2019;
+}
+#campShopDialog .dialog-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 31px 10px 10px;
+  margin: -3px 0 10px;
+  border: 1px solid #a77b4c;
+  border-top: 6px solid #67452b;
+  border-radius: 5px;
+  background: radial-gradient(ellipse at 15% 80%, #a6753c35, transparent 50%), #26372a;
+  box-shadow: 0 3px 0 #23160e, inset 0 0 16px #0f170e77;
+}
+#campShopDialog .dialog-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px auto;
+  height: 23px;
+  border: 1px solid #e1bd7c;
+  border-radius: 2px 2px 7px 7px;
+  background:
+    linear-gradient(180deg, #fff2b330, transparent 55%, #24160966),
+    repeating-linear-gradient(103deg, #38523b 0 32px, #c7aa72 32px 64px);
+  box-shadow: 0 4px 5px #0f0b07a0;
+  pointer-events: none;
+}
+#campShopDialog .market-stall-emblem {
+  display: block;
+  width: clamp(52px, 10vw, 86px);
+  height: auto;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 3px 3px #090c08);
+}
+#campShopDialog .market-stall-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#campShopDialog .market-stall-title h2 {
+  margin: 0;
+  color: #ffe5ad;
+  font: 700 clamp(1.4rem, 3vw, 2.1rem)/1.05 Georgia, serif;
+  text-shadow: 0 2px #140f08;
+}
+#campShopDialog .market-stall-title p {
+  margin: 4px 0 0;
+  color: #e2ceab;
+  font: 600 .74rem/1.3 system-ui, sans-serif;
+}
+#campShopDialog .dialog-head button {
+  border: 1px solid #be985e;
+  background: #3c2c1e;
+  color: #ffe7bd;
+}
+#campShopDialog .camp-inventory {
+  margin: 10px 0 6px;
+}
+#campShopDialog .camp-inventory > div {
+  background: #241c16;
+  border-color: #ba955c70;
+}
+#campShopDialog .camp-inventory > div:first-child {
+  background: linear-gradient(140deg, #61472a, #352719);
+  border-color: #e0b973;
+}
+#campShopDialog #campShopStatus {
+  margin: 6px 0 12px;
+  color: #ead8ba;
+}
+#campShopList {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr));
+  align-items: stretch;
+  gap: 14px 10px;
+  padding: 10px;
+  border: 1px solid #b08350;
+  border-radius: 5px;
+  background: repeating-linear-gradient(0deg, #180f0c36 0 2px, transparent 2px 74px), #2e211a;
+  box-shadow: inset 0 3px 9px #0c0806b0;
+}
+#campShopList > .camp-card {
+  border-width: 1px;
+  border-bottom: 5px solid #98643c;
+  border-radius: 7px 7px 4px 4px;
+  background: linear-gradient(145deg, #24372c, #14231c);
+  box-shadow: 0 4px 0 #1a110c, 0 7px 8px #0d0906a0;
+  min-width: 0;
+}
+#campShopList > .camp-pack {
+  border-color: #caa065;
+}
+#campShopList > .camp-card .camp-art {
+  border-bottom: 1px solid #a88751;
+}
+#campShopList .camp-card .camp-foot button:not(:disabled),
+#campShopDialog #campReroll:not(:disabled) {
+  border-color: #f1d099;
+  background: linear-gradient(#f0d5a3, #bf9358);
+  color: #2b1b10;
+  font-weight: 800;
+  box-shadow: inset 0 1px #fff6d280, 0 2px 0 #4c301c;
+}
+#campShopList .camp-card .camp-foot button:hover:not(:disabled),
+#campShopDialog #campReroll:hover:not(:disabled) {
+  background: #ffe3ad;
+}
+#campShopList .camp-card .camp-foot button:disabled {
+  border-color: #91785a;
+  background: #292620;
+  color: #e6d8c0;
+}
+#campShopList > .camp-head {
+  margin: 3px 0 0;
+  padding: 6px 10px;
+  border-block: 1px solid #a87d4b;
+  background: linear-gradient(#6a452b, #452c1d);
+  color: #ffe3ae;
+  font: 700 1rem Georgia, serif;
+}
+#campShopDialog > .actions {
+  margin-top: 14px;
+  padding-top: 9px;
+  border-top: 5px solid #94623a;
+  box-shadow: 0 -2px #22170e;
+}
+#campShopDialog #campReroll {
+  min-height: 40px;
+  padding-inline: 16px;
+}
+@media (max-width: 520px) {
+  #campShopDialog { padding-inline: 10px; }
+  #campShopList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 6px;
+    gap: 10px 6px;
+  }
+  #campShopDialog .camp-inventory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #campShopDialog .market-stall-title p { font-size: .66rem; }
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  .camp-bar .camp-shop::before { width: 30px; height: 25px; flex-basis: 30px; }
+  .camp-bar .camp-shop, .field-orders .camp-bar .camp-shop { gap: 4px; padding: 2px 6px; }
+  #campShopDialog { max-height: calc(100dvh - 14px); padding-block: 6px 10px; }
+  #campShopDialog .dialog-head { padding: 22px 8px 5px; margin-bottom: 6px; }
+  #campShopDialog .dialog-head::before { height: 16px; }
+  #campShopDialog .market-stall-emblem { width: 44px; }
+  #campShopDialog .market-stall-title h2 { font-size: 1.25rem; }
+  #campShopDialog .camp-inventory { margin-block: 6px; }
+  #campShopDialog #campShopStatus { margin-block: 4px 7px; }
+  #campShopList { padding: 7px; gap: 9px; }
+}
