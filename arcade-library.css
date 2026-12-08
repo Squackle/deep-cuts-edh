@@ -1,0 +1,133 @@
+/* Scoped to /games; do not modify shared game or site layouts. */
+.arcade-library-heading,.arcade-shelf{margin:1.5rem 0 1rem}
+.arcade-library-heading h2,.arcade-shelf h2{font-family:Georgia,serif;color:#263a32;margin:0 0 .3rem;font-size:clamp(1.35rem,3vw,1.8rem)}
+.arcade-library-heading p,.arcade-shelf p{margin:.35rem 0;color:#425148}
+.arcade-shelf{background:#e9e1ce;border:1px solid #bca77b;border-radius:8px;padding:1rem}
+.arcade-shelf-links,.arcade-filters,.arcade-control-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.arcade-shelf-link,.arcade-filters button,.arcade-favorite{border:1px solid #a99469;border-radius:5px;padding:.5rem .75rem;color:#263a32;background:#f8f1df;font:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+.arcade-control-row{align-items:end;margin:1rem 0}
+.arcade-control-row label{display:grid;gap:.3rem;min-width:0;color:#263a32;font-weight:600}
+.arcade-control-row label:first-child{flex:1 1 220px}
+.arcade-control-row label:last-child{flex:0 1 200px}
+.arcade-control-row input,.arcade-control-row select{min-width:0;width:100%;min-height:44px;background:#fffaf0;color:#23352d;border:1px solid #927e55;border-radius:5px;padding:.55rem .7rem;font:inherit}
+.arcade-filters button[aria-pressed=true],.arcade-favorite[aria-pressed=true]{background:#28453a;color:#fff7e4;border-color:#28453a}
+.arcade-library-grid.games-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1rem;align-items:stretch;margin:1rem 0}
+.arcade-library-grid>.games-feature,.arcade-library-grid>.games-hive-feature,.arcade-library-grid>.arcade-pending{display:flex;flex-direction:column;gap:.5rem;min-width:0;max-width:none;margin:0;padding:1rem;overflow:hidden;border:1px solid #b7a47a;border-radius:8px;background:#f8f1df;color:#23352d;box-shadow:0 3px 10px #18291f15}
+.arcade-library-grid>.games-hive-feature{grid-template-columns:none}
+.arcade-library-grid .games-hive-copy{display:flex;flex-direction:column;gap:.5rem;padding:0;flex:1;background:transparent;color:inherit}
+.arcade-library-grid .games-hive-copy h2,.arcade-library-grid h2{margin:0;color:#23352d;font-size:clamp(1.3rem,2.8vw,1.65rem);line-height:1.2}
+.arcade-library-grid .games-hive-copy p,.arcade-library-grid p{color:#33453a;line-height:1.5;margin:0}
+.arcade-library-grid .games-game-meta{display:flex;flex-wrap:wrap;gap:.35rem;order:0}
+.arcade-library-grid .games-tag{color:#30483b;background:#eee4ca;border-color:#b7a47a;white-space:normal}
+.arcade-library-grid .arcade-cover,.arcade-library-grid .games-card-illustration{order:-1;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;min-height:0;margin:0;border-radius:5px;overflow:hidden}
+.arcade-library-grid .games-card-illustration{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.arcade-library-grid .games-feature-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:.45rem}
+.arcade-library-grid .games-feature-actions a,.arcade-library-grid .games-feature-actions button{min-height:44px;white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.arcade-library-grid .games-hive-copy .games-feature-actions{margin-top:auto}
+.arcade-catalog-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;font-size:.85rem;color:#3e5043}
+.arcade-catalog-meta>span{padding:.2rem .4rem;background:#e9e0cb;border-radius:3px}
+.arcade-favorite{font-size:.8rem;padding:.3rem .55rem;margin-left:auto}
+.arcade-release-label{font-weight:bold;color:#263a32}
+.arcade-library-grid .arcade-session-facts{color:#46574b}
+.arcade-library-grid .arcade-pending{border-style:dashed;background:#eee6d6}
+.arcade-library-grid [hidden],.arcade-shelf[hidden],#arcade-library-controls[hidden],#arcade-no-results[hidden]{display:none!important}
+.arcade-library-heading :focus-visible,.arcade-library-grid :focus-visible,.arcade-shelf :focus-visible{outline:3px solid #775512;outline-offset:3px}
+#arcade-result-count{font-size:.9rem;min-height:1.4em}
+#arcade-no-results{padding:1.25rem;border:1px dashed #a99469;text-align:center}
+@media(max-width:480px){.arcade-control-row label:last-child{flex:1 1 100%}.arcade-library-grid>.games-feature,.arcade-library-grid>.games-hive-feature,.arcade-library-grid>.arcade-pending{padding:.8rem}.arcade-filters{gap:.35rem}.arcade-filters button{padding:.4rem .55rem}}
+@media(prefers-reduced-motion:reduce){.arcade-library-grid *,.arcade-shelf *{animation:none!important;transition:none!important}}
+
+/* Shared Hive feature originally used a dark panel; keep all text readable on parchment. */
+.arcade-library-grid .games-hive-copy h2 em,.arcade-library-grid .games-hive-copy p strong{color:#294b3b}
+.arcade-library-grid .games-hive-copy .games-hive-small{color:#435747;margin:.4rem 0 0}
+.arcade-library-grid .games-hive-copy .games-tag,.arcade-library-grid .games-game-meta .arcade-session-facts{color:#30483b;background:#eee4ca;border-color:#b7a47a}
+.arcade-library-grid .games-feature .arcade-session-facts{color:#30483b}
+
+/* The established resume control now lives in the library shelf, not the masthead. */
+#arcade-continue-links{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.75rem}
+.arcade-shelf .arcade-continue-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;min-width:0}
+.arcade-shelf .arcade-continue-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:195px;max-width:100%;padding:.65rem 1rem;border:1px solid #a99469;border-radius:6px;background:linear-gradient(160deg,#f6e3b3,#e4c27b);color:#24392e;font:800 12px/1.35 system-ui,sans-serif;text-decoration:none;animation:arcade-continue-halo 4.6s ease-in-out infinite}
+.arcade-shelf .arcade-continue-note{font:600 12px/1.4 system-ui,sans-serif;color:#425148}
+.arcade-shelf .arcade-continue-button:hover{filter:brightness(1.055);animation:none}
+@media(prefers-reduced-motion:reduce){.arcade-shelf .arcade-continue-button{animation:none!important;transition:none!important}}
+
+/* Compact Arcade catalog: only the hub, never a shared playfield. */
+body[data-daily-game="hub"] .games-main{padding:16px 0 30px}
+body[data-daily-game="hub"] .games-main>.games-wrap{width:min(1440px,calc(100% - 40px));max-width:none}
+body[data-daily-game="hub"] .games-breadcrumbs{margin-bottom:8px}
+.games-masthead.arcade-hub-masthead{padding:14px clamp(16px,2vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 18px;box-shadow:none}
+.arcade-hub-masthead .games-kicker{grid-column:1/-1;margin:0;font-size:10px}
+.arcade-hub-masthead h1{font-size:clamp(29px,3vw,42px);margin:0}
+.arcade-hub-masthead .arcade-hero-deck{grid-column:1;margin:0;font-size:14px;line-height:1.35}
+.arcade-hub-masthead .games-page-links.arcade-hero-actions{grid-column:2;grid-row:2/4;margin:0;gap:6px;justify-content:flex-end}
+.arcade-hub-masthead .arcade-hero-utility{justify-content:flex-end;gap:6px 12px}
+.arcade-shelf{margin:8px 0;padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;background:transparent;border-color:#c9ba99;border-radius:4px}
+.arcade-shelf h2{font-size:15px;flex:0 0 auto;margin:0}
+.arcade-shelf p{font-size:11px;line-height:1.35;margin:0;order:2;flex-basis:100%}
+.arcade-shelf-links,#arcade-continue-links{gap:4px 6px;flex:1 1 240px;align-items:center}
+.arcade-shelf-link,.arcade-shelf .arcade-continue-button,.arcade-filters button{min-height:36px;padding:5px 9px;font-size:12px;line-height:1.2;border-radius:3px}
+.arcade-shelf .arcade-continue-button{min-width:0;min-height:44px}
+.arcade-shelf .arcade-continue-wrap{flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.arcade-shelf .arcade-continue-note{font-size:11px}
+.arcade-library-heading{margin:13px 0 6px}
+.arcade-library-heading h2{font-size:22px;margin:0}
+.arcade-library-heading>p{font-size:12px;margin:2px 0}
+.arcade-control-row{margin:7px 0 5px;gap:8px}
+.arcade-control-row label{gap:2px;font-size:11px}
+.arcade-control-row label:first-child{flex:1 1 200px}
+.arcade-control-row label:last-child{flex:0 1 155px}
+.arcade-control-row input,.arcade-control-row select{min-height:36px;font-size:14px;padding:4px 8px}
+.arcade-filters{gap:4px}
+#arcade-result-count{font-size:11px;min-height:0;margin:4px 0}
+.arcade-library-grid.games-hub-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:6px 0 10px}
+.arcade-library-grid>.games-feature,.arcade-library-grid>.games-hive-feature,.arcade-library-grid>.arcade-pending{position:relative;gap:5px;padding:8px;border-radius:4px;box-shadow:none}
+.arcade-library-grid .games-hive-copy{gap:5px}
+.arcade-library-grid .games-feature:before{display:none}
+.arcade-library-grid .arcade-cover,.arcade-library-grid .games-card-illustration{aspect-ratio:2.25/1;width:100%;height:auto;border-radius:3px}
+.arcade-library-grid .games-card-illustration .games-big-symbol{font-size:clamp(32px,4vw,58px)}
+.arcade-library-grid .games-card-illustration .games-puzzle-text{font-size:8px;bottom:5px;left:7px;letter-spacing:.04em}
+.arcade-library-grid .games-hive-copy h2,.arcade-library-grid h2{font-size:clamp(18px,1.5vw,22px);line-height:1.08;margin:0}
+.arcade-library-grid .games-hive-copy p,.arcade-library-grid p{font:400 12px/1.4 system-ui,sans-serif;flex:none;margin:0}
+.arcade-library-grid .games-hive-copy .games-hive-small{font:500 11px/1.3 system-ui,sans-serif;margin:0}
+.arcade-library-grid .games-game-meta{gap:3px}
+.arcade-library-grid .games-tag,.arcade-library-grid .games-game-meta .arcade-session-facts{font-size:9px;line-height:1.2;letter-spacing:0;padding:2px 4px}
+.arcade-library-grid .arcade-catalog-meta{font-size:11px;line-height:1.3;gap:2px 5px}
+.arcade-library-grid .arcade-catalog-meta>span{padding:0;background:none;border-radius:0}
+.arcade-library-grid .arcade-catalog-meta>span+span:before{content:"· ";color:#796d53}
+.arcade-library-grid .arcade-favorite{position:absolute;z-index:2;top:12px;right:12px;width:44px;min-height:44px;padding:0;font-size:23px;line-height:1;background:#f8f1dfef;border:1px solid #927e55;border-radius:50%;box-shadow:0 1px 5px #17252230}
+.arcade-library-grid .arcade-favorite[aria-pressed=true]{background:#28453a;color:#fff7e4;border-color:#28453a}
+.arcade-library-grid .games-feature-actions,.arcade-library-grid .games-hive-copy .games-feature-actions{margin-top:auto;gap:4px;flex-direction:row;flex-wrap:wrap;padding-top:3px}
+.arcade-library-grid .games-feature-actions a,.arcade-library-grid .games-feature-actions button{min-height:38px;min-width:0;flex:1 1 auto;padding:5px 6px;font-size:10px;line-height:1.15;letter-spacing:0}
+body[data-daily-game="hub"] .games-awards-preview{margin-top:8px;gap:4px}
+body[data-daily-game="hub"] .games-awards-preview>span{padding:3px 5px;font-size:10px}
+.arcade-info-details{margin-top:10px;border-top:1px solid #c9ba99;padding-top:5px}
+.arcade-info-details>summary{cursor:pointer;font-size:13px;font-weight:700;color:#294b3b;padding:9px 0;min-height:36px}
+.arcade-info-details .games-intro-notes{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.arcade-info-details .games-info-block{padding:10px}
+.arcade-info-details .games-info-block h2{font-size:16px;margin:0 0 5px}
+.arcade-info-details .games-info-block p,.arcade-info-details .games-disclosure p{font-size:12px;line-height:1.5;margin:5px 0}
+@media(min-width:1450px){.arcade-library-grid.games-hub-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1050px){.arcade-library-grid.games-hub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:780px){
+ body[data-daily-game="hub"] .games-main>.games-wrap{width:calc(100% - 22px)}
+ .games-masthead.arcade-hub-masthead{grid-template-columns:1fr}
+ .arcade-hub-masthead .games-page-links.arcade-hero-actions{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:3px}
+ .arcade-hub-masthead .arcade-hero-utility{justify-content:flex-start}
+ .arcade-library-grid.games-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .arcade-info-details .games-intro-notes{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ .arcade-library-grid.games-hub-grid{grid-template-columns:1fr;gap:7px}
+ .arcade-library-grid>.games-feature,.arcade-library-grid>.games-hive-feature,.arcade-library-grid>.arcade-pending{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 8px;align-content:start;padding:7px}
+ .arcade-library-grid .games-hive-copy{display:contents}
+ .arcade-library-grid .arcade-cover,.arcade-library-grid .games-card-illustration{grid-column:1;grid-row:1/5;aspect-ratio:1/1;align-self:start}
+ .arcade-library-grid .games-card-illustration .games-big-symbol{font-size:36px}
+ .arcade-library-grid .games-card-illustration .games-puzzle-text{font-size:7px}
+ .arcade-library-grid .games-game-meta,.arcade-library-grid h2,.arcade-library-grid .arcade-catalog-meta,.arcade-library-grid p{grid-column:2}
+ .arcade-library-grid .games-feature-actions,.arcade-library-grid .games-hive-copy .games-feature-actions{grid-column:1/-1;margin:0}
+ .arcade-library-grid .arcade-favorite{top:59px;left:59px;right:auto;width:44px;height:44px}
+ .arcade-control-row label:last-child{flex:0 1 116px}
+}
+@media(pointer:coarse){
+ .arcade-shelf-link,.arcade-shelf .arcade-continue-button,.arcade-filters button,.arcade-control-row input,.arcade-control-row select,.arcade-library-grid .games-feature-actions a,.arcade-library-grid .games-feature-actions button{min-height:44px}
+}

@@ -1,3 +1,4 @@
+import "./arcade-library-browser.test.mjs";
 /* Browser regression: actual Arcade, actual practice API logic and local-only journey. */
 import test from "node:test";
 import assert from "node:assert/strict";
