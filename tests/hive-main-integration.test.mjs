@@ -29,7 +29,9 @@ test("main-site game route and all first-party assets are present",()=>{
  assert.doesNotMatch(html,/id="playerProfile"/);
  assert.match(html,/bossBriefing/);
  assert.match(hub,/class="games-hive-feature"/);
- assert.ok(hub.indexOf('class="games-hive-feature"')<hub.indexOf('class="games-hub-grid"'));
+ // Arcade 2.0 places the featured Hive card first within the crawlable cover grid.
+ assert.match(hub,/<div class="games-hub-grid arcade-library-grid">\s*<section class="games-hive-feature"[^>]*>/);
+ assert.match(hub,/<section class="games-hive-feature"[\s\S]*?href="\/games\/hive-run\/"/);
  assert.match(home,/href="\/games\/hive-run\/"/);
  assert.match(API_URL,/\/games\/hive-run\/api\/leaderboard$/);
  assert.match(profileLink("Squackle"),/\/community\.html\?profile=Squackle$/);
