@@ -18,14 +18,17 @@ test('Unreleased games are discoverable but not promoted as playable or indexed'
   assert.match(card[1],/NOT PLAYABLE HERE/);
   assert.doesNotMatch(card[1],/<a\b|<button\b/);
  }
- assert.equal((grid.match(/class="arcade-pending"/g)||[]).length,2);
+ assert.equal((grid.match(/class="arcade-pending"/g)||[]).length,1);
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
- assert.equal(schema.hasPart.length,9);
- assert.ok(schema.hasPart.every(p=>!(/graftbound|archemancy|archamancy/i.test(p.url))));
+ assert.equal(schema.hasPart.length,10);
+ assert.ok(schema.hasPart.every(p=>!(/graftbound|archamancy/i.test(p.url))));
+ assert.ok(schema.hasPart.some(p=>p.url==="https://deep-cuts-edh.pages.dev/games/archemancy/"));
+ assert.match(grid,/href="\/games\/archemancy\/" aria-label="Play ARCHEMANCY"/);
+ assert.ok(fs.existsSync("games/archemancy/index.html"));
  assert.doesNotMatch(grid,/aggregateRating|reviewCount/);
 });
 test('Catalog retains independently crawlable play and practice destinations',()=>{
- for(const path of ['/games/hive-run/','/games/mana-heist/','/games/stackbreaker','/games/stackbreaker/classic/','/games/stackbreaker/final-turn/','/games/cold-case','/games/obscurity-ladder','/games/arcane-cipher','/games/conspiracy-board']){
+ for(const path of ['/games/hive-run/','/games/mana-heist/','/games/stackbreaker','/games/stackbreaker/classic/','/games/stackbreaker/final-turn/','/games/cold-case','/games/obscurity-ladder','/games/arcane-cipher','/games/conspiracy-board','/games/archemancy/']){
   assert.ok(grid.includes('href="'+path+'"'),path);
  }
  for(const id of ['cold','ladder','cipher','board'])assert.ok(grid.includes('data-random-practice="'+id+'"'));
