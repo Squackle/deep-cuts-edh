@@ -1,0 +1,38 @@
+name: GRAFTBOUND isolated CodeQL diagnostics
+on:
+  push:
+    branches: ['coord/graftbound-codeql-diagnostic-195']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+        with:
+          upload: never
+          output: sarif-diagnostics
+      - name: Print only GRAFTBOUND finding locations
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          for p in pathlib.Path('sarif-diagnostics').rglob('*.sarif'):
+              data=json.loads(p.read_text())
+              for run in data.get('runs',[]):
+                  for result in run.get('results',[]):
+                      locs=result.get('locations',[])
+                      loc=locs[0].get('physicalLocation',{}) if locs else {}
+                      uri=loc.get('artifactLocation',{}).get('uri','')
+                      if 'graftbound' not in uri.lower(): continue
+                      line=loc.get('region',{}).get('startLine',0)
+                      print(json.dumps({'rule':result.get('ruleId'),'path':uri,'line':line,'message':result.get('message',{}).get('text','')[:300]}))
+          PY
