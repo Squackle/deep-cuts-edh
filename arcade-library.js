@@ -95,10 +95,32 @@ daily.hidden=!dailyLinks.children.length;
 // Existing journey module is authoritative for resumable daily/practice entries. No visit-based guesses.
 function placeContinue(){
  const existing=document.querySelector(".arcade-continue-wrap");
- if(!existing)return;
  const shelf=document.getElementById("arcade-continue-shelf");
  const links=document.getElementById("arcade-continue-links");
- links.append(existing);shelf.hidden=false;
+ if(existing){
+  const resume=existing.querySelector("a");
+  if(resume)resume.textContent="Resume saved puzzle";
+  links.append(existing);
+ }
+ // Both campaign clients actually restore their last selected stage. A return link
+ // promises only saved campaign position, never a partially played battle.
+ try{
+  const last=localStorage.getItem("dc-stackbreaker-last-level");
+  if(last&&/^\d{1,3}$/.test(last)&&Number(last)>0&&Number(last)<250){
+   const link=element("a","Resume Classic Stackbreaker campaign","arcade-shelf-link");
+   link.href="/games/stackbreaker/classic/";links.append(link);
+  }
+ }catch{}
+ try{
+  const raw=localStorage.getItem("dc-mana-heist-landfall-v2");
+  const mode=localStorage.getItem("dc-mana-heist-mode-v1");
+  const save=raw&&raw.length<262144?JSON.parse(raw):null;
+  if(mode==="heist"&&save?.v===2&&Number.isInteger(save.index)&&save.index>0&&save.index<500&&save.bests&&typeof save.bests==="object"&&!Array.isArray(save.bests)){
+   const link=element("a","Resume Mana Heist campaign","arcade-shelf-link");
+   link.href="/games/mana-heist/";links.append(link);
+  }
+ }catch{}
+ shelf.hidden=!links.children.length;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",placeContinue,{once:true});
 else placeContinue();
