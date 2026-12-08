@@ -15,8 +15,9 @@ async function serve(){
   if(!file.startsWith(root+path.sep))return res.writeHead(403).end();
   try{
    const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.ico':'image/x-icon'}[path.extname(file)]||'application/octet-stream';
-   res.writeHead(200,{'Content-Type':mime}).end(fs.readFileSync(file));
-  }catch{res.writeHead(404).end('Not found')}
+   const bytes=fs.readFileSync(file);
+   res.writeHead(200,{'Content-Type':mime}).end(bytes);
+  }catch{if(!res.headersSent)res.writeHead(404);res.end('Not found')}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  return {server,origin:'http://127.0.0.1:'+server.address().port};
