@@ -1,0 +1,38 @@
+/* Scoped to /games; do not modify shared game or site layouts. */
+.arcade-library-heading,.arcade-shelf{margin:1.5rem 0 1rem}
+.arcade-library-heading h2,.arcade-shelf h2{font-family:Georgia,serif;color:#263a32;margin:0 0 .3rem;font-size:clamp(1.35rem,3vw,1.8rem)}
+.arcade-library-heading p,.arcade-shelf p{margin:.35rem 0;color:#425148}
+.arcade-shelf{background:#e9e1ce;border:1px solid #bca77b;border-radius:8px;padding:1rem}
+.arcade-shelf-links,.arcade-filters,.arcade-control-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.arcade-shelf-link,.arcade-filters button,.arcade-favorite{border:1px solid #a99469;border-radius:5px;padding:.5rem .75rem;color:#263a32;background:#f8f1df;font:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+.arcade-control-row{align-items:end;margin:1rem 0}
+.arcade-control-row label{display:grid;gap:.3rem;min-width:0;color:#263a32;font-weight:600}
+.arcade-control-row label:first-child{flex:1 1 220px}
+.arcade-control-row label:last-child{flex:0 1 200px}
+.arcade-control-row input,.arcade-control-row select{min-width:0;width:100%;min-height:44px;background:#fffaf0;color:#23352d;border:1px solid #927e55;border-radius:5px;padding:.55rem .7rem;font:inherit}
+.arcade-filters button[aria-pressed=true],.arcade-favorite[aria-pressed=true]{background:#28453a;color:#fff7e4;border-color:#28453a}
+.arcade-library-grid.games-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1rem;align-items:stretch;margin:1rem 0}
+.arcade-library-grid>.games-feature,.arcade-library-grid>.games-hive-feature,.arcade-library-grid>.arcade-pending{display:flex;flex-direction:column;gap:.5rem;min-width:0;max-width:none;margin:0;padding:1rem;overflow:hidden;border:1px solid #b7a47a;border-radius:8px;background:#f8f1df;color:#23352d;box-shadow:0 3px 10px #18291f15}
+.arcade-library-grid>.games-hive-feature{grid-template-columns:none}
+.arcade-library-grid .games-hive-copy{display:flex;flex-direction:column;gap:.5rem;padding:0;flex:1;background:transparent;color:inherit}
+.arcade-library-grid .games-hive-copy h2,.arcade-library-grid h2{margin:0;color:#23352d;font-size:clamp(1.3rem,2.8vw,1.65rem);line-height:1.2}
+.arcade-library-grid .games-hive-copy p,.arcade-library-grid p{color:#33453a;line-height:1.5;margin:0}
+.arcade-library-grid .games-game-meta{display:flex;flex-wrap:wrap;gap:.35rem;order:0}
+.arcade-library-grid .games-tag{color:#30483b;background:#eee4ca;border-color:#b7a47a;white-space:normal}
+.arcade-library-grid .arcade-cover,.arcade-library-grid .games-card-illustration{order:-1;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;min-height:0;margin:0;border-radius:5px;overflow:hidden}
+.arcade-library-grid .games-card-illustration{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.arcade-library-grid .games-feature-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:.45rem}
+.arcade-library-grid .games-feature-actions a,.arcade-library-grid .games-feature-actions button{min-height:44px;white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.arcade-library-grid .games-hive-copy .games-feature-actions{margin-top:auto}
+.arcade-catalog-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;font-size:.85rem;color:#3e5043}
+.arcade-catalog-meta>span{padding:.2rem .4rem;background:#e9e0cb;border-radius:3px}
+.arcade-favorite{font-size:.8rem;padding:.3rem .55rem;margin-left:auto}
+.arcade-release-label{font-weight:bold;color:#263a32}
+.arcade-library-grid .arcade-session-facts{color:#46574b}
+.arcade-library-grid .arcade-pending{border-style:dashed;background:#eee6d6}
+.arcade-library-grid [hidden],.arcade-shelf[hidden],#arcade-library-controls[hidden],#arcade-no-results[hidden]{display:none!important}
+.arcade-library-heading :focus-visible,.arcade-library-grid :focus-visible,.arcade-shelf :focus-visible{outline:3px solid #775512;outline-offset:3px}
+#arcade-result-count{font-size:.9rem;min-height:1.4em}
+#arcade-no-results{padding:1.25rem;border:1px dashed #a99469;text-align:center}
+@media(max-width:480px){.arcade-control-row label:last-child{flex:1 1 100%}.arcade-library-grid>.games-feature,.arcade-library-grid>.games-hive-feature,.arcade-library-grid>.arcade-pending{padding:.8rem}.arcade-filters{gap:.35rem}.arcade-filters button{padding:.4rem .55rem}}
+@media(prefers-reduced-motion:reduce){.arcade-library-grid *,.arcade-shelf *{animation:none!important;transition:none!important}}
