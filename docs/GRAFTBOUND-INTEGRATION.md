@@ -72,3 +72,7 @@ Every POST must also send `rulesVersion` and `buildId`.
 **Rollback**
 - Fast: set the launch flag to 0. No data is lost.
 - Full: run `db/graftbound-ranked-v1.rollback.sql` after exporting the `graftbound_*` tables.
+
+### Candidate follow-up: December 7, 2026
+- First candidate 44ac0c99: 675/675 unit, 7/7 Workers, 77/78 browser tests; sole browser failure was Begin Adventure outside the clickable viewport. Corrected embedded play sizing, compacted title spacing in the site-only stylesheet, and added the public play-area jump link; retain actual click assertions.
+- Add the canonical GRAFTBOUND sitemap entry and matching strict inventory test in this PR only. No shared Arcade catalog changes; coordinated with #193/#196, catalog link follows successful production verification. No ranked flag or D1 changes.

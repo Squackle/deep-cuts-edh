@@ -9,9 +9,11 @@ const path='/games/graftbound-play/beta/';
 async function open(page,origin){
   await page.route(origin+path,route=>route.fulfill({status:302,headers:{location:path+'?gfx=performance&live=0&anim=instant'}}));
   await page.goto(origin+'/games/graftbound');
+  await page.getByRole('link',{name:'PLAY GRAFTBOUND ↓'}).click();
   await page.waitForFunction(()=>document.getElementById('frameStatus')?.hidden,null,{timeout:90000});
   const frame=page.frames().find(f=>new URL(f.url()).pathname===path);
   assert.ok(frame,'same-origin beta frame must exist');
+  await page.locator('#graftboundGame').scrollIntoViewIfNeeded();
   return frame;
 }
 test('public unranked beta: desktop adventure and reload, mobile Daily Graft, zero ranked requests even if a synthetic flag is on',{timeout:240000},async()=>{
@@ -34,15 +36,23 @@ test('public unranked beta: desktop adventure and reload, mobile Daily Graft, ze
       assert.equal(await frame.locator('a.lab-home-link').getAttribute('target'),'_top');
       assert.match(await frame.locator('.title-wrap .fine').textContent(),/1\.15\.0-beta/);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      const start=frame.locator('button[data-a="new"]');
+      // A real pointer click must work after scrolling the public play area into view.
+      await start.scrollIntoViewIfNeeded();
+      const target=await start.boundingBox();
+      assert.ok(target && target.y>=0 && target.y+target.height<=viewport.height,'primary action fits the browser viewport: '+JSON.stringify(target));
       if(viewport.width>600){
-        await frame.locator('button[data-a="new"]').click();
+        await start.click();
+        if(await frame.locator('[data-a="embark"]').isVisible()) await frame.locator('[data-a="embark"]').click();
         await frame.locator('#screen [data-go]').click();
         await frame.waitForFunction(()=>window.__LC?.mode==='map');
         assert.ok(await frame.evaluate(()=>localStorage.getItem('deepcutsedh.livingcard.run')));
         await page.reload();
+        await page.getByRole('link',{name:'PLAY GRAFTBOUND ↓'}).click();
         await page.waitForFunction(()=>document.getElementById('frameStatus')?.hidden,null,{timeout:90000});
         const current=page.frames().find(f=>new URL(f.url()).pathname===path);
         assert.equal(await current.locator('button[data-a="continue"]').count(),1);
+        await page.locator('#graftboundGame').scrollIntoViewIfNeeded();
         await current.locator('button[data-a="continue"]').click();
         await current.waitForFunction(()=>window.__LC?.mode==='map');
         assert.ok(await current.locator('[data-node][tabindex="0"]').count()>0);

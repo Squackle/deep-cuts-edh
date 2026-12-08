@@ -1,2 +1,9 @@
 /* Hide the local ranked preview before the first paint. */
 button[data-a="ranked"]{display:none!important}
+
+/* Keep primary controls reachable within the embedded viewport. Retain the scrollable title screen. */
+.screen.title .title-wrap{padding:clamp(8px,2vh,20px) 12px 14px;min-height:100%;}
+.screen.title .tagline{margin-bottom:0}
+.screen.title .menu{margin-top:clamp(18px,12vh,110px);flex-shrink:0;gap:8px}
+.screen.title .fine{margin-top:12px;flex-shrink:0}
+@media(max-height:600px){.screen.title .menu{margin-top:18px}.screen.title .logo{font-size:clamp(1.5rem,6vw,3rem)}.screen.title .title-wrap{min-height:auto}}

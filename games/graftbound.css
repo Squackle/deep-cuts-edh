@@ -97,3 +97,9 @@
 .gb-games-main .gb-verified[hidden]{display:none}
 #graftboundGame{min-height:560px}
 .gb-games-main [hidden]{display:none!important}
+
+/* Embedded beta: the standalone Lab has a full window; the site has a header and page scroll. */
+.gb-beta-runbar{grid-template-columns:minmax(0,1fr)!important}
+.gb-beta-play{scroll-margin-top:90px}
+.gb-beta-play #graftboundGame{height:clamp(360px,calc(100svh - 120px),820px);min-height:0}
+@media(max-width:640px){.gb-beta-play{scroll-margin-top:76px}.gb-beta-play #graftboundGame{height:max(350px,calc(100svh - 100px));min-height:0}}
