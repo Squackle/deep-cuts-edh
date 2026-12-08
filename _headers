@@ -46,8 +46,24 @@
   Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
   X-Robots-Tag: noindex, follow
 
+# Pages redirects .html documents to their extensionless routes.
+/games/stackbreaker/final-turn/play
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, follow
+
 # Internal-only Classic game document; parent renders the full site template.
 /games/stackbreaker/classic/play.html
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, follow
+
+# Pages redirects .html documents to their extensionless routes.
+/games/stackbreaker/classic/play
   ! X-Frame-Options
   ! Content-Security-Policy
   X-Frame-Options: SAMEORIGIN
