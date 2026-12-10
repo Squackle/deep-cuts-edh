@@ -94,7 +94,7 @@ function entry(card){
   const tagger=create("a","shop-card-link library-tagger-card-link","Tagger ↗");
   tagger.href="https://tagger.scryfall.com/card/"+encodeURIComponent(card.set)+"/"+encodeURIComponent(card.collector_number);
   tagger.target="_blank";tagger.rel="noopener noreferrer";
-  tagger.setAttribute("aria-label","Explore art and gameplay tags for "+card.name);
+  tagger.setAttribute("aria-label","Tagger ↗: explore art and gameplay tags for "+card.name);
   box.append(tagger);
  }
  return box;
