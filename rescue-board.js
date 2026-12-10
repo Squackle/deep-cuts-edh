@@ -58,6 +58,9 @@
  }
  function renderPublished(rootElement){
   if(!rootElement)return;
+  // Server-rendered from the homepage archive (functions/nominations.js), which
+  // includes Weekly Rescues. Keep it; only fall back to the case files below.
+  if(rootElement.children.length){updateCount(rootElement.children.length);return}
   rootElement.replaceChildren();
   for(const [name,slug] of published){
    const row=node("li",null,"rescue-published-item");
@@ -66,6 +69,11 @@
    row.append(link("Findings ↗","/community?case="+encodeURIComponent(slug)+"&evidence=1","rescue-published-finding-link"));
    rootElement.append(row);
   }
+  updateCount(published.length);
+ }
+ function updateCount(total){
+  const count=document.getElementById("rescuePublishedCount");
+  if(count)count.textContent=total+(total===1?" report":" reports")+" ↗";
  }
  window.DeepCutsRescueBoard=Object.freeze({createNominationEntry,renderPublished,fillNomination,published:published.map(x=>({name:x[0],slug:x[1]})),isPublished:slug=>slugSet.has(slug)});
 })();

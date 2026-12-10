@@ -117,7 +117,7 @@
 }
 @media(prefers-reduced-motion:reduce){.dc-filter-pill,.dc-filter-arrow{transition:none}}
 
-.dc-search-help{padding:0 22px 19px;margin:5px 0!important;color:#708474;font:550 11px/1.6 ui-sans-serif,system-ui,sans-serif}
+.dc-search-help{padding:0 22px 19px;margin:5px 0!important;color:#627365;font:550 11px/1.6 ui-sans-serif,system-ui,sans-serif}
 .dc-search-help a{color:#325f48;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 
 /* EDHREC-confirmed low-inclusion cards: a quiet gold edge, brighter only on focus or hover. */
