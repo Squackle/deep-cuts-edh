@@ -1,0 +1,285 @@
+{
+  "schema": "graftbound-site-beta-source-pin-v1",
+  "purpose": "Exact Git blob inventory and upstream SHA-256 rules digest independently regenerated from the release artifact; r38 is offline only",
+  "game": "GRAFTBOUND",
+  "gameVersion": "1.15.0-beta",
+  "gameLabRoute": "/graftbound/",
+  "sourceCommit": "4bc229551caf4a1d0138db3c9383bd14f2383180",
+  "rulesVersion": "graftbound-rules-1.15.0-beta",
+  "cardPoolVersion": "real-pool-200-v10",
+  "scoringVersion": "gb-score-2",
+  "replayVersion": 1,
+  "challenge": {
+    "id": "gb-expedition-01",
+    "revision": 38,
+    "seed": 1592642302,
+    "tutorial": true
+  },
+  "limits": {
+    "maxDecisions": 4000,
+    "maxSegment": 400
+  },
+  "entrypoints": [
+    "src/cards/reference-set.js",
+    "src/engine/ranked.js"
+  ],
+  "fileCount": 51,
+  "rulesDigestSha256": "da361312e1c1a67d66db2fd085d790add818faaa93abb095513311286190ac16",
+  "files": [
+    {
+      "path": "src/cards/attachments.js",
+      "bytes": 6804,
+      "gitBlobSha": "467aee7d2eb8959faa04f0bd67e36735e3e45e5e"
+    },
+    {
+      "path": "src/cards/catalog.js",
+      "bytes": 1347,
+      "gitBlobSha": "ea9269fddd4680d0279b8a90c2b32cc03392bb59"
+    },
+    {
+      "path": "src/cards/compatibility.js",
+      "bytes": 16953,
+      "gitBlobSha": "4e413bc9e1cde68698d3c1dc97f91c2330abcefc"
+    },
+    {
+      "path": "src/cards/enemy-facts.js",
+      "bytes": 4132,
+      "gitBlobSha": "10757ea4f2ecfe47cc273ff361de498628b4810a"
+    },
+    {
+      "path": "src/cards/graft-levels.js",
+      "bytes": 7850,
+      "gitBlobSha": "742e2615e4ce869a92f76397683942170dde85c9"
+    },
+    {
+      "path": "src/cards/real-pool.js",
+      "bytes": 19384,
+      "gitBlobSha": "c9587a441b8374572a42e87c51e000705d0b9e38"
+    },
+    {
+      "path": "src/cards/reference-set.js",
+      "bytes": 1180,
+      "gitBlobSha": "cfae143fba52eced7dfc9f3d4cd455f8904ad221"
+    },
+    {
+      "path": "src/cards/trait-registry.js",
+      "bytes": 9302,
+      "gitBlobSha": "cec663efc337c1456b43f358475f709e572deaa5"
+    },
+    {
+      "path": "src/core/grid.js",
+      "bytes": 3570,
+      "gitBlobSha": "2999ae4394fbc564ed75f184ea1eb74061d95485"
+    },
+    {
+      "path": "src/core/rng.js",
+      "bytes": 831,
+      "gitBlobSha": "1f29bbdeca8df9de7ba0ea34880b22e279d25f32"
+    },
+    {
+      "path": "src/data/affinities.js",
+      "bytes": 1718,
+      "gitBlobSha": "dd2b495ea96eb9cfbde1d6a96ea0d705c45415fa"
+    },
+    {
+      "path": "src/data/cards.js",
+      "bytes": 9158,
+      "gitBlobSha": "cb8af12467d0eea82ab2b382ba01cd96b27ca560"
+    },
+    {
+      "path": "src/data/creature-models.js",
+      "bytes": 3756,
+      "gitBlobSha": "ef2d8a258ae06db05e4c11ac679e61e864cc3b18"
+    },
+    {
+      "path": "src/data/encounters.js",
+      "bytes": 5145,
+      "gitBlobSha": "aae1894fae7a87eee3ed86cc0a43b42629308b8b"
+    },
+    {
+      "path": "src/data/enemies.js",
+      "bytes": 9539,
+      "gitBlobSha": "d5fd9d8870b27400583dedbd2332b88968e6f0a1"
+    },
+    {
+      "path": "src/data/heroes.js",
+      "bytes": 5704,
+      "gitBlobSha": "c45249c29f9ea3c9c95ec119b487724278461326"
+    },
+    {
+      "path": "src/data/keywords.js",
+      "bytes": 3216,
+      "gitBlobSha": "6828cf488d1c98a0d173a9b5bfd70bfc93568de4"
+    },
+    {
+      "path": "src/data/legendary.js",
+      "bytes": 3149,
+      "gitBlobSha": "478c18708e955087011e6b2eaf6e744b85e32f77"
+    },
+    {
+      "path": "src/data/scoring.js",
+      "bytes": 1342,
+      "gitBlobSha": "df8a1e2848321575aa39d81e54184d5efa6e195e"
+    },
+    {
+      "path": "src/data/tactics.js",
+      "bytes": 427,
+      "gitBlobSha": "d0493fa08db1acc3dfb113fc5e22ee9c11604342"
+    },
+    {
+      "path": "src/data/terrain.js",
+      "bytes": 982,
+      "gitBlobSha": "ddb0225699c5b6799f603a816f2bba82746a0cbb"
+    },
+    {
+      "path": "src/engine/abilities.js",
+      "bytes": 26137,
+      "gitBlobSha": "d3b23cb24a78d323792ca40275f3f4212f477a27"
+    },
+    {
+      "path": "src/engine/affinity.js",
+      "bytes": 2710,
+      "gitBlobSha": "15d6e884b59dd7936f214b9b4c005d2eb3789196"
+    },
+    {
+      "path": "src/engine/ai.js",
+      "bytes": 47078,
+      "gitBlobSha": "cb77c9725e3286095bcd2bea11ba77d0778dc2d0"
+    },
+    {
+      "path": "src/engine/anatomy-resolver.js",
+      "bytes": 4326,
+      "gitBlobSha": "786f93fea3bb1fa000bde23edcb0d9a51b7614d5"
+    },
+    {
+      "path": "src/engine/appearance.js",
+      "bytes": 2930,
+      "gitBlobSha": "013d24bb7d41dd3e4730a4caf36d0ef73e9f9ab2"
+    },
+    {
+      "path": "src/engine/attachments.js",
+      "bytes": 3912,
+      "gitBlobSha": "73605a6c8226e611a3bbff831387177a127401f2"
+    },
+    {
+      "path": "src/engine/campaign.js",
+      "bytes": 4310,
+      "gitBlobSha": "6e74b0030df332e3fdf39c33fe45c9c48e1ad14b"
+    },
+    {
+      "path": "src/engine/clock.js",
+      "bytes": 1608,
+      "gitBlobSha": "7d24268473ccb0962ba4c30881f62fba7ef89783"
+    },
+    {
+      "path": "src/engine/combat.js",
+      "bytes": 28772,
+      "gitBlobSha": "9a270ccca271e7167da2f7fcb9061ad52d5f9b66"
+    },
+    {
+      "path": "src/engine/combo-triggers.js",
+      "bytes": 19588,
+      "gitBlobSha": "9110836e4bf353e817a2387acd0afa515deab8fa"
+    },
+    {
+      "path": "src/engine/deck.js",
+      "bytes": 1857,
+      "gitBlobSha": "edc0c0f2795b7d2b2ada4bf47d52bc240702bc77"
+    },
+    {
+      "path": "src/engine/encounters.js",
+      "bytes": 9226,
+      "gitBlobSha": "c9fa04e875c772b376de2f4d1aab68459960ab91"
+    },
+    {
+      "path": "src/engine/events.js",
+      "bytes": 9189,
+      "gitBlobSha": "b659ae7c660e70d316fa2795c153baab6359a80c"
+    },
+    {
+      "path": "src/engine/evolution.js",
+      "bytes": 4196,
+      "gitBlobSha": "772e899b034e3a0eb3617a0511dba9d2be24b048"
+    },
+    {
+      "path": "src/engine/journal.js",
+      "bytes": 2135,
+      "gitBlobSha": "4e56618499400eac9f0c42e486911baa88cbbcfb"
+    },
+    {
+      "path": "src/engine/loadout.js",
+      "bytes": 2249,
+      "gitBlobSha": "49dbf219378e11ade92badf268c9c6f9796112b4"
+    },
+    {
+      "path": "src/engine/mana.js",
+      "bytes": 1163,
+      "gitBlobSha": "c3eb8de5f159ae62910fb4c2e62c329c75b2a4f9"
+    },
+    {
+      "path": "src/engine/mods.js",
+      "bytes": 7150,
+      "gitBlobSha": "27fe57e6093be2b90dcf0e1cbee7116ffffab18e"
+    },
+    {
+      "path": "src/engine/power.js",
+      "bytes": 3464,
+      "gitBlobSha": "d08da7915352fe3208a9a157df50154265885b31"
+    },
+    {
+      "path": "src/engine/printed-triggers.js",
+      "bytes": 8403,
+      "gitBlobSha": "0bb3b4e2e1695125aebc4729a017b050be97457d"
+    },
+    {
+      "path": "src/engine/ranked.js",
+      "bytes": 8921,
+      "gitBlobSha": "9f91621b1b4bb04ee4bda4f357e0bc33f2dcc6ad"
+    },
+    {
+      "path": "src/engine/rewards.js",
+      "bytes": 6548,
+      "gitBlobSha": "763ca617437d3d3dee8578c7a8115f0b85588d22"
+    },
+    {
+      "path": "src/engine/run.js",
+      "bytes": 25644,
+      "gitBlobSha": "a1ae9db9eb9bec2d6dad1b37c89366d1f2010eda"
+    },
+    {
+      "path": "src/engine/scoring.js",
+      "bytes": 3990,
+      "gitBlobSha": "729718a7f5ce63f4f634b09aefe81cae701d1298"
+    },
+    {
+      "path": "src/engine/shrines.js",
+      "bytes": 2776,
+      "gitBlobSha": "92df424db70ac22cc3242c334d879e6072a4fcc7"
+    },
+    {
+      "path": "src/engine/spells.js",
+      "bytes": 16909,
+      "gitBlobSha": "c7781c04c076cdbc52d4bc0485beb682d48e1bf1"
+    },
+    {
+      "path": "src/engine/strength.js",
+      "bytes": 2556,
+      "gitBlobSha": "a79d2dab3c757801b23c4cf5b1d412087f59ba13"
+    },
+    {
+      "path": "src/engine/trait-triggers.js",
+      "bytes": 6016,
+      "gitBlobSha": "bf1e8457fff2a39a679cc90a879ab53cea1d8e88"
+    },
+    {
+      "path": "src/engine/visual-identity.js",
+      "bytes": 2820,
+      "gitBlobSha": "7a2006c15245109e917e364c2b492480a169d379"
+    },
+    {
+      "path": "src/engine/world-threat.js",
+      "bytes": 11267,
+      "gitBlobSha": "822b891dc4cdc8411a0a4ffe6eb363ed4f139ddb"
+    }
+  ]
+}
