@@ -98,6 +98,7 @@ jobs:
           node --experimental-default-type=module --test tests/arcane-daily.test.mjs
           node --experimental-default-type=module --test tests/arcane-hints.test.mjs
           node --test tests/arcane-cipher-reveal.test.mjs
+          node --test tests/arcane-cipher-endless.test.mjs
       - name: Owner console controls and security contract regression tests
         run: |
           node --test tests/owner-dashboard.test.mjs

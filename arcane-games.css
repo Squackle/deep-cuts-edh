@@ -134,3 +134,5 @@
 .arcane-hint-row .arcane-letter:not(.arcane-separator):not(.correct){background:#f0eedf;border-color:#dfd8c7}
 .arcane-assisted{color:#69502f!important;font:850 10px ui-monospace,monospace!important;letter-spacing:.08em}
 @media(max-width:620px){.arcane-hint-button{font-size:10px;padding:10px 9px}.arcane-hint-controls{gap:8px}}
+.arcane-endless{margin-top:12px}
+.arcane-endless-stats{display:inline-block;font:800 18px ui-monospace,monospace;color:#294b39;letter-spacing:.04em;margin:0 0 10px}
