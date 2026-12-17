@@ -143,7 +143,25 @@ export function portrait(p){
  details.append(handle,description);
  n.append(wrap,details);return n;
 }
-export function updateIdentity(){
+export // Hive Run's own module draws its records and codex into the profile card.
+// On My Profile they move into a closed row of the Game Records list, before
+// the unranked Game Lab preview row. The panel is appended before the first
+// await, so it is the card's last child right after the call.
+function hiveGameRow(own,handle){
+ const host=$("profileGameRecords"),pending=attachHiveRecords(own,handle),panel=own.lastElementChild;
+ if(!host||!panel?.querySelector("h3")?.textContent.startsWith("HIVE RUN"))return;
+ host.querySelector(":scope>[data-hive-records]")?.remove();
+ const row=el("details",null,"profile-game"),summary=el("summary"),icon=el("span","🐝","profile-game-icon"),title=el("span",null,"profile-game-title");
+ icon.setAttribute("aria-hidden","true");row.dataset.hiveRecords="";
+ title.append(el("strong","Hive Run"),el("small","Verified records & codex"));summary.append(icon,title);
+ const body=el("div",null,"profile-game-body");panel.classList.add("hive-records");body.append(panel);row.append(summary,body);
+ const last=host.querySelector(":scope>.profile-game-static");if(last)last.before(row);else host.append(row);
+ void pending.finally(()=>{
+  if(!panel.isConnected){row.remove();return}
+  if(row.isConnected)own.querySelectorAll(":scope>.hive-codex").forEach(c=>body.append(c));
+ });
+}
+function updateIdentity(){
  const identity=$("identitySummary");if(identity)identity.replaceChildren(state.me?portrait(state.me):el("p","No profile signed in."));
  const loggedOut=$("accountLoggedOut"),loggedIn=$("accountLoggedIn");
  if(loggedOut)loggedOut.hidden=!!state.me;
@@ -158,7 +176,7 @@ export function updateIdentity(){
   card.querySelector(".cm-portrait-details")?.append(actions);
   own.replaceChildren(card);
   attachProfileReputation(own,state.me.handle);
-  void attachHiveRecords(own,state.me.handle,$("profileGameRecords")||own);
+  hiveGameRow(own,state.me.handle);
   $("editProfileForm").elements.bio.value=state.me.bio||"";
   $("editProfileForm").elements.bioEmoji.value=state.me.bio_emoji||"";
   selectPortrait($("editProfileForm"),state.me.avatar);
@@ -296,6 +314,7 @@ async function showProfile(handle){
   n.append(chips);
   attachProfileReputation(n,x.profile.handle);
   void attachHiveRecords(n,x.profile.handle);
+  n.lastElementChild?.classList.add("hive-records");
   if(state.me&&state.me.id!==x.profile.id)n.querySelector(".cm-portrait-details")?.append(button("FOLLOW / UNFOLLOW",async()=>{const r=await attempt(()=>write({action:"follow",type:"profile",target:x.profile.id}));if(r)msg(r.following?"Following investigator.":"Unfollowed investigator.")}));
   if(x.decks.length){
    const decks=el("section",null,"cm-profile-decks");decks.append(el("h4","Published decks"));

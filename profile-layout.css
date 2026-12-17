@@ -95,12 +95,20 @@
 .profile-game-row{display:flex;align-items:center;gap:12px}
 .profile-game-row .cm-btn{margin-left:auto;min-height:38px;padding:7px 14px}
 .profile-game-static .profile-fineprint-line{margin:8px 0 0}
-.hive-codex{margin-top:12px}
-.hive-codex-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+/* Hive Run's module draws a paper panel and a codex; inside the closed
+   Game Records row they become a light list and a four-tile grid. */
+.profile-game-body .hive-records{margin:0;padding:0;border:0;background:none;box-shadow:none}
+.profile-game-body .hive-records h3{display:none}
+.profile-game-body .hive-records>p{margin:0 0 5px;padding:7px 10px;border-left:3px solid #b89b64;background:#fffdf5;border-radius:3px;font:600 12px/1.45 ui-sans-serif,system-ui;color:#33503c}
+.profile-game-body .hive-records>p.cm-note{border:0;background:none;padding:0}
+.profile-game-body .hive-records>a{display:inline-flex;align-items:center;min-height:38px;margin-top:6px;padding:7px 14px;border:1px solid #2c5a40;border-radius:6px;font:800 11px/1.3 ui-sans-serif,system-ui;color:#2c5a40;text-decoration:none}
+.profile-game-body .hive-codex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 0;padding:0;border:0;background:none;box-shadow:none}
+.profile-game-body .hive-codex>h3{grid-column:1/-1;margin:0;font:800 11px/1.4 ui-sans-serif,system-ui;letter-spacing:.06em;color:#6d5426}
+.profile-game-body .hive-codex>.cm-note{grid-column:1/-1;order:9;margin:2px 0 0;font-size:11px;color:#6a7a66}
 .hive-codex-entry{display:flex;flex-direction:column;gap:3px;padding:10px;border:1px dashed #b4c1aa;border-radius:6px;background:#f3f4ec;min-width:0}
-.hive-codex-entry.is-discovered{border-style:solid;border-color:#b39a5e;background:#fffaf0}
-.hive-codex-entry strong{font:800 11px/1.3 ui-sans-serif,system-ui;letter-spacing:.03em;color:#2c4a35}
-.hive-codex-entry small{font:600 10px/1.35 ui-sans-serif,system-ui;color:#62755f}
+.hive-codex-entry:has(>p:not(.cm-note)){border-style:solid;border-color:#b39a5e;background:#fffaf0}
+.hive-codex-entry strong{font:800 11px/1.3 ui-sans-serif,system-ui;letter-spacing:.03em;color:#2c4a35;overflow-wrap:anywhere}
+.hive-codex-entry p{margin:0;font:600 10px/1.35 ui-sans-serif,system-ui;color:#62755f}
 
 /* Portrait picker: every rescued commander as an art tile. Scrolls inside a
    fixed height so a long list never pushes the form off screen. */
@@ -126,7 +134,7 @@
  .profile-identity .cm-portrait{flex-direction:column;align-items:flex-start;gap:12px}
  .profile-identity .cm-portrait-art{align-items:flex-start;width:auto;flex:none}
  .profile-identity .cm-avatar-link{width:104px;height:104px}
- .hive-codex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-game-body .hive-codex{grid-template-columns:repeat(2,minmax(0,1fr))}
  .profile-page .profile-quick-grid :is(a,button){min-height:72px}
  .portrait-options{grid-template-columns:repeat(3,minmax(0,1fr));max-height:300px}
  .profile-section-head h3{font-size:22px}

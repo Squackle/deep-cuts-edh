@@ -88,8 +88,7 @@
 .cm-page .cm-portrait-details>.cm-btn{margin-top:4px;min-height:38px;padding:7px 12px;font-size:11px}
 .cm-page .hive-records h3{font:800 12px/1.4 ui-sans-serif,system-ui;letter-spacing:.06em;color:#6d5426;margin:0 0 8px}
 .cm-page .hive-records a{font:800 11px/1.4 ui-sans-serif,system-ui;color:#2c5a40}
-.cm-page .hive-record-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px}
-.cm-page .hive-record-list li{padding:7px 10px;border-left:3px solid #b89b64;background:#fffdf5;border-radius:3px;font:600 12px/1.45 ui-sans-serif,system-ui;color:#33503c}
+.cm-page #publicProfile .hive-records>p:not(.cm-note){padding:7px 10px;border-left:3px solid #b89b64;background:#fffdf5;border-radius:3px;font:600 12px/1.45 ui-sans-serif,system-ui;color:#33503c}
 .cm-page .cm-stat-chips .cm-tag{margin:0;border-radius:999px;padding:5px 10px}
 .cm-page #publicProfile{padding:18px;border:1px solid #b9c7b6;border-radius:7px;background:linear-gradient(135deg,#f7f3e6,#e9eee2)}
 .cm-page #publicProfile .cm-avatar-link{width:112px;height:112px}
