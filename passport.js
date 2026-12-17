@@ -51,6 +51,46 @@ function renderAwards(awards,results){
  }
 }
 const dateText=d=>d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
+// Case File Card sharing (issue #65) is opt-in per milestone: nothing is public
+// until the owner presses Share, which asks the server for a signed link.
+let shareAssets=null;
+function loadShareAssets(){
+ if(shareAssets)return shareAssets;
+ if(!document.querySelector('link[href="/share-card.css"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="/share-card.css";document.head.append(l)}
+ return shareAssets=(window.DeepCutsShareCards?Promise.resolve():import("/share-card.js")).catch(()=>{shareAssets=null});
+}
+function sharePanel(share){
+ const panel=node("section",null,"share-card-panel passport-share");
+ Object.assign(panel.dataset,{shareCard:"",shareUrl:share.url,shareImage:share.imagePath,shareFile:share.file,shareText:share.alt});
+ panel.setAttribute("aria-label","Share card for "+share.title);
+ const img=node("img",null,"share-card-preview");
+ Object.assign(img,{src:share.imagePath,width:1200,height:630,decoding:"async",alt:share.alt});
+ const actions=node("div",null,"share-card-actions");
+ const btn=(label,action)=>{const b=node("button",label);b.type="button";b.dataset.shareAction=action;return b};
+ const svg=node("a","DOWNLOAD SVG");svg.href=share.imagePath;svg.download=share.file+".svg";
+ const nat=btn("SHARE…","native");nat.hidden=typeof navigator.share!=="function";
+ actions.append(btn("COPY LINK","copy"),btn("DOWNLOAD IMAGE (PNG)","png"),svg,nat);
+ const status=node("p",null,"share-card-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+ panel.append(img,node("p","Anyone with this link can see this milestone, your handle and the tier. Your exact counts and the rest of your passport stay private.","share-card-text"),actions,status);
+ return panel;
+}
+async function shareMilestone(item,m,button){
+ const profile=state.me;if(!profile)return;
+ button.disabled=true;
+ const note=item.querySelector(".passport-share-status")||item.appendChild(node("small",null,"passport-share-status"));
+ note.setAttribute("role","status");note.textContent="Creating your share card…";
+ try{
+  const headers={};if(state.key)headers.Authorization="Bearer "+state.key;
+  const r=await fetch("/api/community?action=milestone_share&track="+encodeURIComponent(m.id),{cache:"no-store",credentials:"same-origin",headers});
+  const d=await r.json().catch(()=>null);
+  if(state.me!==profile)return;
+  if(!r.ok||!d?.share?.url||!/^\/share\/milestones\/[A-Za-z0-9._-]+\.svg\?v=\d+$/.test(d.share.imagePath))throw Error(d?.error||"Sharing is unavailable right now.");
+  await loadShareAssets();
+  item.querySelector(".passport-share")?.remove();
+  item.append(sharePanel(d.share));
+  note.textContent="";button.hidden=true;
+ }catch(error){note.textContent=error.message||"Sharing is unavailable right now.";button.disabled=false}
+}
 function renderMilestones(box,passport){
  const list=verifiedMilestones(passport);
  if(!list)throw Error("Verified milestone data was unavailable.");
@@ -66,6 +106,12 @@ function renderMilestones(box,passport){
   const fill=node("span");fill.style.width=m.percent+"%";bar.append(fill);item.append(bar);
   item.append(node("small",m.next===null?m.count+" "+m.unit+" · every tier reached":m.count+" "+m.unit+" · "+m.remaining+" more for "+(m.tier?"the next tier":"your first tier")+" ("+m.next+")"));
   if(m.earnedAt)item.append(node("small","First earned "+dateText(m.earnedAt),"passport-earned"));
+  if(m.tier){
+   const share=node("button","SHARE THIS MILESTONE","passport-share-button");share.type="button";
+   share.setAttribute("aria-label","Share your "+m.title+" milestone as a Case File Card");
+   share.addEventListener("click",()=>shareMilestone(item,m,share));
+   item.append(share);
+  }
   box.append(item);
  }
 }
