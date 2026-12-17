@@ -27,3 +27,108 @@
 #supporterCreditSettings input[type=text]{width:min(100%,390px);display:block}
 #supporterCreditSettings #supporterCreditStatus[data-error=true]{color:#984835}
 #supporterCreditSettings .cm-btn{margin:6px 8px 6px 0}
+
+/* Lighter profile: sidebar note as one line, compact shortcuts, closed fine print. */
+.profile-page .profile-sidebar-note{margin:0;padding:9px 11px;border:1px dashed #a9b89f;border-radius:6px;font:650 11px/1.45 ui-sans-serif,system-ui;color:#4d644f;background:#f3f1e6}
+.profile-page .profile-overview{display:flex;flex-direction:column;gap:16px}
+.profile-page .profile-overview>[id^="profileOverview"]{display:flex;flex-direction:column;gap:16px}
+.profile-page .profile-overview>[hidden]{display:none}
+.profile-page .profile-overview .cm-paper{margin:0}
+.profile-welcome h3{font:700 24px/1.2 Georgia,serif;margin:0 0 12px}
+.profile-chip-row{list-style:none;display:flex;flex-wrap:wrap;gap:7px;padding:0;margin:0 0 16px}
+.profile-chip-row li{padding:7px 11px;border:1px solid #c3cfbd;border-radius:999px;background:#fffdf5;font:650 12px/1.3 ui-sans-serif,system-ui;color:#33503c}
+
+/* Identity card: big portrait, handle, bio, two actions; reputation as chips. */
+.profile-identity{background:linear-gradient(135deg,#f7f3e6,#e9eee2)!important}
+.profile-identity .cm-portrait{gap:22px}
+.profile-identity .cm-portrait-art{width:132px;flex:0 0 132px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.profile-identity .cm-avatar-link{width:124px;height:124px}
+.profile-identity .cm-art-credit{font-size:10px;color:#6b7a68}
+.profile-identity .cm-portrait h3{font-size:clamp(24px,3vw,32px)}
+.profile-identity .cm-portrait-bio{font-size:14px;line-height:1.5;margin:4px 0 12px;color:#3d5543}
+.profile-identity-actions{display:flex;flex-wrap:wrap;gap:8px}
+.profile-identity-actions .cm-btn{min-height:38px;padding:7px 12px;font-size:11px}
+.profile-identity .field-profile-reputation{margin:16px 0 0;padding-top:14px;border-top:1px solid #cdd6c4}
+.profile-identity .field-rank-card{background:transparent;border:0;padding:0}
+.profile-identity .field-rank-line strong{display:none}
+.profile-identity .field-rank-label{margin:0 0 2px;font-size:18px}
+.profile-identity .game-profile-bling{margin:12px 0 0;border-radius:6px;padding:12px}
+.profile-identity .game-profile-bling h3{font-size:11px}
+
+/* Shortcuts: one compact row of icon tiles. */
+.profile-page .profile-quick-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0}
+.profile-page .profile-quick-grid :is(a,button){min-height:84px;padding:12px 8px;align-items:center;justify-content:center;text-align:center;gap:6px}
+.profile-page .profile-quick-grid span{font-size:22px;line-height:1;color:inherit}
+.profile-page .profile-quick-grid strong{font:750 12px/1.25 ui-sans-serif,system-ui;letter-spacing:.01em}
+
+/* Closed fine print keeps the rules one tap away instead of on screen. */
+.profile-fineprint{margin-top:14px;font-size:12px;color:#556b57}
+.profile-fineprint summary{cursor:pointer;font:750 11px/1.6 ui-sans-serif,system-ui;letter-spacing:.04em;color:#4b6a52;width:max-content;max-width:100%}
+.profile-fineprint p{margin:8px 0 0;line-height:1.6}
+.profile-fineprint a{color:#43634c}
+.profile-page .passport-status{margin:4px 0 0;font-size:11px}
+.profile-page .passport-panel{margin-top:0}
+
+/* Game records: one row per game, opened on demand. */
+.profile-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.profile-section-head h3{font:700 26px/1.2 Georgia,serif;color:#203d2b;margin:7px 0 0}
+.profile-games-list{display:flex;flex-direction:column;gap:8px}
+.profile-page .profile-game{margin:0;padding:0;border:1px solid #c4d2ba;border-radius:7px;background:#fffdf8;box-shadow:none}
+.profile-game>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;min-height:56px}
+.profile-game>summary::-webkit-details-marker{display:none}
+.profile-game>summary::after{content:"+";margin-left:auto;font:700 20px/1 ui-sans-serif,system-ui;color:#5f7b63}
+.profile-game[open]>summary::after{content:"–"}
+.profile-game[open]>summary{border-bottom:1px solid #dbe3d3}
+.profile-game-icon{font-size:22px;line-height:1;flex:none}
+.profile-game-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.profile-game-title strong{font:700 17px/1.2 Georgia,serif;color:#23472f}
+.profile-game-title small{font:700 10px/1.3 ui-sans-serif,system-ui;letter-spacing:.06em;text-transform:uppercase;color:#6f7f6a}
+.profile-game-body{padding:12px 14px 14px}
+.profile-game-body .passport-stat-grid{margin:10px 0}
+.profile-game-status{margin:0 0 8px;font:650 12px/1.5 ui-sans-serif,system-ui;color:#3f5c46}
+.profile-fineprint-line{margin:10px 0;font-size:11px;line-height:1.5;color:#6a7a66}
+.profile-game-equipment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.profile-game-equipment>.cm-paper{margin:0;padding:11px;display:flex;flex-direction:column;gap:6px;background:#f7f5ec}
+.profile-game-equipment .cm-note{margin:0;font-size:11px}
+.profile-game-equipment .cm-btn{min-height:36px;padding:6px 10px;font-size:11px}
+.profile-game-static{padding:12px 14px}
+.profile-game-row{display:flex;align-items:center;gap:12px}
+.profile-game-row .cm-btn{margin-left:auto;min-height:38px;padding:7px 14px}
+.profile-game-static .profile-fineprint-line{margin:8px 0 0}
+.hive-codex{margin-top:12px}
+.hive-codex-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.hive-codex-entry{display:flex;flex-direction:column;gap:3px;padding:10px;border:1px dashed #b4c1aa;border-radius:6px;background:#f3f4ec;min-width:0}
+.hive-codex-entry.is-discovered{border-style:solid;border-color:#b39a5e;background:#fffaf0}
+.hive-codex-entry strong{font:800 11px/1.3 ui-sans-serif,system-ui;letter-spacing:.03em;color:#2c4a35}
+.hive-codex-entry small{font:600 10px/1.35 ui-sans-serif,system-ui;color:#62755f}
+
+/* Portrait picker: every rescued commander as an art tile. Scrolls inside a
+   fixed height so a long list never pushes the form off screen. */
+.portrait-picker{border:0;padding:0;margin:14px 0 4px;min-width:0}
+.portrait-picker legend{font:800 11px/1.5 ui-sans-serif,system-ui;letter-spacing:.06em;color:#2b4633;padding:0;margin-bottom:8px}
+.portrait-picker legend small{font-weight:650;letter-spacing:0;color:#6a7a66;margin-left:6px}
+.portrait-search{width:100%;margin:0 0 8px}
+.portrait-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:330px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid #c9d3c0;border-radius:7px;background:#f3f1e6}
+.portrait-option{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 5px 8px;border:2px solid transparent;border-radius:7px;background:#fffdf8;cursor:pointer;text-align:center;margin:0;min-width:0}
+.portrait-option[hidden]{display:none}
+.portrait-option input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.portrait-option-art{display:block;width:58px;height:58px;border-radius:50%;overflow:hidden;background:#223a30;border:2px solid #c9b07a}
+.portrait-option-art img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.5);transform-origin:50% 35%}
+.portrait-option-name{font:750 11px/1.25 ui-sans-serif,system-ui;color:#263f2f;overflow-wrap:anywhere}
+.portrait-option-tag{font:650 9px/1.2 ui-sans-serif,system-ui;letter-spacing:.04em;text-transform:uppercase;color:#7a7f6a}
+.portrait-option:hover{border-color:#b9c7b6}
+.portrait-option:has(input:checked){border-color:#2c5a40;background:#e9f1e4;box-shadow:0 0 0 2px #d7af7366}
+.portrait-option:has(input:checked) .portrait-option-art{border-color:#2c5a40}
+.portrait-option:has(input:focus-visible){outline:3px solid #d5b278;outline-offset:2px}
+
+@media(max-width:940px){.profile-page .profile-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.profile-game-equipment{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .profile-identity .cm-portrait{flex-direction:column;align-items:flex-start;gap:12px}
+ .profile-identity .cm-portrait-art{align-items:flex-start;width:auto;flex:none}
+ .profile-identity .cm-avatar-link{width:104px;height:104px}
+ .hive-codex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .profile-page .profile-quick-grid :is(a,button){min-height:72px}
+ .portrait-options{grid-template-columns:repeat(3,minmax(0,1fr));max-height:300px}
+ .profile-section-head h3{font-size:22px}
+}
+@media(max-width:430px){.profile-page .profile-quick-grid strong{font-size:11px}.profile-page .profile-quick-grid span{font-size:19px}}

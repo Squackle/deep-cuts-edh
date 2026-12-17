@@ -1,5 +1,6 @@
 import {notifyComment,notifyNewFollow} from "./field-dispatches.js";
-import {send,fail,safe,rnd,hash,AVATARS,BIO_EMOJIS,CASES,topicOK,verifyHuman,quota} from "./community-core.js";
+import {send,fail,safe,rnd,hash,BIO_EMOJIS,CASES,topicOK,verifyHuman,quota} from "./community-core.js";
+import {isRescuedPortrait} from "./rescued-portraits.js";
 export async function register(req,db,env,d){
  const handle=safe(d.handle,24),bio=safe(d.bio,240),avatar=safe(d.avatar,130),bioEmoji=String(d.bioEmoji??"");
  if(!BIO_EMOJIS.includes(bioEmoji))return fail("Choose one available bio emoji.",400);
@@ -7,8 +8,10 @@ export async function register(req,db,env,d){
  if(!Number.isInteger(x)||x<0||x>100||!Number.isInteger(y)||y<0||y>100||
     !Number.isFinite(zoom)||zoom<1.8||zoom>4.2)
   return fail("Portrait position or zoom is invalid.",400);
- if(!/^[a-zA-Z][a-zA-Z0-9_]{2,23}$/.test(handle)||!AVATARS.includes(avatar))return fail("Handle must be 3–24 letters, digits or underscores; select a listed portrait.",400);
+ if(!/^[a-zA-Z][a-zA-Z0-9_]{2,23}$/.test(handle)||!avatar)return fail("Handle must be 3–24 letters, digits or underscores; select a listed portrait.",400);
  if(!(await verifyHuman(env,d.token,req)))return fail("Human verification failed.",403);
+ // Checked after human verification: a non-case-file name reads the published archive.
+ if(!(await isRescuedPortrait(avatar)))return fail("Choose a rescued commander portrait.",400);
  if(!(await quota(db,env,req,"register",3)))return fail("Daily registration limit reached.",429);
  const id=rnd(),key="dcprofile1_"+id+"_"+rnd(32);
  try{await db.prepare("INSERT INTO community_profiles(id,handle,key_hash,bio,bio_emoji,avatar,focus_x,focus_y,focus_zoom) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,handle,await hash(key),bio,bioEmoji,avatar,x,y,zoom).run()}
@@ -20,7 +23,8 @@ export async function socialWrite(db,a,d){
  if(action==="update_profile"){
   const bio=safe(d.bio,240),avatar=safe(d.avatar,130),bioEmoji=String(d.bioEmoji??"");
   if(!BIO_EMOJIS.includes(bioEmoji))return fail("Choose one available bio emoji.",400);
-  if(!AVATARS.includes(avatar))return fail("Choose a listed portrait.",400);
+  // Keeping the saved portrait is always allowed, even if its report is later withdrawn.
+  if(avatar!==a.avatar&&!(await isRescuedPortrait(avatar)))return fail("Choose a rescued commander portrait.",400);
   const x=Number(d.focusX),y=Number(d.focusY),zoom=Number(d.focusZoom??2.8);
   if(!Number.isInteger(x)||x<0||x>100||!Number.isInteger(y)||y<0||y>100||
      !Number.isFinite(zoom)||zoom<1.8||zoom>4.2)return fail("Invalid portrait position or zoom.",400);

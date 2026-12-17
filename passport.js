@@ -88,8 +88,11 @@ function ensureSections(){
  const m=node("div",null,"passport-milestones");m.id="passportMilestones";
  const h2=node("h4","On This Device ","passport-subhead");h2.append(node("small","not verified · never uploaded","passport-unverified"));
  const d=node("div",null,"passport-device");d.id="passportDevice";
- const note=node("p","Verified milestones are worked out from your saved records each time you open this page, so nothing can be earned twice. Device counts come only from this browser and are not part of your verified record.","cm-note passport-notice");
- awards.after(h,m,h2,d,note);
+ const text=node("p","Verified milestones are worked out from your saved records each time you open this page, so nothing can be earned twice. Device counts come only from this browser and are not part of your verified record.");
+ // The fine print stays in one closed box at the end of the passport.
+ const fine=awards.parentElement?.querySelector(":scope>.profile-fineprint");
+ if(fine){fine.append(text);awards.after(h,m,h2,d)}
+ else{const note=node("details",null,"profile-fineprint");note.append(node("summary","How milestones are counted"),text);awards.after(h,m,h2,d,note)}
 }
 async function refresh(){
  ensureSections();

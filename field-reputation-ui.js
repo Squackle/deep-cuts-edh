@@ -1,4 +1,4 @@
-import {$,state,el,clear,msg,appendProfileMentions} from "./community.js";
+import {$,state,el,clear,msg,appendProfileMentions,statChips} from "./community.js";
 import {fieldGet,emptyNotice,showFieldError} from "./field-client.js";
 function newBadgeNames(handle,titles,group){
  if(!handle||!Array.isArray(titles))return new Set();
@@ -17,13 +17,11 @@ function card(profile,self=false){
  const name=el("strong");appendProfileMentions(name,"@"+profile.handle);
  top.append(name,el("span",profile.points+" reputation pts","field-score"));
  p.append(top,el("p",profile.rank,"field-rank-label"));
- const stat=el("p",profile.findings+" research findings · "+profile.endorsements+" endorsements · "+profile.decks+" decks · "+profile.games+" playtests · "+profile.comments+" case comments","cm-note");
- p.append(stat);
+ p.append(statChips([[profile.findings,"findings"],[profile.endorsements,"endorsements"],[profile.decks,"decks"],[profile.games,"playtests"],[profile.comments,"comments"]]));
  const badges=el("div",null,"field-rank-badges");
  const newBadges=self?newBadgeNames(profile.handle,profile.badges||[],"field"):new Set();
  for(const title of profile.badges||[])badges.append(el("span",title,"cm-tag"+(newBadges.has(title)?" dc-badge-just-earned":"")));
- if(!badges.childNodes.length)badges.append(el("span","Earn a badge by contributing documented research.","cm-note"));
- p.append(badges);
+ if(badges.childNodes.length)p.append(badges);
  if(self)p.classList.add("field-rank-self");
  return p;
 }
