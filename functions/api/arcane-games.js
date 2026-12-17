@@ -89,8 +89,11 @@ function cipherState(puzzle,history){
   hintRevealCount:hintAvailable?Math.min(hintSize(wordLength),wordLength-knownPositions.size):0,
   hintAvailable,assisted:hintCount>0,won,finished,score,
   ...(finished?{answer:{word:puzzle.word,definition:puzzle.definition,
-   ...(String(puzzle.edition).startsWith("creature-types-")?{isCreatureType:true,scryfall:"https://scryfall.com/search?q="+encodeURIComponent('t:creature t:"'+puzzle.word+'"')}
-    :{example:puzzle.example,scryfall:exactCardUrl(puzzle.example)})}}:{})};
+   // Every cipher edition so far (creature-types-v2/v3, sealed-cipher-v4) is a
+   // creature type with no example card. Only a puzzle that names an example
+   // links to that card; anything else browses the type, never an undefined name.
+   ...(typeof puzzle.example==="string"&&puzzle.example?{example:puzzle.example,scryfall:exactCardUrl(puzzle.example)}
+    :{isCreatureType:true,scryfall:"https://scryfall.com/search?q="+encodeURIComponent('t:creature t:"'+puzzle.word+'"')})}}:{})};
 }
 
 function boardState(puzzle,history){
@@ -201,7 +204,10 @@ export async function onRequestPost({request,env}){
  if(mode==="daily"&&d.day!==day)return fail("The daily puzzle has changed. Refresh to continue.",409);
  if(!["guess","hint","group"].includes(d.action)||(game==="cipher"&&!["guess","hint"].includes(d.action))||(game==="board"&&d.action!=="group"))return fail("Unsupported move.",400);
  const a=await auth(request,env.DB),p={game,mode,seed,day};
- if(!await quota(env.DB,env,request,"arcane-"+game,120,a||undefined))return fail("Daily request limit reached. Try again tomorrow.",429);
+ // Practice and Endless share their own, larger daily bucket so back-to-back
+ // unranked words never use up the moves a daily puzzle needs.
+ const practiceLimit=mode==="practice";
+ if(!await quota(env.DB,env,request,"arcane-"+game+(practiceLimit?"-practice":""),practiceLimit?400:120,a||undefined))return fail("Daily request limit reached. Try again tomorrow.",429);
  try{
   const puzzle=await puzzleFor(env.DB,p,env);
   let run=a&&mode==="daily"?await runFor(env.DB,a.id,game,day):null;
