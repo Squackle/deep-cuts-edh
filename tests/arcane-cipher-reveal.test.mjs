@@ -79,9 +79,18 @@ async function openPage({path="/games/arcane-cipher.html",storage={}}={}){
  vm.createContext(context);
  vm.runInContext(client,context,{filename:"arcane-games.js"});
  const settle=async()=>{for(let i=0;i<40;i++)await new Promise(r=>setImmediate(r))};
- await settle();
- const press=async key=>{for(const fn of keydown)fn({key,target:{tagName:"BODY"},preventDefault(){}});await settle()};
- return {el:id=>document.getElementById(id),press,records,store,settle,errors};
+ // The API work is async (WebCrypto, JSON), so wait for the page to go idle.
+ const idle=async()=>{
+  for(let i=0;i<400;i++){
+   await settle();
+   if(document.getElementById("arcaneGame").attrs["aria-busy"]==="false")return;
+   await new Promise(r=>setTimeout(r,5));
+  }
+  throw Error("Page never finished its request");
+ };
+ await idle();
+ const press=async key=>{for(const fn of keydown)fn({key,target:{tagName:"BODY"},preventDefault(){}});await idle()};
+ return {el:id=>document.getElementById(id),press,records,store,errors};
 }
 
 const dailyPuzzle=day=>day>=SEALED_DAILY_START?buildSealedDailyPuzzle("cipher",day,""):buildArcanePuzzle("cipher",day);
