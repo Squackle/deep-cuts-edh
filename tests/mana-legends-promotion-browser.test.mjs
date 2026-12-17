@@ -50,7 +50,7 @@ test('Mana Legends in the Arcade: site template, a full round inside the frame, 
    // Same as tapping PLAY MANA LEGENDS: the game fills the screen.
    await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.getElementById('mana-legends-play').scrollIntoView({block:'start'});});
    const stage=await page.locator('#mana-legends-play').boundingBox();
-   assert.ok(stage.y<=1&&stage.height>=viewport.height-1,'game frame fills the screen');
+   assert.ok(stage.y<=1&&stage.height>=viewport.height-1,'game frame fills the screen: '+JSON.stringify(stage));
    assert.equal(await page.locator('header.site-header').count(),1);
    assert.equal(await page.locator('footer.site-footer').count(),1);
    const frame=page.frameLocator('iframe[title="Mana Legends game"]');

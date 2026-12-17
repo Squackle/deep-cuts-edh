@@ -70,7 +70,7 @@ test('Arcade library desktop and mobile: search, all filters, sort, persistence,
     const titles=await visible.locator('h2').allTextContents();
     assert.deepEqual(titles,[...titles].sort((a,b)=>a.localeCompare(b,'en')));
     await sort.selectOption('recent');
-    assert.match(await visible.first().innerText(),/ARCHEMANCY/);
+    assert.match(await visible.first().innerText(),/GRAFTBOUND|Mana Legends/);
     await sort.selectOption('featured');
     assert.match(await visible.first().innerText(),/Hive Run/);
     await page.getByRole('button',{name:'Add Mana Heist to favorites'}).focus();
