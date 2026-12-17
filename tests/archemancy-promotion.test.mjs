@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createEngine,VERSION} from '../games/archemancy/play/engine.mjs';
+import {createTelemetry} from '../games/archemancy/play/telemetry/client.mjs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('ARCHEMANCY public page has shared template and internal game only',()=>{const h=read('games/archemancy/index.html');for(const s of ['class="site-header"','class="primary-nav"','class="site-footer"','class="games-masthead"','/header-profile.js','/games/archemancy/play/','9c311b1dc531d9319e51c4bc3b4fcf9b38483e5a'])assert.ok(h.includes(s));assert.match(read('games/archemancy/play/index.html'),/noindex, nofollow/);});
+test('production telemetry stays off even with stored consent',async()=>{let calls=0;const t=createTelemetry({storage:{getItem(){calls++;return 'yes'}},send(){calls++;throw Error('network')}});t.setEnabled(true);t.record('id','victory',{wave:25});await t.flush();assert.equal(t.enabled(),false);assert.equal(calls,0);assert.match(read('games/archemancy/play/index.html'),/id="balanceTelemetry" type="checkbox" disabled/);});
+test('exact engine version and deterministic seeded checkpoint round trip',()=>{assert.equal(VERSION,'0.1.0-beta.13.92');for(const mode of ['campaign','endless','sandbox']){const a=createEngine(123,mode,'hollow'),b=createEngine(123,mode,'hollow');assert.deepEqual(a.state,b.state);const save=a.snapshot();assert.equal(b.restore(save),true);assert.deepEqual(b.snapshot().state,save.state);}});
+test('only same-origin internal game frame exception proposed',()=>{const headers=read('_headers');assert.match(headers,/\/games\/archemancy\/play\/\s+! X-Frame-Options\s+! Content-Security-Policy\s+X-Frame-Options: SAMEORIGIN/);assert.match(headers,/frame-ancestors 'self'/);assert.match(headers,/X-Frame-Options: DENY/);});
