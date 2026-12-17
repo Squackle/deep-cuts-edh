@@ -1,0 +1,242 @@
+/* Mana Legends: planes and streaks. The plane chip and the streak chip sit in
+   the HUD (#hud-feats), the plane banner shows once at the start of a run, and
+   the Planes panel lists every plane. Loaded after portrait.css. */
+
+.hud-feats { display: flex; align-items: center; gap: 6px; }
+.hud-feats[hidden] { display: none; }
+
+.plane-chip, .streak-chip {
+  display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border-radius: 12px;
+  background: #0b141cd0; border: 1px solid var(--plane-edge, #fff3); color: #fff; font-weight: 800; font-size: 13px; white-space: nowrap;
+}
+.plane-chip { cursor: pointer; font: inherit; font-weight: 800; font-size: 13px; }
+.plane-chip:hover, .plane-chip:focus-visible { border-color: var(--gold); }
+.lineup-chip { --plane-edge: #cfe9ff55; --plane-glow: #cfe9ff; }
+.lineup-tier h3 { margin: 14px 0 6px; }
+.plane-chip i, .streak-chip i { font-style: normal; color: var(--plane-glow, var(--gold)); }
+
+/* Each plane's own tint. */
+[data-plane=ravnica] { --plane-edge: #d9b45a99; --plane-glow: #ffd36a; }
+[data-plane=innistrad] { --plane-edge: #9a86c899; --plane-glow: #c8b6ff; }
+[data-plane=zendikar] { --plane-edge: #6fbf7a99; --plane-glow: #9be38a; }
+[data-plane=kamigawa] { --plane-edge: #5ac8e899; --plane-glow: #8fe6ff; }
+[data-plane=theros] { --plane-edge: #f0d27a99; --plane-glow: #ffe9a8; }
+[data-plane=dominaria] { --plane-edge: #e88a5a99; --plane-glow: #ffb27a; }
+
+.streak-chip small { font-size: 11px; color: #cfe9ff; }
+.streak-chip.win { border-color: #2bb3a5aa; }
+.streak-chip.win i { color: var(--teal, #2bb3a5); }
+.streak-chip.loss { border-color: #6cb6ffaa; }
+.streak-chip.loss i { color: #6cb6ff; }
+.streak-chip.hot { box-shadow: 0 0 10px #ffd36a66; }
+.streak-chip.hot.win { animation: streak-glow 1.6s ease-in-out infinite alternate; }
+@keyframes streak-glow { from { box-shadow: 0 0 4px #2bb3a566; } to { box-shadow: 0 0 14px #2bb3a5cc; } }
+
+/* A cheaper price on this run's plane. */
+.shop-tools .tool b.plane-price { color: #9be38a; }
+
+/* The banner when a run reaches its plane: in, hold, out. Never takes a tap. */
+.plane-reveal {
+  position: fixed; z-index: 55; left: 50%; top: calc(var(--hud-h, 56px) + 64px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; max-width: min(520px, calc(100% - 24px)); padding: 10px 18px 10px 12px;
+  border-radius: 16px; background: linear-gradient(#152233f2, #0b141cf2); border: 2px solid var(--plane-edge, var(--gold));
+  box-shadow: 0 10px 30px #000b, 0 0 24px var(--plane-edge, #f0cf8c55); pointer-events: none;
+  animation: plane-reveal 5s ease both;
+}
+.plane-reveal > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.plane-reveal small { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--plane-glow, var(--gold)); }
+.plane-reveal b { font: 400 20px/1.1 var(--display); color: #fff; }
+.plane-reveal b + span { font-size: 13px; color: #dbe6f0; }
+.plane-sigil {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-size: 22px;
+  color: var(--plane-glow, var(--gold)); background: radial-gradient(#ffffff22, #0000 70%); border: 1px solid var(--plane-edge, #fff3);
+}
+@keyframes plane-reveal {
+  0% { opacity: 0; transform: translate(-50%, -12px) scale(.96); }
+  10%, 82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -6px) scale(.98); }
+}
+/* With motion off the banner simply shows, then goes. */
+body.no-motion .plane-reveal { animation: none; }
+
+/* The Planes panel. */
+.plane-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.plane-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #ffffff0d; border: 1px solid #fff1; }
+.plane-row.here { border-color: var(--plane-edge, var(--gold)); background: #ffffff16; }
+.plane-row .plane-sigil { width: 34px; height: 34px; font-size: 18px; }
+.plane-row > span:last-child { display: grid; gap: 1px; }
+.plane-row small { color: var(--plane-glow, var(--muted)); font-weight: 700; }
+.plane-rule { font-size: 13px; color: #dbe6f0; }
+
+/* The Daily button on the home screen, beside Practice. */
+.play-row:has(.daily) { width: min(100%, 470px); }
+.play-side.daily {
+  background: linear-gradient(#a98be0, #5e3f9e);
+  box-shadow: inset 0 2px 0 #ffffff55, inset 0 -3px 0 #3a2466, 0 4px 0 var(--lobby-ink), 0 10px 18px #0007;
+}
+.play-side.daily b { text-shadow: 0 2px 0 #3a2466; }
+.play-side.daily small { color: #efe6ff; }
+.play-side .daily-sigil { width: 34px; height: 34px; font-size: 18px; color: #fff; background: #ffffff22; border-color: #ffffff55; }
+
+/* Short landscape phones: the chips shrink to their icon and number. */
+@media (max-height: 520px) {
+  .plane-chip, .streak-chip { height: 26px; padding: 0 7px; font-size: 11px; }
+  .plane-chip:not(.lineup-chip) b { display: none; }
+  .streak-chip small { display: none; }
+  .plane-reveal { top: calc(var(--hud-h, 42px) + 24px); padding: 6px 12px 6px 8px; }
+  .plane-reveal b { font-size: 16px; }
+  .play-side .daily-sigil { width: 26px; height: 26px; font-size: 14px; }
+  .play-row:has(.fresh) .daily-sigil { display: none; }
+}
+
+/* Phones held upright: the chips hang under the round, top right of the field. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .hud-feats { position: fixed; top: calc(var(--hud-h) + 88px); right: 8px; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .plane-chip, .streak-chip { height: 24px; padding: 0 7px; font-size: 10px; border-radius: 9px; }
+  .streak-chip small { display: none; }
+  .plane-reveal { top: calc(var(--hud-h) + 120px); }
+  .plane-reveal b { font-size: 17px; }
+  .play-row:has(.fresh) .daily-sigil { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane-reveal, .streak-chip.hot.win { animation: none; }
+}
+
+/* ===== Text trim (2.13.2): icons and numbers first, words in labels and on tap ===== */
+/* Home rail cards: an icon, a count and a bar. */
+.rail-card.trim { gap: 7px; padding: 10px 12px 11px; }
+.rail-card.trim .rail-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+.rail-card.trim .rail-head .gate-count { grid-column: auto; justify-self: start; font-size: 24px; }
+.rail-card.trim .gate-count small { font-size: 14px; }
+.ready-dot { display: none; }
+.gate-card.ready .ready-dot {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 400 14px/1 var(--display); color: #fff;
+  background: linear-gradient(#ff6b7d, #d63047); border: 2px solid var(--lobby-ink); animation: dot-pop 1.2s ease-in-out infinite alternate;
+}
+@keyframes dot-pop { from { transform: scale(1); } to { transform: scale(1.15); } }
+.no-motion .gate-card.ready .ready-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gate-card.ready .ready-dot { animation: none; } }
+.road-card.trim .road li { font-size: 0; }
+/* Locked commander: padlock, count and bar. */
+.lock-plate.trim { grid-template-columns: auto auto minmax(0, 1fr); width: min(240px, 70%); padding: 6px 12px; }
+.lock-plate.trim > .icon { grid-row: auto; width: 22px; height: 22px; }
+.lock-plate.trim .gauge { grid-column: auto; }
+/* Play: one word, with life and record as chips on a run in progress. */
+.play-big .play-text b { font-size: clamp(28px, 2.8vw, 36px); }
+.play-chips { display: flex; gap: 6px; margin-left: auto; flex: none; }
+.play-chip {
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px 4px; border-radius: 12px; font: 400 16px/1 var(--display); color: #fff;
+  background: #6a3000cc; border: 2px solid #3d1c00; text-shadow: 0 1px 0 #000a;
+}
+.play-chip.life { color: #ff9aa8; }
+.play-chip.life b { color: #fff; }
+.play-side { position: relative; justify-content: center; }
+.side-badge {
+  position: absolute; top: -6px; right: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-size: 10px; color: #fff; background: linear-gradient(#ff6b7d, #d63047); border: 2px solid var(--lobby-ink);
+}
+/* The dock is icons only; the name is the tooltip and the accessible label. */
+.nav-tab { width: clamp(60px, 6.2vw, 78px); }
+.nav-tab .tab-label { display: none; }
+/* Footer: a one-line fan-content notice; the full notice opens on tap. */
+.fan-note { max-width: 110ch; }
+.fan-note summary { cursor: pointer; list-style: none; opacity: .8; }
+.fan-note summary::-webkit-details-marker { display: none; }
+.fan-note summary::after { content: ' ⓘ'; }
+.fan-note[open] summary::after { content: ' ✕'; }
+.fan-note p { margin: 4px 0 0; }
+@media (max-height: 520px) {
+  .rail-card.trim { padding: 6px 9px 7px; gap: 5px; }
+  .rail-card.trim .rail-head .gate-count { font-size: 17px; }
+  .play-chip { font-size: 13px; padding: 2px 7px 3px; }
+  .nav-tab { width: auto; padding: 3px 5px; }
+}
+@media (max-width: 740px) and (min-height: 521px) {
+  .rail-card.trim .rail-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .nav-tab { width: auto; flex: 1 1 0; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .home-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 4px; }
+  .nav-tab { grid-template-columns: auto; justify-items: center; padding: 3px 0; }
+  .nav-tab .gem { width: 34px; height: 34px; border-radius: 10px; }
+  .nav-tab .count { left: auto; right: 0; }
+  .play-big { min-height: 64px; }
+  .play-chip { font-size: 14px; }
+}
+/* Commander select: lock plate, stars, and the "More" drawer. */
+.unlock-box.trim { gap: 4px; padding: 8px 10px; }
+.unlock-box.trim > b { font-size: 15px; }
+.difficulty { margin-left: 6px; color: var(--gold); letter-spacing: 1px; }
+.mastery-line b { margin-right: 4px; }
+.pick-mode .icon { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+#pick-guide .icon { width: 20px; height: 20px; }
+.strategy.more { margin-top: 8px; }
+.strategy.more > summary { cursor: pointer; font-weight: 800; color: var(--gold); list-style: none; }
+.strategy.more > summary::-webkit-details-marker { display: none; }
+.strategy.more > summary::after { content: ' ▾'; }
+.strategy.more[open] > summary::after { content: ' ▴'; }
+/* Gate, collection, rewards: number then shard icon. */
+.gate-open small .icon, .refund .icon, .reward-shards .icon, .rewards .icon { width: 14px; height: 14px; vertical-align: -2px; margin-left: 2px; }
+.refund { margin: 4px 0 0; font-weight: 800; color: var(--gold); }
+.count-line { font-weight: 800; opacity: .85; }
+/* Shop tools: a glyph and a price. */
+.tool-glyph { font-style: normal; margin-right: 4px; }
+/* Results: stat icons, MVP numbers, spell timing, evolution options. */
+.stat-line > span { white-space: nowrap; }
+.mvp-stats { display: flex; gap: 8px; font-size: 12px; font-weight: 800; }
+.spell-time { margin-left: 6px; opacity: .8; }
+.evo-ahead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.evo-option { padding: 1px 6px; border-radius: 8px; background: #ffffff14; font-size: 12px; }
+.boss-tag { margin: 0; font: 400 15px var(--display); color: #ff9c8a; }
+/* The shop card has no text line under the name any more. */
+@media (max-height: 520px) and (max-width: 900px) {
+  .offer img, .offer img.figure-art { flex: 1 1 auto; height: 0; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .hud-round::after { content: none; }
+  .offer .cell-name { bottom: 4px; }
+  .offer img.figure-art, .offer img { height: 66%; }
+}
+.unlock-how .icon { width: 13px; height: 13px; vertical-align: -2px; margin-right: 2px; }
+
+/* ===== Room for words (2.13.4): PC and tablets on their side get short labels back ===== */
+/* WIDE is (min-width: 1000px) and (min-height: 600px). Below it, phones keep
+   2.13.2's icons and numbers: .wide is hidden there and .sr-only.wide-show
+   stays read aloud only. At WIDE, .narrow (the short form) steps aside. */
+@media (max-width: 999.98px), (max-height: 599.98px) {
+  .wide { display: none !important; }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  .narrow { display: none !important; }
+  .sr-only.wide-show { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+  span.sr-only.wide-show, small.sr-only.wide-show { display: inline; }
+  /* Home: the player's level over the XP bar. */
+  .player-text strong.wide-show { white-space: nowrap; }
+  /* Rail cards: icon, name, count; a short line under the bar. */
+  .rail-card.trim .rail-head { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .rail-card.trim .rail-head .gate-count { justify-self: end; }
+  .rail-card.trim .rail-head b small { font: 800 12px system-ui, sans-serif; color: var(--gold); }
+  .rail-card.trim p.wide { margin: 0; font-size: 12.5px; line-height: 1.35; color: #cfdaf0; text-align: left;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rail-card.trim p.wide b { color: #fff; }
+  .road-card.trim .road li { font-size: 11px; }
+  /* Locked commander: the unlock rule under the count. */
+  .lock-plate.trim { width: min(300px, 80%); }
+  .lock-plate.trim small.wide { display: block; grid-column: 1 / -1; }
+  /* Play buttons: a short second line. */
+  .play-text small.wide, .play-side small.wide { display: block; }
+  /* The dock shows each tab's name. */
+  .nav-tab { width: clamp(80px, 8.4vw, 108px); }
+  .nav-tab .tab-label { display: block; }
+  /* Commander select and Planar Gate headings come back. */
+  .pick-head h2.wide-show, .gate-head h2.wide-show { white-space: nowrap; }
+  .pick-quick { margin-top: 8px; }
+  .pick-quick .plan-line { margin: 0 0 6px; }
+  #hero-label small.wide { display: block; }
+  /* Results: the full outcome line. */
+  .results-sub .wide-show { white-space: normal; }
+  /* Fight tray: tool names beside their glyphs. */
+  .shop-tools .tool .wide { margin-right: 3px; }
+  .cache-text.wide { display: block; }
+}

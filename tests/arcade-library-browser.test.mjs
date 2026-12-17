@@ -100,6 +100,8 @@ test('Arcade library desktop and mobile: search, all filters, sort, persistence,
     await choose('All Games');
     assert.equal(await page.locator('.arcade-pending a').count(),0);
     assert.equal(await page.getByRole('link',{name:'Play ARCHEMANCY',exact:true}).getAttribute('href'),'/games/archemancy/');
+    assert.equal(await page.getByRole('link',{name:'Play GRAFTBOUND',exact:true}).getAttribute('href'),'/games/graftbound');
+    assert.equal(await page.getByRole('link',{name:'Play Mana Legends',exact:true}).getAttribute('href'),'/games/mana-legends/');
     assert.equal(await page.locator('[data-stackbreaker-mode]').count(),3);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'No horizontal overflow at '+width);
     assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.arcade-cover')].every(i=>i.getAttribute('width')==='960'&&i.getAttribute('height')==='540')));

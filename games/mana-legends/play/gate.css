@@ -1,0 +1,175 @@
+/* 2.8: the Planar Gate screen, the glowing gate on the home screen, and
+   locked commanders. Rarity colors: common silver, rare blue, mythic orange,
+   legendary gold. */
+:root {
+  --r-common: #d3dce8;
+  --r-rare: #4aa8ff;
+  --r-mythic: #ff7a2a;
+  --r-legendary: #ffd24a;
+}
+.rarity-common { --rarity: var(--r-common); }
+.rarity-rare { --rarity: var(--r-rare); }
+.rarity-mythic { --rarity: var(--r-mythic); }
+.rarity-legendary { --rarity: var(--r-legendary); }
+
+/* ----- a gate drawn in CSS: the arch, a turning swirl and a glow ----- */
+.css-gate {
+  --glow: #a27cff;
+  position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 999px 999px 10px 10px;
+  border: 5px solid #6f6688; border-bottom-width: 7px;
+  background: #120a24; overflow: hidden;
+  box-shadow: inset 0 0 0 3px #3a3350, 0 0 18px 2px color-mix(in srgb, var(--glow) 55%, transparent), inset 0 0 22px color-mix(in srgb, var(--glow) 70%, transparent);
+}
+.css-gate i { position: absolute; inset: -40%; border-radius: 50%; }
+.css-gate i:first-child {
+  background: conic-gradient(from 0deg, transparent, color-mix(in srgb, var(--glow) 85%, white) 8%, transparent 20%, color-mix(in srgb, var(--glow) 80%, white) 36%, transparent 50%, var(--glow) 64%, transparent 78%, color-mix(in srgb, var(--glow) 85%, white) 90%, transparent);
+  mask: radial-gradient(closest-side, #000 18%, #0009 55%, transparent 80%);
+  animation: gate-swirl 7s linear infinite;
+}
+.css-gate i:last-child {
+  inset: 18% 10%; background: radial-gradient(closest-side, #fff 0, color-mix(in srgb, var(--glow) 80%, white) 22%, transparent 70%);
+  opacity: .75; animation: gate-breathe 2.6s ease-in-out infinite alternate;
+}
+@keyframes gate-swirl { to { transform: rotate(-360deg); } }
+@keyframes gate-breathe { from { opacity: .45; transform: scale(.92); } to { opacity: .85; transform: scale(1.06); } }
+
+/* On the home card: a small living gate as the card's badge, with a soft glow
+   that grows when it is ready to open. */
+.gate-card { box-shadow: var(--chunk), 0 0 16px 1px #a27cff55; }
+.gate-card .css-gate.mini { width: 30px; border-width: 3px; box-shadow: inset 0 0 0 2px #3a3350, 0 0 10px 1px #a27cff99, inset 0 0 10px #a27cff; }
+.gate-card.ready .css-gate.mini { --glow: #d4b8ff; box-shadow: inset 0 0 0 2px #3a3350, 0 0 16px 4px #c9a6ffcc, inset 0 0 14px #e6d6ff; }
+
+/* ----- the gate screen ----- */
+.gate-screen {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px;
+  padding: max(8px, env(safe-area-inset-top)) max(16px, var(--safe-r)) max(10px, var(--safe-b)) max(16px, var(--safe-l));
+  background:
+    radial-gradient(ellipse 40% 55% at 50% 48%, color-mix(in srgb, var(--gate-tint, #6a3fd0) 30%, transparent), transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 110%, #2a0f4a, transparent 60%);
+  pointer-events: none;
+}
+.gate-screen > * { pointer-events: auto; }
+.screen-gate .arena-wrap { background: radial-gradient(ellipse at 50% 40%, #1d1240, #07051a 70%); }
+.screen-gate .arena-wrap::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(1.5px 1.5px at 12% 22%, #fff9, transparent), radial-gradient(1px 1px at 33% 64%, #fff7, transparent),
+    radial-gradient(1.5px 1.5px at 72% 18%, #fffa, transparent), radial-gradient(1px 1px at 86% 58%, #fff8, transparent),
+    radial-gradient(1px 1px at 52% 84%, #fff6, transparent), radial-gradient(1.5px 1.5px at 22% 80%, #fff7, transparent),
+    radial-gradient(1px 1px at 64% 38%, #fff6, transparent), radial-gradient(1.5px 1.5px at 92% 86%, #fff8, transparent);
+}
+.screen-gate .hud, .screen-gate .side, .screen-gate .tray, .screen-gate #cells { display: none; }
+body[data-gate-rarity=common] .gate-screen { --gate-tint: var(--r-common); }
+body[data-gate-rarity=rare] .gate-screen { --gate-tint: var(--r-rare); }
+body[data-gate-rarity=mythic] .gate-screen { --gate-tint: var(--r-mythic); }
+body[data-gate-rarity=legendary] .gate-screen { --gate-tint: var(--r-legendary); }
+.gate-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.gate-head .ghost-button { justify-self: start; }
+.gate-head .brand { text-align: center; }
+.gate-head h2 { margin: 0; font: 400 clamp(24px, 2.6vw, 36px)/1 var(--display); color: #f3e6ff; text-shadow: 0 3px 0 #1a0838, 0 0 24px #a27cff; }
+.gate-head .brand span { font: 800 11px system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.gate-head .pill { justify-self: end; }
+.pill.shards { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px 5px 8px; border-radius: 30px; background: #06122cc8; border: 2px solid #ffffff1f; font: 400 18px/1 var(--display); color: #fff; }
+.pill.shards .icon { width: 22px; height: 22px; color: #b48cff; }
+.gate-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: 0; }
+.gate-stage { grid-column: 1 / 4; grid-row: 1; justify-self: center; height: 100%; aspect-ratio: 4 / 5; max-width: 100%; display: grid; place-items: center; }
+.gate-stage .css-gate { display: none; height: 70%; border-width: 8px; }
+.flat-gate .gate-stage .css-gate { display: block; }
+body[data-gate-rarity=common] .css-gate { --glow: var(--r-common); }
+body[data-gate-rarity=rare] .css-gate { --glow: var(--r-rare); }
+body[data-gate-rarity=mythic] .css-gate { --glow: var(--r-mythic); }
+body[data-gate-rarity=legendary] .css-gate { --glow: var(--r-legendary); }
+.gate-reveal { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; z-index: 2; }
+.reward-card {
+  position: relative; display: grid; gap: 6px; width: min(340px, 30vw); padding: 26px 18px 16px; border-radius: 20px; color: #eef4ff;
+  background: linear-gradient(#2a1a52f0, #140a30f0); border: 3px solid var(--rarity); text-align: center;
+  box-shadow: 0 0 0 3px #0a0420, 0 0 34px color-mix(in srgb, var(--rarity) 60%, transparent), 0 14px 30px #000a;
+  animation: reward-in .45s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.reward-ribbon {
+  position: absolute; top: -15px; left: 50%; transform: translateX(-50%); padding: 5px 18px; border-radius: 10px; white-space: nowrap;
+  font: 400 16px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #1a0a00;
+  background: linear-gradient(#fff, var(--rarity) 60%); border: 2px solid #0a0420; box-shadow: 0 3px 0 #0a0420;
+}
+.reward-card small { font: 800 11px system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--rarity); }
+.reward-card h3 { margin: 0; font: 400 clamp(20px, 2vw, 28px)/1.05 var(--display); color: #fff; text-shadow: 0 2px 0 #0a0420; }
+.reward-card p { margin: 0; font-size: 13px; line-height: 1.35; color: #d8def0; }
+.reward-card .commander-meta { justify-content: center; }
+.reward-card .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+@keyframes reward-in { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+.gate-foot { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; min-height: 64px; }
+.gate-open { display: grid; gap: 2px; min-width: 260px; padding: 12px 26px; font: 400 22px/1 var(--display); }
+.gate-open small { font: 800 12px system-ui, sans-serif; opacity: .85; }
+.gate-open:not(:disabled) { background: linear-gradient(#c9a6ff, #7d4fe6 55%, #4a24a8); border-color: #1a0838; color: #fff; text-shadow: 0 2px 0 #1a0838;
+  box-shadow: inset 0 2px 0 #fff8, 0 4px 0 #1a0838, 0 0 26px #a27cffaa; animation: gate-ready 1.8s ease-in-out infinite alternate; }
+.gate-meta { display: grid; gap: 6px; justify-items: center; }
+.pity { display: grid; justify-items: center; gap: 3px; }
+.pity small { font: 700 12px system-ui, sans-serif; color: #cfd6ee; }
+.pity-pips { display: flex; gap: 3px; }
+.pity-pips i { width: 12px; height: 6px; border-radius: 3px; background: #ffffff22; }
+.pity-pips i.on { background: var(--r-rare); box-shadow: 0 0 6px var(--r-rare); }
+.gate-skip { min-width: 120px; }
+.reward-card .again { background: linear-gradient(#c9a6ff, #7d4fe6 60%, #4a24a8); border: 2px solid #1a0838; border-radius: 12px; color: #fff; font: 400 15px/1 var(--display); padding: 9px 14px; box-shadow: inset 0 2px 0 #fff8, 0 3px 0 #1a0838; cursor: pointer; }
+
+/* Odds sheet */
+.odds-bars { display: grid; gap: 8px; margin: 10px 0; }
+.odds-bar { display: grid; grid-template-columns: 96px minmax(0, 1fr) 48px; grid-template-areas: 'name track pct' 'name note note'; align-items: center; gap: 2px 10px; }
+.odds-bar b { grid-area: name; font: 400 16px/1 var(--display); color: var(--rarity); }
+.odds-track { grid-area: track; position: relative; height: 12px; border-radius: 6px; background: #ffffff14; overflow: hidden; }
+.odds-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--rarity); box-shadow: 0 0 8px var(--rarity); }
+.odds-bar [role=cell] { grid-area: pct; font: 400 16px/1 var(--display); text-align: right; }
+.odds-bar small { grid-area: note; color: var(--muted, #9fb0c8); font-size: 12px; }
+.cosmetic-grid .tile { border-color: color-mix(in srgb, var(--rarity) 50%, transparent); }
+.cosmetic-grid .tile b { color: var(--rarity); }
+.swatch { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--rarity); }
+.swatch.kind-rim { background: radial-gradient(circle, #2c2838 46%, var(--swatch) 48% 64%, #2c2838 66%); box-shadow: 0 0 10px var(--swatch); }
+.swatch.kind-title, .swatch.kind-arena { background: #ffffff10; }
+.swatch.kind-board {
+  border-radius: 8px; transform: perspective(60px) rotateX(28deg);
+  background:
+    radial-gradient(circle, var(--swatch3) 0 2px, transparent 3px) 0 0 / 33.4% 33.4%,
+    repeating-conic-gradient(var(--swatch) 0 25%, var(--swatch2) 0 50%) 0 0 / 66.7% 66.7%;
+  box-shadow: 0 0 0 2px #2c2838, 0 0 10px var(--swatch3);
+}
+.swatch .icon { width: 24px; height: 24px; }
+
+/* ----- locked commanders ----- */
+.commander-option.locked img { filter: grayscale(.85) brightness(.6); }
+.commander-option.locked .commander-name { color: #c9cfdc; }
+.lock-badge { position: absolute; left: 28px; top: 28px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #1a1430; border: 2px solid var(--gold); color: var(--gold); }
+.lock-badge .icon { width: 15px; height: 15px; }
+.unlock-box { display: grid; gap: 6px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: #2a1a52c8; border: 2px solid #a27cff88; }
+.unlock-box > b { display: flex; align-items: center; gap: 6px; font: 400 17px/1 var(--display); color: var(--gold); }
+.unlock-box .icon { width: 18px; height: 18px; }
+.unlock-box p { margin: 0; }
+.unlock-box .gauge em { position: absolute; inset: 0; display: grid; place-items: center; font: 800 10px system-ui, sans-serif; color: #fff; text-shadow: 0 1px 2px #000; }
+#start-run.locked { background: linear-gradient(#9cdc7a, #3f9a3c); }
+.lock-plate {
+  position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px;
+  width: min(300px, 80%); padding: 8px 12px; border-radius: 14px; background: #1a1030e0; border: 2px solid #a27cff99; box-shadow: 0 6px 16px #0008; color: #eef4ff;
+}
+.lock-plate > .icon { width: 26px; height: 26px; color: var(--gold); grid-row: span 2; }
+.lock-plate b { font: 400 16px/1 var(--display); color: var(--gold); }
+.lock-plate small { display: block; font-size: 11.5px; line-height: 1.25; color: #cfd6ee; }
+.lock-plate .gauge { grid-column: 2; height: 9px; }
+.nameplate.locked { filter: saturate(.4); }
+.play-big.locked { background: linear-gradient(#b7e88e, #4fae45 55%, #2f7e2c); }
+
+@media (max-height: 520px) {
+  .gate-head h2 { font-size: 20px; }
+  .gate-foot { min-height: 52px; gap: 12px; }
+  .gate-open { min-width: 200px; padding: 8px 18px; font-size: 18px; }
+  .reward-card { width: min(270px, 34vw); padding: 20px 12px 12px; gap: 4px; }
+  .reward-card h3 { font-size: 18px; }
+  .reward-card p { font-size: 11.5px; }
+  .lock-plate { padding: 5px 10px; }
+}
+@media (max-width: 720px) and (min-height: 521px) {
+  .gate-wrap { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .gate-stage { grid-column: 1; }
+  .gate-reveal { grid-column: 1; grid-row: 2; justify-self: center; }
+  .reward-card { width: min(340px, 92vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .css-gate i, .gate-open:not(:disabled), .reward-card { animation: none; }
+}
+.no-motion .css-gate i, .no-motion .gate-open:not(:disabled), .no-motion .reward-card { animation: none; }
