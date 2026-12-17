@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,stat} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {launchBrowser} from './helpers/browser.mjs';
 import {freshRun} from '../games/mana-legends/play/autobattler/economy.mjs';
@@ -15,7 +15,7 @@ async function serve(){
   try{
    const url=new URL(req.url,'http://localhost');let p=resolve(root,'.'+decodeURIComponent(url.pathname));
    if(!p.startsWith(root+sep)){res.writeHead(403).end();return;}
-   if((await stat(p)).isDirectory())p=resolve(p,'index.html');
+   if(url.pathname.endsWith('/'))p=resolve(p,'index.html');
    const internal=/^\/games\/mana-legends\/play\/(?:index\.html)?$/.test(url.pathname);
    res.writeHead(200,{'Content-Type':types[extname(p)]||'application/octet-stream','X-Frame-Options':internal?'SAMEORIGIN':'DENY','Content-Security-Policy':internal?"frame-ancestors 'self'":"frame-ancestors 'none'"});
    res.end(await readFile(p));
@@ -47,6 +47,10 @@ test('Mana Legends in the Arcade: site template, a full round inside the frame, 
     localStorage.setItem(saveKey,JSON.stringify(save));localStorage.setItem(profileKey,JSON.stringify(profile));
    },{saveKey:SAVE_KEY,profileKey:PROFILE_KEY,save:preparedSave(),profile:{...freshProfile(5),tutorial:'skipped'}});
    await page.goto(origin+'/games/mana-legends/');
+   // Same as tapping PLAY MANA LEGENDS: the game fills the screen.
+   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.getElementById('mana-legends-play').scrollIntoView({block:'start'});});
+   const stage=await page.locator('#mana-legends-play').boundingBox();
+   assert.ok(stage.y<=1&&stage.height>=viewport.height-1,'game frame fills the screen');
    assert.equal(await page.locator('header.site-header').count(),1);
    assert.equal(await page.locator('footer.site-footer').count(),1);
    const frame=page.frameLocator('iframe[title="Mana Legends game"]');
