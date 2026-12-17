@@ -204,7 +204,10 @@ export async function onRequestPost({request,env}){
  if(mode==="daily"&&d.day!==day)return fail("The daily puzzle has changed. Refresh to continue.",409);
  if(!["guess","hint","group"].includes(d.action)||(game==="cipher"&&!["guess","hint"].includes(d.action))||(game==="board"&&d.action!=="group"))return fail("Unsupported move.",400);
  const a=await auth(request,env.DB),p={game,mode,seed,day};
- if(!await quota(env.DB,env,request,"arcane-"+game,120,a||undefined))return fail("Daily request limit reached. Try again tomorrow.",429);
+ // Practice and Endless share their own, larger daily bucket so back-to-back
+ // unranked words never use up the moves a daily puzzle needs.
+ const practiceLimit=mode==="practice";
+ if(!await quota(env.DB,env,request,"arcane-"+game+(practiceLimit?"-practice":""),practiceLimit?400:120,a||undefined))return fail("Daily request limit reached. Try again tomorrow.",429);
  try{
   const puzzle=await puzzleFor(env.DB,p,env);
   let run=a&&mode==="daily"?await runFor(env.DB,a.id,game,day):null;
