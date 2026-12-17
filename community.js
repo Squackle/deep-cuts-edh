@@ -2,6 +2,7 @@ import {attachHiveRecords} from "./hive-profile.js";
 import {setupFeatures,refreshFeatures} from "./community-features.js";
 import {initializeRecovery,refreshEmailStatus,offerEmail} from "./community-recovery.js";
 import {setupFieldExpansion,refreshFieldExpansion,attachProfileReputation,refreshDispatchBadge} from "./field-expansion.js";
+import {setupPortraitPicker,selectPortrait} from "./portrait-picker.js";
 export const $=id=>document.getElementById(id);
 export const state={key:"",me:null,remembered:false,legacyStored:false,caseSlug:"chainer-dementia-master",deck:null,editing:"",myDecks:[]};
 export const el=(tag,content,cls)=>{const n=document.createElement(tag);if(content!==undefined&&content!==null)n.textContent=String(content);if(cls)n.className=cls;return n};
@@ -40,6 +41,12 @@ export const avatarImage=(name,small=false,focus=null,zoom=DEFAULT_ZOOM)=>{
  window.append(img);return window;
 };
 export function badge(t){return el("span",t,"cm-tag")}
+// Numbers people scan, shown as chips instead of a sentence.
+export function statChips(items){
+ const row=el("div",null,"cm-stat-chips");
+ for(const [value,label] of items){const chip=el("span",null,"cm-stat-chip");chip.append(el("strong",Number(value)||0),document.createTextNode(" "+label));row.append(chip)}
+ return row;
+}
 export function button(label,fn,outline=false){const n=el("button",label,"cm-btn"+(outline?" cm-outline":""));n.type="button";n.addEventListener("click",fn);return n}
 export function link(label,url){const a=el("a",label);a.href=url;return a}
 export async function api(action,q={}){
@@ -150,7 +157,25 @@ export function portrait(p){
  details.append(handle,description);
  n.append(wrap,details);return n;
 }
-export function updateIdentity(){
+export // Hive Run's own module draws its records and codex into the profile card.
+// On My Profile they move into a closed row of the Game Records list, before
+// the unranked Game Lab preview row. The panel is appended before the first
+// await, so it is the card's last child right after the call.
+function hiveGameRow(own,handle){
+ const host=$("profileGameRecords"),pending=attachHiveRecords(own,handle),panel=own.lastElementChild;
+ if(!host||!panel?.querySelector("h3")?.textContent.startsWith("HIVE RUN"))return;
+ host.querySelector(":scope>[data-hive-records]")?.remove();
+ const row=el("details",null,"profile-game"),summary=el("summary"),icon=el("span","🐝","profile-game-icon"),title=el("span",null,"profile-game-title");
+ icon.setAttribute("aria-hidden","true");row.dataset.hiveRecords="";
+ title.append(el("strong","Hive Run"),el("small","Verified records & codex"));summary.append(icon,title);
+ const body=el("div",null,"profile-game-body");panel.classList.add("hive-records");body.append(panel);row.append(summary,body);
+ const last=host.querySelector(":scope>.profile-game-static");if(last)last.before(row);else host.append(row);
+ void pending.finally(()=>{
+  if(!panel.isConnected){row.remove();return}
+  if(row.isConnected)own.querySelectorAll(":scope>.hive-codex").forEach(c=>body.append(c));
+ });
+}
+function updateIdentity(){
  const identity=$("identitySummary");if(identity)identity.replaceChildren(state.me?portrait(state.me):el("p","No profile signed in."));
  const loggedOut=$("accountLoggedOut"),loggedIn=$("accountLoggedIn");
  if(loggedOut)loggedOut.hidden=!!state.me;
@@ -159,12 +184,16 @@ export function updateIdentity(){
  if(overviewOut)overviewOut.hidden=!!state.me;
  if(overviewIn)overviewIn.hidden=!state.me;
  if(state.me&&loggedIn){
-  $("ownProfile").replaceChildren(portrait(state.me),el("p","Save your recovery key somewhere private. This profile is public; your credential is not.","cm-note"));
-  attachProfileReputation($("ownProfile"),state.me.handle);
-  void attachHiveRecords($("ownProfile"),state.me.handle);
+  const own=$("ownProfile"),card=portrait(state.me),actions=el("div",null,"profile-identity-actions");
+  actions.append(button("EDIT PROFILE",()=>setTab("account"),true),link("VIEW PUBLIC PROFILE ↗","/community?profile="+encodeURIComponent(state.me.handle)));
+  actions.lastChild.className="cm-btn cm-outline";
+  card.querySelector(".cm-portrait-details")?.append(actions);
+  own.replaceChildren(card);
+  attachProfileReputation(own,state.me.handle);
+  hiveGameRow(own,state.me.handle);
   $("editProfileForm").elements.bio.value=state.me.bio||"";
   $("editProfileForm").elements.bioEmoji.value=state.me.bio_emoji||"";
-  $("editProfileForm").elements.avatar.value=state.me.avatar;
+  selectPortrait($("editProfileForm"),state.me.avatar);
   $("editProfileForm").elements.focusX.value=state.me.focus_x??50;
   $("editProfileForm").elements.focusY.value=state.me.focus_y??30;
   $("editProfileForm").elements.focusZoom.value=state.me.focus_zoom??DEFAULT_ZOOM;
@@ -294,12 +323,20 @@ async function showProfile(handle){
   history.replaceState(null,"",location.pathname+"?profile="+encodeURIComponent(x.profile.handle));
   clear(n);n.append(portrait(x.profile));
   const shared=sharedMilestoneCard(x.profile.id);if(shared)n.append(shared);
-  n.append(el("p",x.counts.comments+" findings · "+x.counts.tests+" playtests · "+x.counts.followers+" followers","cm-note"));
-  for(const b of x.badges)n.append(badge(b));
+  // Findings and playtests appear in the reputation chips below; only followers is new here.
+  const chips=statChips([[x.counts.followers,"followers"]]);
+  for(const b of x.badges)chips.append(badge(b));
+  n.append(chips);
   attachProfileReputation(n,x.profile.handle);
   void attachHiveRecords(n,x.profile.handle);
-  if(state.me&&state.me.id!==x.profile.id)n.append(button("FOLLOW / UNFOLLOW INVESTIGATOR",async()=>{const r=await attempt(()=>write({action:"follow",type:"profile",target:x.profile.id}));if(r)msg(r.following?"Following investigator.":"Unfollowed investigator.")}));
-  x.decks.forEach(d=>n.append(el("p",null),link(d.title+" ↗","/community?deck="+encodeURIComponent(d.id))));
+  n.lastElementChild?.classList.add("hive-records");
+  if(state.me&&state.me.id!==x.profile.id)n.querySelector(".cm-portrait-details")?.append(button("FOLLOW / UNFOLLOW",async()=>{const r=await attempt(()=>write({action:"follow",type:"profile",target:x.profile.id}));if(r)msg(r.following?"Following investigator.":"Unfollowed investigator.")}));
+  if(x.decks.length){
+   const decks=el("section",null,"cm-profile-decks");decks.append(el("h4","Published decks"));
+   const list=el("div",null,"cm-deck-chips");
+   x.decks.forEach(d=>{const a=link(d.title+" ↗","/community?deck="+encodeURIComponent(d.id));a.className="cm-deck-chip";list.append(a)});
+   decks.append(list);n.append(decks);
+  }
  }catch{
   if(seq!==profileReadVersion)return;
   clear(n);n.append(el("p","Could not load that investigator. Check the handle and try again.","cm-note"));
@@ -347,18 +384,21 @@ function renderEditAvatarPreview(){
   el("small","Drag up/down and left/right to center the face. Zoom until the face fills around 70% of the circle."));
  row.append(note);dest.dataset.avatar=f.elements.avatar.value;dest.replaceChildren(row);
 }
+// The portrait picker is a radio group (every rescued commander), so listen on
+// the form: elements.avatar is a RadioNodeList, which has no event methods.
+function onPortraitChange(form,render){
+ form.addEventListener("change",e=>{
+  if(e.target?.name!=="avatar")return;
+  const v=focal[form.elements.avatar.value]||[50,30];
+  form.elements.focusX.value=v[0];form.elements.focusY.value=v[1];
+  form.elements.focusZoom.value=DEFAULT_ZOOM;render();
+ });
+}
 function bindAccount(){
- $("registerForm").elements.avatar.addEventListener("change",()=>{
-  const v=focal[$("registerForm").elements.avatar.value]||[50,30];
-  $("registerForm").elements.focusX.value=v[0];$("registerForm").elements.focusY.value=v[1];
-  $("registerForm").elements.focusZoom.value=DEFAULT_ZOOM;renderAvatarChoice();
- });
+ onPortraitChange($("registerForm"),renderAvatarChoice);
  ["focusX","focusY","focusZoom"].forEach(k=>$("registerForm").elements[k].addEventListener("input",renderAvatarChoice));
- $("editProfileForm").elements.avatar.addEventListener("change",()=>{
-  const v=focal[$("editProfileForm").elements.avatar.value]||[50,30];
-  $("editProfileForm").elements.focusX.value=v[0];$("editProfileForm").elements.focusY.value=v[1];
-  $("editProfileForm").elements.focusZoom.value=DEFAULT_ZOOM;renderEditAvatarPreview();
- });
+ onPortraitChange($("editProfileForm"),renderEditAvatarPreview);
+ for(const id of ["registerForm","editProfileForm"])void setupPortraitPicker($(id)).then(()=>{if(id==="editProfileForm"&&state.me)selectPortrait($(id),state.me.avatar)});
  ["focusX","focusY","focusZoom"].forEach(k=>$("editProfileForm").elements[k].addEventListener("input",renderEditAvatarPreview));
  renderAvatarChoice();
  $("registerForm").addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.currentTarget;
