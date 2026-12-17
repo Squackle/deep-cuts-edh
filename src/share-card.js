@@ -124,6 +124,53 @@ export function challengeCardModel(ch,{entrants=0}={}){
  };
 }
 
+/* Public card model for a VERIFIED Investigator Passport milestone the owner
+ * chose to share. The caller has already checked the signed share token and
+ * re-checked the tier against stored records. Only the handle, the track, the
+ * tier and the tier's threshold are shown: never the exact count, dates,
+ * profile id or any account field. */
+export const HANDLE=/^[A-Za-z][A-Za-z0-9_]{2,23}$/;
+export const MILESTONE_TOKEN=/^[a-f0-9]{32}\.[a-z]{3,12}\.[1-9]\.[A-Za-z0-9_-]{22}$/;
+export const SEAL_TIERS=Object.freeze(['Bronze','Silver','Gold','Platinum','Legend']);
+export function milestoneCardModel({handle,token,track,tierIndex,tiers,threshold}){
+ const tier=SEAL_TIERS[tierIndex-1];
+ if(!HANDLE.test(String(handle||''))||!MILESTONE_TOKEN.test(String(token||''))||!track?.title||!track?.unit||!tier||
+  !Number.isInteger(tiers)||tierIndex>tiers||!Number.isSafeInteger(threshold)||threshold<1)
+  throw Error('Not a verified milestone');
+ const title=cleanText(track.title,40),unit=cleanText(track.unit,40);
+ const path=`/community?profile=${handle}&milestone=${token}`;
+ return {
+  kind:'milestone',
+  kicker:`VERIFIED MILESTONE · TIER ${tierIndex} OF ${tiers}`,
+  title,
+  shareTitle:`@${handle} reached ${title} (${tier})`,
+  subtitle:`${tier} tier · ${threshold}+ ${unit}`,
+  blurb:`Earned by @${handle} from saved Deep Cuts EDH records. Verified milestones are counted by the site, never self-reported.`,
+  footer:'VERIFIED RECORD',
+  seal:{tier,tierIndex,tiers},
+  path,url:SITE_ORIGIN+path,
+  imagePath:`/share/milestones/${token}.svg?v=${CARD_VERSION}`,
+  pngPath:`/share/milestones/${token}.png?v=${CARD_VERSION}`,
+  alt:`Deep Cuts EDH verified milestone card: @${handle} reached ${title}, ${tier} tier (${threshold}+ ${unit})`
+ };
+}
+
+// Tier medallion drawn beside the text on milestone cards (no external art).
+const SEAL_COLORS={Bronze:['#b77a45','#7a4a24'],Silver:['#c3cbcf','#7d888e'],Gold:['#e0c071','#9c7a2c'],Platinum:['#b9d6d2','#5f8c87'],Legend:['#d6c2f0','#8d68bb']};
+function sealSvg(seal){
+ const [light,dark]=SEAL_COLORS[seal.tier]||SEAL_COLORS.Gold;
+ const cx=966,cy=318;
+ // Five-point star in the medallion's centre.
+ const star=Array.from({length:10},(_,i)=>{const r=i%2?22:52,a=-Math.PI/2+i*Math.PI/5;return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy-28+r*Math.sin(a)).toFixed(1)}`}).join(' ');
+ return `<defs><radialGradient id="seal" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></radialGradient></defs>
+<circle cx="${cx+6}" cy="${cy+8}" r="150" fill="#000" fill-opacity=".18"/>
+<circle cx="${cx}" cy="${cy}" r="150" fill="url(#seal)" stroke="#1f3d2f" stroke-width="4"/>
+<circle cx="${cx}" cy="${cy}" r="130" fill="none" stroke="#f6efdf" stroke-opacity=".75" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+<polygon points="${star}" fill="#f6efdf" stroke="#1f3d2f" stroke-width="3" stroke-linejoin="round"/>
+<text x="${cx}" y="${cy+64}" text-anchor="middle" font-family="Georgia,'Times New Roman','Liberation Serif',serif" font-size="40" font-weight="700" fill="#1f3d2f">${xml(seal.tier.toUpperCase())}</text>
+<text x="${cx}" y="${cy+98}" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'Liberation Mono',monospace" font-size="19" font-weight="800" letter-spacing="3" fill="#1f3d2f">TIER ${Number(seal.tierIndex)} / ${Number(seal.tiers)}</text>`;
+}
+
 const tspans=(lines,x,lineHeight)=>lines.map((l,i)=>`<tspan x="${x}" dy="${i?lineHeight:0}">${xml(l)}</tspan>`).join('');
 
 // Only a base64 JPEG/PNG data URI (built server-side from a verified Scryfall
@@ -134,13 +181,16 @@ export const MAX_ART_BYTES=600_000;
 
 export function cardSvg(model,{art}={}){
  const hasArt=typeof art==='string'&&art.length<MAX_ART_BYTES*1.4&&SAFE_ART.test(art);
+ const seal=!hasArt&&model.seal&&SEAL_TIERS.includes(model.seal.tier)?model.seal:null;
+ // A seal takes the same right-hand space as commander art.
+ const side=hasArt||!!seal;
  // Text column narrows when the commander card sits on the right.
- const long=Array.from(model.title).length>(hasArt?16:28);
+ const long=Array.from(model.title).length>(side?16:28);
  const titleSize=long?62:76;
- const titleLines=wrapText(model.title,hasArt?(long?20:16):(long?28:22),2);
- const subLines=wrapText(model.subtitle,hasArt?32:40,2);
- const blurbChars=hasArt?50:64;
- const ruleEnd=hasArt?790:1090;
+ const titleLines=wrapText(model.title,side?(long?20:16):(long?28:22),2);
+ const subLines=wrapText(model.subtitle,side?32:40,2);
+ const blurbChars=side?50:64;
+ const ruleEnd=side?790:1090;
  const titleY=224;
  const subY=titleY+(titleLines.length-1)*(titleSize+8)+64;
  const blurbY=subY+(subLines.length-1)*46+56;
@@ -159,12 +209,12 @@ export function cardSvg(model,{art}={}){
 <rect x="40" y="40" width="1120" height="550" fill="none" stroke="#c9a85a" stroke-opacity=".35" stroke-width="1"/>
 <rect x="72" y="84" width="1056" height="462" rx="4" fill="#f6efdf"/>
 <rect x="72" y="84" width="14" height="462" fill="#c9a85a"/>
-<text x="120" y="134" font-family="ui-monospace,Menlo,Consolas,'Liberation Mono',monospace" font-size="${hasArt?20:22}" font-weight="800" letter-spacing="${hasArt?2:3}" fill="#805f35">${xml(model.kicker)}</text>
+<text x="120" y="134" font-family="ui-monospace,Menlo,Consolas,'Liberation Mono',monospace" font-size="${side?20:22}" font-weight="800" letter-spacing="${side?2:3}" fill="#805f35">${xml(model.kicker)}</text>
 <line x1="120" y1="154" x2="${ruleEnd}" y2="154" stroke="#c7b488" stroke-width="2"/>
 <text y="${titleY}" font-family="Georgia,'Times New Roman','Liberation Serif',serif" font-size="${titleSize}" font-weight="700" fill="#1f3d2f">${tspans(titleLines,120,titleSize+8)}</text>
 <text y="${subY}" font-family="Georgia,'Times New Roman','Liberation Serif',serif" font-size="38" font-style="italic" fill="#8a6a2f">${tspans(subLines,120,46)}</text>
 <text y="${blurbY}" font-family="system-ui,-apple-system,'Segoe UI',Arial,'Liberation Sans',sans-serif" font-size="25" fill="#43584a">${tspans(blurbLines,120,34)}</text>
-${cardArt}
+${cardArt}${seal?sealSvg(seal):''}
 <text x="120" y="584" font-family="Georgia,'Times New Roman','Liberation Serif',serif" font-size="26" font-weight="700" letter-spacing="2" fill="#f6efdf">DEEP CUTS <tspan fill="#c9a85a" font-style="italic">EDH</tspan></text>
 <text x="1080" y="584" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,'Liberation Mono',monospace" font-size="17" font-weight="700" letter-spacing="2" fill="#c9a85a">${xml(model.footer)} · deep-cuts-edh.pages.dev</text>
 </svg>`;

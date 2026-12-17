@@ -4,7 +4,7 @@ import {register,socialWrite} from "../../src/community-social.js";
 import {gamesWrite} from "../../src/community-games.js";
 export async function onRequestGet({request,env}) {
  if(!env.DB)return fail("Community database unavailable.",503);
- try{return await communityRead(request,env.DB)}catch(e){console.error("community GET",e);return fail("Unable to load community data.",503)}
+ try{return await communityRead(request,env.DB,env)}catch(e){console.error("community GET",e);return fail("Unable to load community data.",503)}
 }
 export async function onRequestPost({request,env}) {
  if(!env.DB||!env.TURNSTILE_SECRET)return fail("Community backend unavailable.",503);
