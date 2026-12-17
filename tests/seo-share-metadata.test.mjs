@@ -11,7 +11,7 @@ const locs=[...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]
 // Game prototype and promotion directories belong to their own lanes (docs/DEVELOPMENT-LANES.md).
 const gameLane=path=>/^\/games\/(hive-run|mana-heist|stackbreaker)\//.test(path);
 // Pages currently touched by older open PRs; add them here once those land.
-const followUp=new Set(["/games","/nominations"]);
+const followUp=new Set(["/games"]);
 
 const file=path=>path==="/"?"index.html":path.slice(1)+".html";
 const meta=(html,attr,name)=>html.match(new RegExp(`<meta\\s+${attr}=["']${name}["']\\s+content=["']([^"']*)["']`,"i"))?.[1];
