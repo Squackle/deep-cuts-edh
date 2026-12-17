@@ -55,7 +55,7 @@ export function mountGameFullscreen(stage, { doc = document, win = window } = {}
   button.addEventListener('click', event => {
     if (isActive()) exit(); else void enter();
     // Taps hand keyboard play back to the game; keyboard presses keep focus here.
-    if (event?.detail > 0) frame?.focus?.();
+    if (event?.detail > 0) frame?.focus?.({ preventScroll: true });
   });
   doc.addEventListener('fullscreenchange', paint);
   doc.addEventListener('webkitfullscreenchange', paint);
