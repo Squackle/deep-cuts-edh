@@ -211,7 +211,8 @@
    if(state.assisted)section.append(node("p","arcane-assisted","ASSISTED · "+state.hintCount+" HINT"+(state.hintCount===1?"":"S")+" USED"));
    section.append(node("div","arcane-result-score",state.score+" / 100 POINTS"));
    section.append(node("p","",state.answer?.definition||""));
-   if(state.answer?.scryfall)section.append(link(state.answer.isCreatureType?"BROWSE "+state.answer.word+" CREATURES ON SCRYFALL ↗":"EXPLORE "+state.answer.example.toUpperCase()+" ON SCRYFALL ↗",state.answer.scryfall));
+   const example=typeof state.answer?.example==="string"?state.answer.example:"";
+   if(state.answer?.scryfall&&(state.answer.word||example))section.append(link(example?"EXPLORE "+example.toUpperCase()+" ON SCRYFALL ↗":"BROWSE "+state.answer.word+" CREATURES ON SCRYFALL ↗",state.answer.scryfall));
   }else{
    section.append(node("h3","",state.won?"All four connections found!":"The evidence is complete."));
    section.append(node("div","arcane-result-score",state.score+" / 100 POINTS"));

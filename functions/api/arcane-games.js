@@ -89,8 +89,11 @@ function cipherState(puzzle,history){
   hintRevealCount:hintAvailable?Math.min(hintSize(wordLength),wordLength-knownPositions.size):0,
   hintAvailable,assisted:hintCount>0,won,finished,score,
   ...(finished?{answer:{word:puzzle.word,definition:puzzle.definition,
-   ...(String(puzzle.edition).startsWith("creature-types-")?{isCreatureType:true,scryfall:"https://scryfall.com/search?q="+encodeURIComponent('t:creature t:"'+puzzle.word+'"')}
-    :{example:puzzle.example,scryfall:exactCardUrl(puzzle.example)})}}:{})};
+   // Every cipher edition so far (creature-types-v2/v3, sealed-cipher-v4) is a
+   // creature type with no example card. Only a puzzle that names an example
+   // links to that card; anything else browses the type, never an undefined name.
+   ...(typeof puzzle.example==="string"&&puzzle.example?{example:puzzle.example,scryfall:exactCardUrl(puzzle.example)}
+    :{isCreatureType:true,scryfall:"https://scryfall.com/search?q="+encodeURIComponent('t:creature t:"'+puzzle.word+'"')})}}:{})};
 }
 
 function boardState(puzzle,history){
