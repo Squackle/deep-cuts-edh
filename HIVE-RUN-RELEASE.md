@@ -59,3 +59,7 @@ The encounter name, phase counter, dingy-ochre ability charge ring and WEBBED ba
 Since simulation behavior changed, `RULES_VERSION` is now `hive-1.3`. Permanent Arcade leaderboards retain older verified scores, identifying legacy rules when appropriate. New ranked sessions use the revised deterministic replay rules. Lair remains unranked; no Daily Ritual was restored.
 
 **Naming convention:** Future releases retain the single-word thematic titles required in `docs/HIVE-RUN-RELEASE-NAMING.md`.
+
+## Site shell — 2026-12-17
+
+The public route `/games/hive-run/` now uses the shared Deep Cuts site header, breadcrumbs and footer, like the other Arcade games, and plays the unchanged game from a same-origin frame at `/games/hive-run/play/` (noindex; framing allowed only from this site in `_headers`). The standalone lab-style bar and intro were dropped from the game document; sign-in and Arcade links open in the top window. Game Only still works: the frame allows fullscreen, and `site-shell.js` lines the frame up with the screen while Game Only is on. No gameplay, scoring, replay or API change; RULES_VERSION stays hive-1.5.4.

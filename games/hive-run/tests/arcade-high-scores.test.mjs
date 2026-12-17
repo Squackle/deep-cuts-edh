@@ -117,7 +117,7 @@ test("record panel prioritizes server-verified rank over this browser's local hi
  assert.equal(classes.has("is-ranked"),false);
 });
 test("HTML puts player best above a themed 3-column, ten-entry scoreboard",()=>{
- const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
  const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
  const main=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
  assert.ok(html.indexOf('id="personalRecord"')<html.indexOf('id="leaderboardTitle"'));

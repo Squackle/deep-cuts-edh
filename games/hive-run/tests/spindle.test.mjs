@@ -65,7 +65,7 @@ test("an enemy surrounded by its own powers waits; it does not vanish",()=>{
  }
 });
 test("encounter HUD is outside the full 18x22 arena, including Game Only",()=>{
- const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
  const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
  const main=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
  const hud=html.indexOf('id="encounterHud"'),arena=html.indexOf('class="arena" id="arena"'),canvas=html.indexOf('id="gameCanvas"');
@@ -74,7 +74,7 @@ test("encounter HUD is outside the full 18x22 arena, including Game Only",()=>{
  assert.match(css,/\.encounter-hud\[hidden\]/);
  assert.match(css,/body\.game-only \.arcade-frame\{grid-template-rows:auto auto auto minmax\(0,1fr\) auto\}/);
  assert.match(main,/\$\("encounterHud"\)\.hidden=!ability&&banner\.hidden/);
- assert.match(html,/2\.0 · DOMINION/);
+ assert.match(readFileSync(new URL("../index.html",import.meta.url),"utf8"),/2\.0 · DOMINION/);
 });
 
 test("Weaver can spin three distinct snares within 15 seconds; a fourth is capped",()=>{

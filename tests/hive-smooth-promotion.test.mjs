@@ -8,9 +8,9 @@ import {newRun,start,step,RULES_VERSION} from "../games/hive-run/src/engine.js";
 const read=path=>readFileSync(new URL(path,import.meta.url),"utf8");
 test("lab-based visual motion is common to both Brood Trail and Predator Hunt",()=>{
  const main=read("../games/hive-run/src/main.js");
- const html=read("../games/hive-run/index.html");
+ const html=read("../games/hive-run/play/index.html");
  assert.equal(RULES_VERSION,"hive-1.5.4","Preserve production ranked score rules version");
- assert.match(html,/src="\.\/src\/main\.js"/);
+ assert.match(html,/src="\.\.\/src\/main\.js"/);
  assert.match(main,/import \{smoothBody,motionPhase\} from "\.\/render-motion\.js"/);
  assert.match(main,/const body=run\.status==="running"\?smoothBody\(state\.visualBefore,run\.body/);
  assert.match(main,/paintBackdrop\(context,canvas,arenaBackground,COLS,ROWS,CELLS,run\.biome\)/);

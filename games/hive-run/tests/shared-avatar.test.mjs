@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const shared=readFileSync(new URL("../../../header-profile.js",import.meta.url),"utf8");
-const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
 const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
 const game=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
 
@@ -69,7 +69,10 @@ test("game top-right avatar reuses the actual site-wide account component",async
  assert.equal(button.classList.contains("is-signed-in"),false);
 });
 test("signed-in leaderboard box is hidden, guests still have a sign-in link",()=>{
- assert.match(html,/<header class="lab-header" data-profile-header>/);
+ const shell=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(shell,/<header class="site-header">/);
+ assert.match(shell,/src="\/header-profile\.js"/);
+ assert.doesNotMatch(html,/lab-header/);
  assert.match(html,/id="gameProfileBridge"[^>]*hidden/);
  assert.match(html,/id="gameSignInLink"/);
  assert.doesNotMatch(html,/id="gameProfileLink"/);
@@ -77,8 +80,7 @@ test("signed-in leaderboard box is hidden, guests still have a sign-in link",()=
  assert.match(game,/\$\("gameProfileBridge"\)\.hidden=true/);
  assert.match(css,/\.field-network-bridge\[hidden\]\{display:none!important\}/);
  assert.match(css,/@media\(max-width:580px\)/);
- assert.match(html,/href="\/header-profile\.css"/);
- assert.match(html,/src="\/header-profile\.js"/);
+ assert.match(shell,/href="\/header-profile\.css"/);
 });
 
 test("avatar URL contract rejects hostile origins, prefixes, suffixes and malformed queries",()=>{

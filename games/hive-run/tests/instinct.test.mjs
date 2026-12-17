@@ -95,7 +95,7 @@ test("SESSION BEST resets on reload and is scoped per mode and expedition",()=>{
 });
 test("browser gate freezes the frame loop and retains replay-rules version",()=>{
  const main=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
- const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
  assert.match(main,/if\(awaitingMutationResume\)\{[\s\S]*?draw\(\);requestAnimationFrame\(loop\);return;/);
  assert.match(main,/state\.lastFrame=0;state\.accumulator=0;/);
  assert.match(main,/resumeMutationByKey\(event\.key\)/);
@@ -103,7 +103,7 @@ test("browser gate freezes the frame loop and retains replay-rules version",()=>
  assert.match(main,/showMutationDraft\([^\n]*state\.run\.mode\)/);
  assert.match(html,/id="mutationResume"[^>]*hidden/);
  assert.match(html,/SESSION BEST/);
- assert.match(html,/2\.0 · DOMINION/);
+ assert.match(readFileSync(new URL("../index.html",import.meta.url),"utf8"),/2\.0 · DOMINION/);
  assert.equal(RULES_VERSION,"hive-1.5.4","Dominion 2.0 intentionally advances replay rules");
 });
 test("permanent release naming instruction is kept in source control",()=>{
@@ -136,7 +136,7 @@ test("Instinct Ready can resume with a safe mobile swipe, not a reverse or tap",
  }
  assert.equal(swipeHeading(NaN,25),null);
  const main=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
- const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
  assert.match(main,/awaitingMutationResume\s*\?\s*resumeMutationByKey\(SWIPE_RESUME_KEYS\[heading\]\)\s*:\s*handleDirection\(heading\)/);
  assert.match(html,/SWIPE OR PRESS A MOVEMENT KEY TO RESUME/);
 });

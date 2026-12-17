@@ -53,7 +53,7 @@ test("only server-verified profiles receive clickable leaderboard links",()=>{
  assert.equal(guest.length,1,"unverified historical guest link must not render");
 });
 test("submission form displays only three-slot input and identity explanation",()=>{
- const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
  const main=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
  assert.match(html,/id="playerAlias"[^>]*minlength="3" maxlength="3"/);
  assert.doesNotMatch(html,/id="playerProfile"/);

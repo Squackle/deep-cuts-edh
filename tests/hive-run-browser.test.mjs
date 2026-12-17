@@ -46,7 +46,12 @@ test("Dominion launch works on phone and desktop: Brood Trail, Hunt and Broodmot
     await page.route(/^https:\/\//,route=>route.abort());
     const activate=async locator=>width===390?locator.tap():locator.click();
     try{
+     // Public page: shared site header, game in the same-origin frame.
      await page.goto(origin+"/games/hive-run/",{waitUntil:"domcontentloaded"});
+     assert.equal(await page.locator("header.site-header").count(),1);
+     assert.equal(await page.locator("footer.site-footer").count(),1);
+     await page.frameLocator('iframe[title="Hive Run game"]').locator("#primaryButton").waitFor({state:"visible"});
+     await page.goto(origin+"/games/hive-run/play/",{waitUntil:"domcontentloaded"});
      await page.locator("#primaryButton").waitFor({state:"visible"});
      await page.waitForTimeout(100);
      assert.deepEqual(errors,[],"Startup must not throw before controls are wired");
