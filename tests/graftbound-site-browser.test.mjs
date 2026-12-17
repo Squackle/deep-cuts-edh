@@ -45,7 +45,7 @@ test('verified GRAFTBOUND run: start, submit, resume, tamper resync, finish, lea
   const db = d1(SCHEMA); db.raw.exec('UPDATE graftbound_launch_v1 SET enabled=1');
   const id = hex(16), key = `dcprofile1_${id}_${hex(32)}`;
   db.raw.prepare('INSERT INTO community_profiles(id,handle,key_hash) VALUES(?,?,?)').run(id, 'Grafter', await hash(key));
-  const { server, origin } = await serve({ db, authorization: 'Bearer ' + key });
+  const { server, origin } = await serve({ db, legacy: true, authorization: 'Bearer ' + key });
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -91,7 +91,7 @@ test('verified GRAFTBOUND run: start, submit, resume, tamper resync, finish, lea
 
 test('ranked off: the page explains it and the game is still playable as practice', { timeout: 120000 }, async () => {
   const db = d1(SCHEMA);
-  const { server, origin } = await serve({ db });
+  const { server, origin } = await serve({ db, legacy: true });
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -111,7 +111,7 @@ test('restarting a verified run ignores a delayed segment from the previous run'
   const db = d1(SCHEMA); db.raw.exec('UPDATE graftbound_launch_v1 SET enabled=1');
   const id = hex(16), key = `dcprofile1_${id}_${hex(32)}`;
   db.raw.prepare('INSERT INTO community_profiles(id,handle,key_hash) VALUES(?,?,?)').run(id, 'Grafter', await hash(key));
-  const { server, origin } = await serve({ db, authorization: 'Bearer ' + key });
+  const { server, origin } = await serve({ db, legacy: true, authorization: 'Bearer ' + key });
   const browser = await launchBrowser();
   const oldSegmentAccepted = Promise.withResolvers();
   const releaseOldResponse = Promise.withResolvers();
