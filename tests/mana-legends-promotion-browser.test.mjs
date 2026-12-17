@@ -40,7 +40,7 @@ test('Mana Legends in the Arcade: site template, a full round inside the frame, 
    const page=await browser.newPage({viewport,hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
    const errors=[],api=[];
    page.on('pageerror',e=>errors.push(String(e)));
-   page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))api.push(r.url());});
+   page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/mana-legends'))api.push(r.url());});
    await page.route(/^https:\/\//,r=>r.abort());
    await page.addInitScript(({saveKey,profileKey,save,profile})=>{
     if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');
