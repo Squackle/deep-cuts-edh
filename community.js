@@ -82,6 +82,20 @@ export function card(title,body,meta){
 }
 export function empty(target,text){clear(target);target.append(el("p",text,"cm-empty"))}
 let profileReadVersion=0;
+// A shared verified-milestone link (/community?profile=<handle>&milestone=<signed
+// token>, issue #65). Read once at load, before tab routing rewrites the URL.
+const sharedMilestone=(()=>{try{const t=new URLSearchParams(location.search).get("milestone")||"";return /^[a-f0-9]{32}\.[a-z]{3,12}\.[1-9]\.[A-Za-z0-9_-]{22}$/.test(t)?t:""}catch{return ""}})();
+function sharedMilestoneCard(profileId){
+ // The token names the profile it was issued for; show it only on that profile.
+ if(!sharedMilestone||sharedMilestone.split(".")[0]!==profileId)return null;
+ const box=el("figure",null,"share-card-panel cm-shared-milestone");
+ const img=el("img",null,"share-card-preview");
+ Object.assign(img,{src:"/share/milestones/"+sharedMilestone+".svg",width:1200,height:630,decoding:"async",alt:"Shared verified milestone card"});
+ // The server re-checks the record; a card that no longer holds is a 404.
+ img.addEventListener("error",()=>box.remove(),{once:true});
+ box.append(img,el("figcaption","Verified milestone shared by this investigator. It is checked against their saved records each time it loads.","share-card-text"));
+ return box;
+}
 export function setTab(tab){
  if(tab!=="network"){
   ++profileReadVersion;
@@ -279,6 +293,7 @@ async function showProfile(handle){
   if(!x?.profile?.handle||!x.counts||!Array.isArray(x.badges)||!Array.isArray(x.decks))throw new Error("Incomplete profile response");
   history.replaceState(null,"",location.pathname+"?profile="+encodeURIComponent(x.profile.handle));
   clear(n);n.append(portrait(x.profile));
+  const shared=sharedMilestoneCard(x.profile.id);if(shared)n.append(shared);
   n.append(el("p",x.counts.comments+" findings · "+x.counts.tests+" playtests · "+x.counts.followers+" followers","cm-note"));
   for(const b of x.badges)n.append(badge(b));
   attachProfileReputation(n,x.profile.handle);
