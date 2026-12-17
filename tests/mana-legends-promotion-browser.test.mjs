@@ -53,6 +53,13 @@ test('Mana Legends in the Arcade: site template, a full round inside the frame, 
    assert.ok(stage.y<=1&&stage.height>=viewport.height-1,'game frame fills the screen: '+JSON.stringify(stage));
    assert.equal(await page.locator('header.site-header').count(),1);
    assert.equal(await page.locator('footer.site-footer').count(),1);
+   // Full screen toggle: native where the browser allows it, otherwise the stage covers the window.
+   const fsButton=page.locator('#mana-legends-play .game-fs-button');
+   const fsLabel=label=>page.waitForFunction(l=>document.querySelector('#mana-legends-play .game-fs-button').getAttribute('aria-label')===l,label);
+   await fsButton.click();await fsLabel('Exit full screen');
+   const full=await page.locator('#mana-legends-play iframe').boundingBox();
+   assert.ok(full.y<=40&&full.y+full.height>=viewport.height-1,'full screen frame fills the window: '+JSON.stringify(full));
+   await fsButton.click();await fsLabel('Full screen');
    const frame=page.frameLocator('iframe[title="Mana Legends game"]');
    await frame.getByRole('button',{name:/^Buy Llanowar Elves for 1 mana, shop 1/}).click();
    const merged=frame.getByRole('button',{name:/Llanowar Elves, 2 stars/});
