@@ -1,0 +1,304 @@
+.tier-goal { display: none; }
+
+/* Phones held upright: the battlefield runs top to bottom, enemy above, you
+   below, like a tabletop seen from behind your commander. The HUD takes two
+   slim rows on top; the bench, the shop cards and the actions sit underneath. */
+@media (orientation: portrait) and (max-width: 600px) {
+  :root { --hud-h: 64px; --bench-h: 84px; --shop-h: 176px; --shop-row-h: 174px; --dais-room: 104px; }
+
+  /* ----- top strip: menu, your card, the enemy's card, settings ----- */
+  /* Layers: the strip's backdrop (18), the cards in the sides (19), then the
+     HUD's buttons and life bar on top (20). */
+  .hud {
+    height: var(--hud-h); padding: max(4px, env(safe-area-inset-top)) 6px 4px; gap: 4px; align-items: stretch;
+    background: none; border: 0; box-shadow: none;
+  }
+  body.screen-game main::before {
+    content: ''; position: fixed; z-index: 18; top: 0; left: 0; right: 0; height: var(--hud-h); pointer-events: none;
+    background: linear-gradient(#071226, #0b1c38); border-bottom: 2px solid #f0c46a66; box-shadow: 0 4px 12px #0008;
+  }
+  .hud-button { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; align-self: center; flex: none; }
+  #open-home { order: 0; }
+  #open-settings { order: 9; margin-left: auto; }
+  /* The round and the phase hang under the strip, top right of the field. */
+  .hud-round {
+    position: fixed; top: calc(var(--hud-h) + 6px); right: 8px; align-items: flex-end; gap: 2px; padding: 0;
+    background: none; border: 0; box-shadow: none; text-shadow: 0 2px 0 #0009, 0 0 8px #000a;
+  }
+  #hud-round { font-size: 21px; color: #fff; }
+  .hud-round::after { content: attr(data-phase); order: 1; font: 400 14px var(--display); color: var(--gold); }
+  .round-pips { order: 2; }
+  .round-pips i { width: 9px; height: 5px; }
+  .hud-mode { position: fixed; top: calc(var(--hud-h) + 70px); right: 8px; font-size: 9px; padding: 2px 6px; }
+  /* Life: a bar in your card. */
+  .hud-stat.life {
+    position: fixed; z-index: 21; top: calc(max(4px, env(safe-area-inset-top)) + 36px); left: 92px; width: calc(50% - 98px); height: 18px;
+    margin: 0; padding: 0 6px; border-radius: 9px; font-size: 11px; display: flex; align-items: center; gap: 3px; overflow: hidden;
+    background: linear-gradient(90deg, #2bb3a5 calc(var(--life, 1) * 100%), #0a1a2e calc(var(--life, 1) * 100%));
+    border: 1px solid #9ff3e366; color: #fff; text-shadow: 0 1px 0 #0009;
+  }
+  .hud-stat.life::before { content: '♥'; color: #ffd6d6; }
+  .hud-stat.life b { font-size: 12px; }
+  /* Mana: the flask beside Fight (placed with the tray, below). */
+  .hud #mana-box {
+    position: fixed; z-index: 21; right: calc(6px + 6px + 112px + 6px); bottom: calc(var(--safe-b) + 6px + 4px); width: 62px; height: 48px;
+    flex-direction: column; justify-content: center; align-items: center; gap: 0; padding: 0 2px; border-radius: 12px; font-size: 11px;
+    background: radial-gradient(circle at 50% 35%, #1c4d8a, #0a1a36); border: 2px solid #7fc4ff88;
+  }
+  .hud-stat.mana::before { content: none; }
+  /* It belongs to the shop: fights and results hide it. */
+  body:not(.shop-phase) .hud #mana-box { display: none; }
+  #mana-flask { width: 22px; height: 26px; margin: 0; }
+  /* Level and XP: a badge above your commander's dais, bottom right. */
+  .hud-stat.level {
+    position: fixed; z-index: 16; right: 6px; bottom: calc(var(--shop-row-h) + var(--bench-h) + var(--safe-b) + 64px); width: 88px; height: auto;
+    flex-direction: column; gap: 3px; padding: 4px 6px 5px; border-radius: 12px; font-size: 12px; line-height: 1;
+  }
+  .hud-stat.level small { font-size: 10px; color: #d6e4fc; }
+  .hud-stat.level::after {
+    content: ''; width: 100%; height: 4px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold) calc(var(--xp, 0) * 100%), #ffffff22 calc(var(--xp, 0) * 100%));
+  }
+
+  /* ----- the commanders' cards sit in the strip; your colors and artifacts
+     run down the left of the field, the enemy's down the right ----- */
+  .side { top: calc(var(--hud-h) + 92px); max-width: 64px; gap: 6px; z-index: 19; }
+  .side-a { left: 4px; top: calc(var(--hud-h) + (100dvh - var(--hud-h) - 190px) * .48); }
+  .side-b { right: 4px; }
+  .side .commander-chip {
+    position: fixed; z-index: 21; top: max(4px, env(safe-area-inset-top)); height: calc(var(--hud-h) - 10px);
+    width: calc(50% - 50px); padding: 3px 6px 3px 3px; gap: 6px; border-radius: 12px; align-items: flex-start;
+  }
+  .side-a .commander-chip { left: 42px; background: linear-gradient(#123c66, #0b2442); border-color: #5fc8ff; box-shadow: 0 0 12px #3fb0ff66; }
+  .side-b .commander-chip { right: 42px; background: linear-gradient(#5a1a2a, #350e18); border-color: #ff7a8a; box-shadow: 0 0 12px #ff5a6a55; padding: 3px 3px 3px 6px; }
+  .commander-chip .art { display: block; width: 44px; height: 44px; border-radius: 9px; flex: none; }
+  .commander-chip > span:last-child { display: grid; gap: 1px; padding-top: 1px; }
+  .commander-chip b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .commander-chip small { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side-a .commander-chip small { display: none; }
+  /* Your fielded count, big and faint in the middle of your half. */
+  .side-a .board-label {
+    position: fixed; z-index: 1; left: 50%; transform: translateX(-50%); top: calc(var(--hud-h) + (100dvh - var(--hud-h) - 190px) * .66);
+    background: none; border: 0; box-shadow: none; pointer-events: none; font: 400 0px var(--display); color: transparent; padding: 0;
+  }
+  .side-a .board-label .board-count { font: 400 34px var(--display); color: #ffffff55; text-shadow: 0 2px 0 #0003; margin: 0; }
+  .side-a .board-label .board-count::before { content: '⚑ '; font-size: 26px; }
+  .side-a .board-label .board-count.full { color: #ffe7a066; }
+  .side-b .board-label {
+    position: fixed; z-index: 22; top: calc(max(4px, env(safe-area-inset-top)) + 38px); right: 92px; max-width: calc(50% - 140px);
+    font-size: 9px; padding: 1px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* Bond chips become columns of color pips with their next step. */
+  .side .bond-open { flex-direction: column; align-items: center; min-height: 0; padding: 4px 3px; gap: 3px; border-radius: 12px; width: 52px; font-size: 11px; }
+  .side .bond-title { font-size: 12px; }
+  .side .tier-pips { flex-direction: column; gap: 4px; display: flex; }
+  .side .tier-pips span { flex-direction: column; gap: 0; font-size: 11px; color: #fff; line-height: 1.05; }
+  .side .tier-pips .pip { width: 24px; height: 24px; font-size: 13px; }
+  .tier-goal { display: inline; color: #d6e4fc99; font-size: 9px; }
+  .side .rack { flex-direction: column; align-items: center; }
+  .side .rack-chip { max-width: 60px; }
+
+  /* ----- tray: the bench (a wooden rack on the scene, beside your
+     commander's dais in the bottom right), then the shop and actions ----- */
+
+  .tray { gap: 5px; padding: 0 6px var(--safe-b); background: none; pointer-events: none; }
+  .tray > * { pointer-events: auto; }
+  .bench-row {
+    align-self: flex-start; width: calc(100% - var(--dais-room)); height: var(--bench-h); padding: 4px 5px; border-radius: 12px; position: relative;
+    background: linear-gradient(#a8744a, #7d5133 55%, #5f3c25); border: 2px solid #e7b75d; box-shadow: inset 0 2px 0 #ffffff33, 0 4px 10px #0007;
+  }
+  .bench { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 3px; height: 100%; }
+  .bench-slot { background: #3b2414aa; border: 1px solid #00000055; box-shadow: inset 0 2px 4px #0007; }
+  .bench-row { display: grid; grid-template-columns: minmax(0, 1fr) 46px; grid-template-rows: 1fr 1fr; gap: 3px; }
+  .bench-row .bench { grid-row: 1 / 3; }
+  .bench-row .deploy { position: static; grid-column: 2; grid-row: 2; height: auto; min-height: 0; padding: 0 2px; font-size: 10.5px; line-height: 1.05; white-space: normal; border-radius: 8px; }
+  .bench-row #undo { position: static; grid-column: 2; grid-row: 1; width: auto; right: auto; font-size: 16px; }
+  .bench-count { display: none; }
+  .bench-slot { width: auto; height: auto; min-height: 0; border-radius: 8px; }
+  .shop-row {
+    height: auto; padding: 6px; gap: 6px; border-radius: 16px;
+    grid-template-columns: minmax(0, 1fr) 62px 112px; grid-template-rows: 108px 48px;
+    grid-template-areas: "shop shop shop" "tools mana fight";
+  }
+  .shop { grid-area: shop; display: grid; overflow: hidden; gap: 5px; }
+  .shop-tools { grid-area: tools; width: auto; flex-direction: row; gap: 5px; }
+  .shop-tools .tool { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 1px; padding: 2px 4px; font-size: 12px; line-height: 1.1; }
+  .shop-tools .tool.level-up { flex-direction: column; }
+  .shop-tools .xp-bar { width: 80%; height: 3px; }
+  .fight-box { grid-area: fight; width: auto; gap: 1px; }
+  .fight-box .primary { flex: 1; font-size: 1.15rem; min-height: 0; padding: 2px 8px; }
+  .fight-box .mana-line { margin: 0; font-size: 11px; line-height: 1.1; text-align: center; }
+  .fight-box .fight-hint { display: none; }
+
+  /* Shop cards: art on top, the name in full underneath. */
+  .offer { display: block; border-radius: 11px; border-width: 2px; }
+  .offer img.figure-art, .offer img { position: absolute; inset: 0 0 auto 0; height: 62%; }
+  .offer .cost-pip { width: 20px; height: 20px; font-size: 12px; left: 3px; top: 3px; }
+  .offer .role-icon { width: 18px; height: 18px; font-size: 11px; right: 3px; top: 3px; }
+  .offer .offer-colors { top: auto; bottom: 40%; left: 3px; }
+  .offer .owned { top: 24px; right: 3px; font-size: 10px; }
+  .offer .hint { top: 4px; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); width: 18px; height: 18px; padding: 0; overflow: hidden; color: transparent; font-size: 0; border-radius: 50%; }
+  .offer .hint::before { content: '✦'; color: #fff3c0; font-size: 10px; display: grid; place-items: center; height: 100%; }
+  .offer .cell-name { position: absolute; padding: 0; overflow-wrap: anywhere; max-width: none; width: auto; left: 3px; right: 3px; bottom: 14px; font-size: 11px; line-height: 1.1; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; }
+  .offer .offer-text { position: absolute; min-height: 0; line-height: 1.1; padding: 0; left: 3px; right: 3px; bottom: 2px; font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .offer .offer-meta { display: none; }
+  .offer-about { width: 22px; height: 22px; font-size: 11px; right: -2px; bottom: auto; top: calc(58% - 22px); }
+
+  /* ----- the creature you tapped: a sheet over the shop, so the bench and
+     the whole field stay in reach for placing it ----- */
+  .info-sheet {
+    top: auto; bottom: var(--safe-b); left: 6px; right: 6px; width: auto; height: var(--shop-h); max-height: none;
+    padding: 8px 10px; border-radius: 16px; font-size: 12.5px; gap: 6px;
+    grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
+  }
+  .info-sheet .info-body { overflow: auto; display: grid; gap: 4px; align-content: start; }
+  .info-sheet .credit { display: none; }
+  .info-sheet .info-actions .tool { min-height: 34px; padding: 3px 10px; font-size: 13px; }
+  body.has-info .shop-row { visibility: hidden; }
+
+  /* ----- fights ----- */
+  .battle-bar { bottom: var(--safe-b); gap: 6px; padding: 5px; }
+  .battle-bar .tool { min-width: 72px; }
+
+  /* ----- tutorial coach: full width under the HUD, button beside the text ----- */
+  .tutorial { width: calc(100vw - 16px); top: calc(var(--hud-h) + 4px); padding: 7px 8px 7px 12px; gap: 1px 10px; border-width: 2px; border-radius: 14px; }
+  .tutorial h2 { font-size: 15px; }
+  .tutorial p { font-size: 12.5px; line-height: 1.3; }
+  .tutorial-step { font-size: 10px; }
+  .tutorial-actions button, .tutorial .ghost-button { min-height: 36px; padding: 4px 10px; font-size: 12px; }
+  body.after .tutorial { top: calc(var(--hud-h) + 4px); bottom: auto; }
+  body.after.tutorial-on .results { top: calc(var(--hud-h) + 96px); }
+
+  /* ----- results ----- */
+  .results { inset: calc(var(--hud-h) + 4px) 6px var(--safe-b); }
+  .results-card { padding: 12px 12px 0; gap: 8px; }
+  .results-title { font-size: 28px; }
+
+  /* Without WebGL the flat board stands upright too: 4 across, 8 deep. */
+  .flat .cells { inset: calc(var(--hud-h) + 74px) 7% calc(var(--tray-h, 240px) + 8px); }
+
+  .toast { bottom: calc(var(--tray-h, 230px) + 10px); max-width: calc(100vw - 24px); }
+  .spell-banner { top: 22%; }
+}
+
+/* ----- menus held upright ----- */
+@media (orientation: portrait) and (max-width: 600px) {
+  /* Commander select keeps its count of unlocked commanders, on a line of its own. */
+  .pick-head { grid-template-columns: auto 1fr; row-gap: 2px; }
+  .pick-mode { display: block; grid-column: 1 / -1; justify-self: center; font-size: 11px; padding: 2px 10px; }
+  /* A locked commander's padlock sits on its portrait, clear of the name. */
+  .commander-option { position: relative; }
+  .commander-option .lock-badge { left: calc(50% + 6px); top: 2px; width: 20px; height: 20px; }
+  .commander-option .lock-badge .icon { width: 12px; height: 12px; }
+  .arena-choice { gap: 6px; }
+  .arena-option { font-size: 12.5px; padding: 6px 12px; }
+
+  /* Home: scrolls on short phones, with the menu dock always in reach at the
+     bottom as two rows of three. */
+  .home { overflow-y: auto; overscroll-behavior: contain; grid-template-rows: auto auto minmax(190px, 1fr) auto auto auto auto; gap: 7px; }
+  .home-nav {
+    position: sticky; bottom: 0; z-index: 3;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px;
+  }
+  .nav-tab { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 5px; padding: 3px 4px 3px 3px; font-size: 11px; letter-spacing: 0; border-radius: 12px; }
+  .nav-tab .gem { width: 27px; height: 27px; border-radius: 8px; }
+  .nav-tab .count { top: -5px; right: auto; left: 20px; font-size: 9px; }
+  .lobby-right .rail-card { padding: 8px 9px; }
+  .play-row { gap: 6px; }
+  .play-row:has(.fresh) .play-side .gem { display: none; }
+  .play-row:has(.fresh) .play-side { padding-left: 10px; }
+  .play-side b { font-size: 16px; }
+  .play-side small { font-size: 10.5px; }
+  .home-foot { font-size: 8.5px; }
+
+  /* Planar Gate: the gate fills the width above its button and odds. */
+  .gate-screen { padding-left: 10px; padding-right: 10px; }
+  .gate-head { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; }
+  .gate-head h2 { font-size: 24px; }
+  .gate-head .brand span { font-size: 9px; letter-spacing: .2em; }
+  .gate-head .pill.shards { font-size: 15px; padding: 4px 10px 4px 6px; }
+  .gate-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .gate-stage { grid-column: 1; height: auto; width: 100%; max-height: 100%; aspect-ratio: 4 / 5; align-self: center; }
+  .gate-reveal { grid-column: 1; grid-row: 2; justify-self: stretch; display: grid; justify-items: center; }
+  .reward-card { width: min(340px, calc(100vw - 28px)); }
+  .gate-foot { gap: 10px; min-height: 0; }
+  .gate-open { min-width: 0; width: min(300px, calc(100vw - 32px)); padding: 10px 18px; font-size: 20px; }
+
+  /* Panels: tabs share the width; Settings stacks each label over its control. */
+  .panel-dialog, dialog { max-width: calc(100vw - 16px); }
+  .locker-tabs button { flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: 13.5px; gap: 4px; }
+  .locker-tabs button .icon { width: 16px; height: 16px; }
+  .locker-grid { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); }
+  #settings label:not(.check) { flex-wrap: wrap; }
+  #settings select, #settings input:not([type]), #settings input[name=display-name] { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+  #settings input[type=range] { flex: 1 1 120px; max-width: none; }
+}
+
+/* ----- short phones held upright (iPhone SE and the like) ----- */
+@media (orientation: portrait) and (max-width: 600px) and (max-height: 740px) {
+  :root { --hud-h: 58px; --bench-h: 70px; --shop-h: 150px; --shop-row-h: 147px; }
+  .hud-button { width: 32px; height: 32px; }
+  .hud-stat.life { top: calc(max(4px, env(safe-area-inset-top)) + 31px); height: 16px; }
+  .hud #mana-box { height: 42px; }
+  #hud-round { font-size: 18px; }
+  .shop-row { grid-template-rows: 90px 42px; padding: 5px; gap: 5px; }
+  .offer .offer-text { display: none; }
+  .offer .cell-name { bottom: 4px; }
+  .offer img.figure-art, .offer img { height: 66%; }
+  .offer .offer-colors { bottom: 36%; }
+  .commander-chip .art { width: 38px; height: 38px; }
+  .home { grid-template-rows: auto auto minmax(140px, 1fr) auto auto auto auto; gap: 6px; }
+  .lobby-right .rail-card p { display: none; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .offer .hint.merge, .offer .hint.pair, .offer .hint.match {
+    top: 3px; left: auto; right: 2px; transform: none; border-radius: 6px;
+    width: auto; min-width: 23px; padding: 0 2px; line-height: 18px;
+    background: #ffe39d; color: #18263a; font-size: 10px; letter-spacing: 0;
+  }
+  .offer .hint.merge { background: #83ffd2; }
+  .offer .hint.merge::before, .offer .hint.pair::before, .offer .hint.match::before {
+    display: block; color: inherit; font: 900 10px/18px system-ui,sans-serif; content: '2/3';
+  }
+  .offer .hint.match::before { content: '×2'; }
+  .offer .hint.merge::before { content: '↑★'; }
+  .offer-about { height: 25px; width: 25px; top: calc(58% - 25px); right: 0; }
+}
+
+/* Keep a small glyph and a generous touch target. The aura carries the color. */
+.side .bond-open, .shop-phase .side .bond-open {
+  display: grid; place-items: center; width: 42px; min-width: 42px; height: 42px; min-height: 42px;
+  padding: 0; background: transparent; border: none; box-shadow: none; color: #c8ced7;
+}
+.side .bond-open > span {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: #19222ce0; border: 1px solid #89919e; font: 16px/1 system-ui,sans-serif;
+}
+.side .bond-open:is(:focus-visible,:hover) > span { color: white; border-color: white; }
+.panel-dialog:has(.bond-brief) { width: min(320px, calc(100vw - 24px)); height: fit-content; max-height: min(420px, calc(100dvh - 24px)); overflow-y: auto; }
+.bond-brief { display: grid; gap: 10px; line-height: 1.45; }
+.brief-colors { display: flex; gap: 6px; }
+.brief-tier { display: flex; justify-content: space-between; gap: 8px; padding: 6px; background: #ffffff0b; border-radius: 8px; }
+.offer img.shop-print:not(.figure-art) { object-fit: cover; object-position: center 30%; filter: none; }
+
+/* Leave all 18 placement targets free, even at the corners of the board. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .hud-stat.level { top: calc(var(--hud-h) + 9px); bottom: auto; left: 50%; transform: translateX(-50%); pointer-events: none; }
+  .side-a .bond-open { position: fixed; left: 4px; bottom: calc(var(--shop-row-h) + var(--bench-h) + var(--safe-b) + 2px); }
+  .side-b .bond-open { position: fixed; right: 5px; top: calc(var(--hud-h) + 59px); }
+  .bench-row .bench { grid-template-rows: minmax(0, 1fr); align-items: center; }
+  .bench-row .bench-slot { height: min(54px, 100%); width: 100%; min-width: 0; }
+}
+
+/* Short, wide screens have space beside the field for the reserve tray. */
+@media (orientation: landscape) and (min-width: 780px) and (min-aspect-ratio: 2/1) and (max-height: 519px) {
+  .shop-phase .bench-row {
+    position: fixed; left: max(8px, var(--safe-l)); top: calc(var(--hud-h) + 44px);
+    display: grid; grid-template-columns: 1fr 32px; padding: 5px; height: auto; width: 122px;
+  }
+  .bench-row .bench { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .bench-row .bench-count { grid-column: 1 / -1; text-align: center; }
+  .bench-row .bench-slot { width: 32px; height: 32px; }
+  .bench-row .deploy { height: 28px; }
+}

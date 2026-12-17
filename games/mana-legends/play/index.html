@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="mana-legends-server" content="off">
+  <link rel="canonical" href="https://deep-cuts-edh.pages.dev/games/mana-legends/">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Mana Legends is a 3D merge-and-fight auto battler on Deep Cuts EDH. Pick a commander, build a board of Magic creatures and watch your miniatures battle.">
+  <title>Mana Legends · Deep Cuts EDH</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://cards.scryfall.io">
+  <link rel="preload" as="image" href="./assets/observatory.webp">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./observatory.css">
+  <link rel="stylesheet" href="./lobby.css">
+  <link rel="stylesheet" href="./gate.css">
+  <link rel="stylesheet" href="./guides.css">
+  <link rel="stylesheet" href="./portrait.css">
+  <link rel="stylesheet" href="./feel.css">
+  <link rel="stylesheet" href="./features.css">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/lilita-one-latin.woff2" crossorigin>
+  <!-- The 3D arena loads after the menus (app.mjs imports it on demand); fetch
+       its modules alongside app.mjs instead of after it. tests/perf.test.mjs
+       keeps this list in step with arena/stage.mjs's imports. -->
+  <link rel="modulepreload" href="./vendor/three.mjs">
+  <link rel="modulepreload" href="./arena/stage.mjs">
+  <link rel="modulepreload" href="./arena/figures.mjs">
+  <link rel="modulepreload" href="./arena/recipes.mjs">
+  <link rel="modulepreload" href="./arena/gate.mjs">
+  <link rel="modulepreload" href="./arena/artifact-models.mjs">
+  <link rel="modulepreload" href="./arena/environments.mjs">
+  <link rel="modulepreload" href="./arena/costumes.mjs">
+  <link rel="modulepreload" href="./arena/pyromancer.mjs">
+  <link rel="modulepreload" href="./arena/signatures.mjs">
+  <link rel="modulepreload" href="./arena/sculpt.mjs">
+  <link rel="modulepreload" href="./arena/wildlife.mjs">
+  <link rel="modulepreload" href="./arena/thopter.mjs">
+  <link rel="modulepreload" href="./arena/cues.mjs">
+  <link rel="modulepreload" href="./arena/facets.mjs">
+  <link rel="modulepreload" href="./arena/paint.mjs">
+  <link rel="modulepreload" href="./arena/board-badge.mjs">
+  <link rel="modulepreload" href="./arena/batch.mjs">
+</head>
+<body class="screen-game">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <h1 class="sr-only">Mana Legends</h1>
+  <main id="main" tabindex="-1">
+    <section class="arena-wrap" id="arena-wrap" aria-label="Battlefield">
+      <canvas id="arena" aria-hidden="true"></canvas>
+      <div id="cells" class="cells"></div>
+      <div id="overlay" class="overlay" aria-hidden="true"></div>
+    </section>
+
+    <header class="hud" aria-label="Run status">
+      <button type="button" id="open-home" class="hud-button" aria-label="Menu"><span aria-hidden="true">☰</span></button>
+      <div class="hud-round">
+        <span id="hud-round">Round 1</span>
+        <span id="round-pips" class="round-pips" aria-hidden="true"></span>
+      </div>
+      <span id="hud-life" class="hud-stat life">40 life</span>
+      <span class="hud-stat mana flask-box" id="mana-box"><canvas id="mana-flask" aria-hidden="true"></canvas><span id="hud-mana">0 mana</span></span>
+      <span id="hud-level" class="hud-stat level">Level 2</span>
+      <span id="hud-mode" class="hud-mode" hidden></span>
+      <span id="hud-feats" class="hud-feats" hidden></span>
+      <button type="button" id="open-settings" class="hud-button" aria-label="Settings"><span aria-hidden="true">⚙</span></button>
+    </header>
+
+    <input type="checkbox" id="sides-open" class="sides-check">
+    <label for="sides-open" class="sides-toggle" title="Boards" aria-label="Boards"><span aria-hidden="true">▦</span></label>
+    <div class="side side-a" id="side-a"></div>
+    <div class="side side-b" id="side-b"></div>
+
+    <section class="tray" id="tray" aria-label="Shop and bench">
+      <div class="bench-row" data-drop="bench" aria-label="Bench">
+        <h2 class="sr-only">Bench</h2>
+        <div id="bench" class="bench"></div>
+        <button type="button" class="deploy" id="deploy" aria-label="Fill board" title="Fill board">Fill<span class="wide" aria-hidden="true"> board</span></button>
+        <button type="button" class="deploy" id="undo" title="Undo the last placement" aria-label="Undo placement">↶</button>
+      </div>
+      <div class="shop-row" data-drop="shop">
+        <h2 class="sr-only">Shop</h2>
+        <div class="shop-tools" id="shop-tools"></div>
+        <div class="shop" id="shop" aria-label="Shop"></div>
+        <div class="fight-box" id="fight-box"></div>
+      </div>
+    </section>
+
+    <section class="battle-bar" id="battle-bar" aria-label="Battle controls" hidden></section>
+    <aside class="info-sheet" id="info" aria-live="polite" hidden></aside>
+    <section class="results" id="results" aria-label="Fight results" hidden></section>
+  </main>
+
+  <section id="home" class="screen home" aria-labelledby="home-title" hidden>
+    <header class="lobby-top" id="home-top" aria-label="Player"></header>
+    <div class="lobby-left">
+      <div class="home-brand">
+        <h2 id="home-title" class="home-title"><span>Mana</span> <b>Legends</b></h2>
+      </div>
+      <div class="rail" id="home-rail-left"></div>
+    </div>
+    <div class="home-stage" id="home-stage"></div>
+    <div class="lobby-right rail" id="home-rail-right"></div>
+    <div class="home-play" id="home-actions"></div>
+    <nav class="home-nav" aria-label="Menu" id="home-menu"></nav>
+    <footer class="home-foot">
+      <!-- The fan-content notice: one short line always shown, the full notice a tap away. -->
+      <details class="fan-note">
+        <summary>Unofficial fan content · not affiliated with Wizards of the Coast</summary>
+        <p>An unofficial fan prototype. Wizards of the Coast, Magic: The Gathering, and their logos are trademarks of Wizards of the Coast LLC. Card art © Wizards of the Coast, shown via Scryfall. 3D figures are original procedural models.</p>
+      </details>
+      <a class="home-back" href="/games" target="_top">Arcade</a>
+    </footer>
+  </section>
+
+  <section id="pick" class="screen pick" aria-labelledby="pick-title" hidden>
+    <div class="pick-head">
+      <button type="button" class="ghost-button" id="pick-back">‹ Back</button>
+      <div class="brand"><h2 id="pick-title" class="sr-only wide-show">Choose your commander</h2></div>
+      <span id="pick-mode" class="pick-mode"></span>
+    </div>
+    <div class="pick-body">
+      <div id="commander-list" class="commander-list" role="radiogroup" aria-label="Commanders"></div>
+      <div class="pick-stage" aria-hidden="true"><div id="hero-label"></div></div>
+      <div id="commander-detail" class="commander-detail" aria-live="polite"></div>
+    </div>
+    <div class="pick-foot">
+      <div id="arena-choice" class="arena-choice" role="radiogroup" aria-label="Battlefield"></div>
+      <button type="button" class="ghost-button book-link" id="pick-guide">Color guide</button>
+      <button type="button" id="start-run" class="primary big">Start the run</button>
+    </div>
+  </section>
+
+  <section id="gate" class="screen gate-screen" aria-labelledby="gate-title" hidden>
+    <div class="gate-head">
+      <button type="button" class="ghost-button" id="gate-back">‹ Back</button>
+      <div class="brand"><h2 id="gate-title" class="sr-only wide-show">Planar Gate</h2></div>
+      <span class="pill shards" id="gate-shards" title="Shards, earned by playing"></span>
+    </div>
+    <div class="gate-wrap" id="gate-wrap">
+      <div class="gate-stage" data-gate aria-hidden="true"><span class="css-gate"><i></i><i></i></span></div>
+      <div class="gate-reveal" id="gate-reveal" aria-live="polite"></div>
+    </div>
+    <div class="gate-foot" id="gate-foot"></div>
+  </section>
+
+  <div id="tutorial" class="tutorial" role="dialog" aria-modal="false" aria-labelledby="tutorial-title" hidden>
+    <p class="tutorial-step" id="tutorial-step"></p>
+    <h2 id="tutorial-title"></h2>
+    <p id="tutorial-text"></p>
+    <div class="tutorial-actions">
+      <button type="button" id="tutorial-next" class="primary" hidden>Got it</button>
+      <button type="button" id="tutorial-skip" class="ghost-button">Skip tutorial</button>
+    </div>
+  </div>
+
+  <p id="round-banner" class="round-banner" hidden></p>
+  <p id="spell-banner" class="spell-banner" hidden></p>
+  <p id="save-warning" role="alert" hidden>Browser storage unavailable. Progress may be lost on reload.</p>
+  <p id="toast" class="toast" role="status" aria-live="polite"></p>
+  <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
+  <div id="update-banner" class="update-banner" role="region" aria-label="Update available" hidden>
+    <span class="update-icon" aria-hidden="true">✦</span>
+    <p><b id="update-title">Update ready</b><small class="sr-only wide-show">Your run is saved.</small><span class="sr-only">Reload to get the latest update.</span></p>
+    <button type="button" class="primary" id="update-reload">Reload</button>
+    <button type="button" class="ghost-button" id="update-later">Later</button>
+  </div>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+    <fieldset>
+      <legend>Sound</legend>
+      <label class="check"><input type="checkbox" name="sound"> Sound effects</label>
+      <label>Effects volume <input name="volume" type="range" min="0" max="100" value="70"></label>
+      <label>Music volume <input name="music" type="range" min="0" max="100" value="45"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Display</legend>
+      <label class="check"><input type="checkbox" name="motion" checked> Battle motion</label>
+      <label>Effects <select name="effects"><option value="full">Full</option><option value="low">Low (fewer particles, no flashes)</option></select></label>
+      <label>Graphics <select name="quality"><option value="">Auto</option><option value="high">High</option><option value="balanced">Balanced</option><option value="low">Low (battery saver)</option></select></label>
+      <label>Fight speed <select name="speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
+    </fieldset>
+    <fieldset>
+      <legend>Player</legend>
+      <label>Display name <input name="display-name" maxlength="24" autocomplete="nickname"></label>
+      <button type="button" id="save-name">Save name</button>
+      <button type="button" id="replay-tutorial">Replay the tutorial</button>
+      <a class="site-profile" href="https://deep-cuts-edh.pages.dev/profile" target="_blank" rel="noopener noreferrer">My Deep Cuts EDH profile ↗</a>
+    </fieldset>
+    <details class="shortcuts">
+      <summary>Keyboard shortcuts</summary>
+      <ul id="shortcut-list"></ul>
+    </details>
+    <div class="actions">
+      <button type="button" id="new-run">New run</button>
+      <button type="button" id="close-settings" class="primary">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="panel-dialog" class="panel-dialog" aria-labelledby="panel-title">
+    <div class="panel-head">
+      <h2 id="panel-title"></h2>
+      <button type="button" id="close-panel" class="ghost-button" aria-label="Close">✕</button>
+    </div>
+    <div id="panel-body" class="panel-body"></div>
+  </dialog>
+
+  <noscript>Enable JavaScript to play Mana Legends.</noscript>
+  <script type="module" src="./autobattler/app.mjs"></script>
+</body>
+</html>

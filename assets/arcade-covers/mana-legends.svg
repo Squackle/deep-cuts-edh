@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Low-poly miniatures facing off on a tabletop battlefield beside a glowing mana flask">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0f1a2b"/><stop offset="1" stop-color="#2c3d5c"/></linearGradient><linearGradient id="table" x2="0" y2="1"><stop stop-color="#3f5a3f"/><stop offset="1" stop-color="#1c2d22"/></linearGradient><linearGradient id="mana" x2="0" y2="1"><stop stop-color="#7fd3ff"/><stop offset="1" stop-color="#2f6fd6"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffd77a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient>
+<g id="fig"><ellipse cx="0" cy="0" rx="30" ry="10" fill="#1b231d"/><path d="M-26-2h52v-7h-52Z" fill="#5d4b36"/><path d="M-12-9-15-44 0-56 15-44 12-9Z" fill="currentColor"/><path d="M0-56 15-44 12-9 0-9Z" fill="#000" opacity=".22"/><path d="M-9-58 0-76 9-58 0-52Z" fill="#f0d0a8"/><path d="M15-44 30-60 26-38Z" fill="currentColor" opacity=".85"/></g></defs>
+<path fill="url(#sky)" d="M0 0h960v540H0z"/>
+<circle cx="480" cy="120" r="210" fill="url(#glow)" opacity=".35"/>
+<path d="M90 520 250 230h460l160 290Z" fill="url(#table)"/>
+<g stroke="#a9c79a" stroke-opacity=".28" stroke-width="2" fill="none"><path d="M250 230 90 520M327 230 230 520M403 230 370 520M480 230v290M557 230l33 290M633 230l97 290M710 230l160 290"/><path d="M233 262h494M212 300h536M187 346h586M156 402h648M118 470h724"/></g>
+<g color="#c84a3a"><use href="#fig" x="330" y="290"/><use href="#fig" x="430" y="300"/><use href="#fig" x="545" y="290"/></g>
+<g color="#3e8fd6"><use href="#fig" x="300" y="440" transform="scale(1.1) translate(-30 -40)"/><use href="#fig" x="470" y="455" transform="scale(1.15) translate(-60 -60)"/><use href="#fig" x="640" y="440" transform="scale(1.1) translate(-60 -40)"/></g>
+<g transform="translate(480 220)"><path d="M-60 0h120l-14-22h-92Z" fill="#6b5a7d"/><path d="M-18-22-22-92 0-110 22-92 18-22Z" fill="#e2b546"/><path d="M0-110 22-92 18-22 0-22Z" fill="#000" opacity=".2"/><path d="M-14-112-8-128 0-118 8-128 14-112Z" fill="#ffd77a"/></g>
+<g transform="translate(830 300)"><path d="M-14-90h28v26l26 40v52a14 14 0 0 1-14 14h-52a14 14 0 0 1-14-14v-52l26-40Z" fill="#cfe7f2" opacity=".35" stroke="#e8f6ff" stroke-width="4"/><path d="M-36-10h72v38a10 10 0 0 1-10 10h-52a10 10 0 0 1-10-10Z" fill="url(#mana)"/><path d="M-18-102h36v12h-36Z" fill="#8a6a44"/></g>
+<g fill="#ffd77a"><path d="M402 360l6 14 15 2-11 10 3 15-13-7-13 7 3-15-11-10 15-2Z"/><path d="M560 360l6 14 15 2-11 10 3 15-13-7-13 7 3-15-11-10 15-2Z" opacity=".7"/></g>
+</svg>

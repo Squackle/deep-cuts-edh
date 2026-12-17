@@ -14,14 +14,14 @@ const robot=read("robots.txt");
 const PUB="ca-pub-1885127351876276";
 const SCRIPT='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+PUB+'" crossorigin="anonymous"></script>';
 const expectedPaths=["/","/games/hive-run/","/games/mana-heist/","/underplayed-commanders","/budget-commanders","/rescues","/games","/games/cold-case","/games/obscurity-ladder",
- "/games/arcane-cipher","/games/conspiracy-board","/games/stackbreaker","/games/stackbreaker/classic/","/games/stackbreaker/final-turn/","/games/graftbound","/case-file","/matchmaker","/deep-cut-finder","/binder-to-brew","/combos","/library",
+ "/games/arcane-cipher","/games/conspiracy-board","/games/stackbreaker","/games/stackbreaker/classic/","/games/stackbreaker/final-turn/","/games/graftbound","/games/mana-legends/","/case-file","/matchmaker","/deep-cut-finder","/binder-to-brew","/combos","/library",
  "/set-watch","/deck","/community","/nominations","/supporters",
  "/reports/chainer-dementia-master","/reports/alena-and-gilanra",
  "/reports/commander-mustard","/reports/ekthi-contaminator-priest","/privacy"];
 const adPages=["index.html","library.html","reports/chainer-dementia-master.html",
  "reports/alena-and-gilanra.html","reports/commander-mustard.html",
  "reports/ekthi-contaminator-priest.html"];
-const staticHtml=path=>path==="/"? "index.html":path==="/games/hive-run/"?"games/hive-run/index.html":path==="/games/mana-heist/"?"games/mana-heist/index.html":path==="/games/stackbreaker/classic/"?"games/stackbreaker/classic/index.html":path==="/games/stackbreaker/final-turn/"?"games/stackbreaker/final-turn/index.html":path.slice(1)+".html";
+const staticHtml=path=>path==="/"? "index.html":path==="/games/hive-run/"?"games/hive-run/index.html":path==="/games/mana-heist/"?"games/mana-heist/index.html":path==="/games/mana-legends/"?"games/mana-legends/index.html":path==="/games/stackbreaker/classic/"?"games/stackbreaker/classic/index.html":path==="/games/stackbreaker/final-turn/"?"games/stackbreaker/final-turn/index.html":path.slice(1)+".html";
 const canonical=html=>[...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)].map(t=>t[0].match(/\bhref=["']([^"']+)/)?.[1]);
 const noIndex=html=>/<meta\s+[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
 
@@ -46,13 +46,13 @@ test("Sitemap passes a strict XML parser and contains no stray text or escape se
  const result=spawnSync("python3",["-c",py],{input:sitemap,encoding:"utf8"});
  assert.equal(result.status,0,"Invalid XML: "+result.stderr);
  const entries=JSON.parse(result.stdout);
- assert.equal(entries.length,31);
+ assert.equal(entries.length,32);
  assert.deepEqual(entries.map(x=>new URL(x[0]).pathname),expectedPaths);
  assert.equal(new Set(entries.map(x=>x[0])).size,entries.length);
  for(const [uri,date] of entries){
   const u=new URL(uri);assert.equal(u.origin,origin);assert.equal(u.search,"");assert.equal(u.hash,"");
   assert.equal(u.href,origin+u.pathname);
-  assert.match(date,/^2026-(?:10-(?:13|14|15|16|19|20|26|27)|11-30|12-(?:01|07))$/);
+  assert.match(date,/^2026-(?:10-(?:13|14|15|16|19|20|26|27)|11-30|12-(?:01|07|17))$/);
   assert.ok(Date.parse(date+"T00:00:00Z")<=Date.now(),"Future sitemap lastmod");
   assert.ok(!/\/(?:api|admin|diagnostics|member-operations|members|profile)(?:\/|$)/.test(u.pathname));
   assert.ok(!u.pathname.endsWith(".html"));
@@ -70,6 +70,7 @@ test("Sitemap dates reflect source-verified, substantive page changes rather tha
   "/games/stackbreaker/classic/":"2026-10-27", // Owner-authorized 250-stage first-party Classic promotion
   "/games/stackbreaker/final-turn/":"2026-12-01", // Owner-authorized Final Turn beta promotion (#53)
   "/games/graftbound":"2026-12-07", // Owner-authorized GRAFTBOUND 1.15.0 unranked promotion (#195)
+  "/games/mana-legends/":"2026-12-17", // Owner-authorized Mana Legends 2.13 public promotion
   "/underplayed-commanders":"2026-12-01", // SEO Step 08 hub launch (#97)
   "/budget-commanders":"2026-12-01", // SEO Steps 10-14 budget decks launch (#97)
   "/binder-to-brew":"2026-11-30", // Share tags and Rescue Report navigation

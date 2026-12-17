@@ -1,0 +1,81 @@
+/* Game feel: press feedback, the shop's card flights and flips, HUD pops and
+   the fight banners. Helpers and timings live in autobattler/feel.mjs.
+   Reduced motion: styles.css already stops every animation and transition
+   (body.no-motion and prefers-reduced-motion), so these become still.
+   Low effects (body.low-fx): no glows, plainer pops. */
+
+/* ----- press feedback: a quick squeeze, then a springy release ----- */
+.offer:not(.sold), .offer-about, .bench-slot.unit, .tool, .primary, .hud-button {
+  transition: transform .22s cubic-bezier(.34, 1.6, .64, 1), filter .15s, box-shadow .15s, border-color .15s;
+}
+.offer:not(:disabled):not(.sold):active, .offer-about:active, .bench-slot.unit:active, .hud-button:active {
+  transform: scale(.93);
+  transition-duration: .06s, .15s, .15s, .15s;
+  transition-timing-function: ease-out;
+}
+.tool:not(:disabled):active, .primary:not(:disabled):active { transition-duration: .05s, .15s, .15s, .15s; }
+@media (hover: hover) and (pointer: fine) {
+  .offer:not(:disabled):not(.sold):hover { transform: translateY(-3px); filter: brightness(1.08); }
+}
+
+/* ----- a bought card's flight to the bench ----- */
+.feel-fly {
+  position: fixed; z-index: 70; pointer-events: none; border-radius: 10px;
+  background: radial-gradient(circle at 50% 35%, #3a5060, #1c2c39) center / cover no-repeat;
+  border: 2px solid #ffe7a8; box-shadow: 0 0 18px #ffd98a99, 0 8px 18px #0009;
+  will-change: transform, opacity;
+}
+.feel-fly.low, .low-fx .feel-fly { box-shadow: 0 6px 12px #0008; }
+.bench-slot.feel-incoming { opacity: .25; }
+.feel-land { animation: feel-land .36s cubic-bezier(.34, 1.6, .64, 1) both; }
+@keyframes feel-land {
+  0% { transform: scale(.78); box-shadow: 0 0 0 #ffd98a00; }
+  45% { transform: scale(1.14); box-shadow: 0 0 20px #ffd98acc; }
+  100% { transform: none; box-shadow: none; }
+}
+.low-fx .feel-land { animation-name: feel-land-low; }
+@keyframes feel-land-low { 0% { transform: scale(.85); } 100% { transform: none; } }
+
+/* ----- reroll: the new cards flip in one after another ----- */
+.feel-flip .offer:not(.sold) { animation: feel-flip .32s ease-out var(--flip-delay, 0ms) both; backface-visibility: hidden; }
+@keyframes feel-flip {
+  0% { transform: perspective(500px) rotateY(85deg) scale(.92); filter: brightness(1.6); }
+  70% { transform: perspective(500px) rotateY(-6deg) scale(1.02); filter: brightness(1.1); }
+  100% { transform: none; filter: none; }
+}
+.low-fx .feel-flip .offer:not(.sold) { animation-name: feel-flip-low; }
+@keyframes feel-flip-low { 0% { opacity: .2; } 100% { opacity: 1; } }
+
+/* ----- HUD pops (level up) ----- */
+.feel-pop { animation: feel-pop .5s cubic-bezier(.34, 1.6, .64, 1) both; }
+@keyframes feel-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); filter: brightness(1.5) drop-shadow(0 0 8px #ffe08a); }
+  100% { transform: none; filter: none; }
+}
+.low-fx .feel-pop { animation-name: feel-land-low; }
+
+/* ----- fight banners: "Round 3", "Fight!", "Round won · 3 wins in a row" ----- */
+.round-banner.feel-banner {
+  display: flex; flex-direction: column; align-items: center; gap: .1em;
+  text-transform: uppercase; line-height: 1;
+  animation: feel-banner var(--banner-ms, .9s) cubic-bezier(.2, 1, .3, 1) both;
+}
+.round-banner.feel-banner .banner-sub {
+  font: 800 clamp(13px, 2.2vw, 20px) system-ui, sans-serif; text-transform: none; letter-spacing: .02em;
+  color: #fff7e2; -webkit-text-stroke: 0; text-shadow: 0 2px 6px #000;
+}
+@keyframes feel-banner {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+  16% { opacity: 1; transform: translate(-50%, -50%) scale(.94); }
+  26% { transform: translate(-50%, -50%) scale(1); }
+  84% { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); }
+}
+.round-banner.go { font-size: clamp(40px, 9vw, 92px); color: #fff1b8; letter-spacing: .08em; text-shadow: 0 4px 0 #9a5a10, 0 0 26px #ffcf6a, 0 8px 24px #000; }
+.round-banner.go.boss { color: #ffc4b4; text-shadow: 0 4px 0 #7a1c12, 0 0 26px #ff6a4a, 0 8px 24px #000; }
+.round-banner.win, .round-banner.loss, .round-banner.victory { top: 30%; }
+.round-banner.win { color: #e9ffd8; text-shadow: 0 3px 0 #2c6a1c, 0 0 20px #8aff7a88, 0 6px 22px #000; }
+.round-banner.loss { color: #ffd2cc; text-shadow: 0 3px 0 #6a1c1c, 0 6px 22px #000; }
+.round-banner.victory { font-size: clamp(44px, 10vw, 104px); color: #fff0a8; text-shadow: 0 4px 0 #9a6a10, 0 0 34px #ffd96a, 0 10px 30px #000; }
+.low-fx .round-banner.go, .low-fx .round-banner.win, .low-fx .round-banner.victory { text-shadow: 0 3px 0 #0009, 0 6px 16px #000; }

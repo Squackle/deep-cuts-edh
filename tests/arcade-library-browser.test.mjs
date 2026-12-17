@@ -37,7 +37,7 @@ test('Arcade library desktop and mobile: search, all filters, sort, persistence,
     await page.locator('#arcade-library-controls').waitFor({state:'visible'});
     const visible=page.locator('.arcade-library-grid > :not([hidden])');
     const choose=async label=>page.getByRole('button',{name:label,exact:true}).click();
-    assert.equal(await visible.count(),9);
+    assert.equal(await visible.count(),10);
     const compact=await page.evaluate(()=>{
      const grid=document.querySelector('.arcade-library-grid');
      const cards=[...grid.children].map(el=>el.getBoundingClientRect());
@@ -53,7 +53,7 @@ test('Arcade library desktop and mobile: search, all filters, sort, persistence,
     await page.locator('.arcade-info-details>summary').click();
     assert.equal(await page.locator('#arcade-daily-links a').count(),5);
     assert.equal(await page.locator('#arcade-continue-shelf').isVisible(),false);
-    for(const [filter,n] of [['Daily',5],['Campaign',4],['Strategy',4],['Action',1],['Puzzles',6],['Endless',2],['Ranked',6],['Favorites',0],['All Games',9]]){
+    for(const [filter,n] of [['Daily',5],['Campaign',5],['Strategy',5],['Action',1],['Puzzles',6],['Endless',2],['Ranked',6],['Favorites',0],['All Games',10]]){
      await choose(filter);
      assert.equal(await visible.count(),n,filter+' at '+width);
     }
@@ -70,7 +70,7 @@ test('Arcade library desktop and mobile: search, all filters, sort, persistence,
     const titles=await visible.locator('h2').allTextContents();
     assert.deepEqual(titles,[...titles].sort((a,b)=>a.localeCompare(b,'en')));
     await sort.selectOption('recent');
-    assert.match(await visible.first().innerText(),/ARCHEMANCY/);
+    assert.match(await visible.first().innerText(),/GRAFTBOUND|Mana Legends/);
     await sort.selectOption('featured');
     assert.match(await visible.first().innerText(),/Hive Run/);
     await page.getByRole('button',{name:'Add Mana Heist to favorites'}).focus();
@@ -100,6 +100,8 @@ test('Arcade library desktop and mobile: search, all filters, sort, persistence,
     await choose('All Games');
     assert.equal(await page.locator('.arcade-pending a').count(),0);
     assert.equal(await page.getByRole('link',{name:'Play ARCHEMANCY',exact:true}).getAttribute('href'),'/games/archemancy/');
+    assert.equal(await page.getByRole('link',{name:'Play GRAFTBOUND',exact:true}).getAttribute('href'),'/games/graftbound');
+    assert.equal(await page.getByRole('link',{name:'Play Mana Legends',exact:true}).getAttribute('href'),'/games/mana-legends/');
     assert.equal(await page.locator('[data-stackbreaker-mode]').count(),3);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'No horizontal overflow at '+width);
     assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.arcade-cover')].every(i=>i.getAttribute('width')==='960'&&i.getAttribute('height')==='540')));
@@ -110,7 +112,7 @@ test('Arcade library desktop and mobile: search, all filters, sort, persistence,
   try{
    const page=await context.newPage();
    await page.goto(origin+'/games');
-   assert.equal(await page.locator('.arcade-library-grid a[href^="/games/"]').count(),10);
+   assert.equal(await page.locator('.arcade-library-grid a[href^="/games/"]').count(),12);
    assert.ok(await page.locator('.games-awards-preview').isVisible());
    assert.equal(await page.locator('#arcade-library-controls').isVisible(),false);
   }finally{await context.close()}
