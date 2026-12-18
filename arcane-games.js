@@ -22,8 +22,8 @@
  let run=endless?(readRun()||freshRun()):null;
  if(endless)saveRun();
  let seed=endless?run.seed:practice?Math.max(1,Math.min(999999999,Number(query.get("practice"))||1)):0;
- const name=game==="cipher"?"Arcane Cipher":"Conspiracy Board";
- let state=null,entry="",selected=new Set(),working=false,displayOrder=[];
+ const kit=()=>globalThis.DeepCutsDaily;
+ let state=null,entry="",selected=new Set(),working=false,displayOrder=[],flipRow=-1,sheetShown=false;
  const node=(tag,cls="",text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e};
  const link=(name,url,cls="")=>{const a=node("a",cls,name);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
  const exactCard=name=>"https://scryfall.com/search?q="+encodeURIComponent('!"'+name+'"');
@@ -84,15 +84,11 @@
  function progress(current,total){
   const rail=node("div","arcane-progress-rail"),fill=node("span");fill.style.width=Math.min(100,Math.round(current/total*100))+"%";rail.append(fill);return rail;
  }
- function title(text,subtitle){
-  const h=node("div","arcane-panel-heading");h.append(node("h2","",text),node("p","",subtitle));return h;
- }
  function cipherColorPriority(x){return x==="correct"?3:x==="present"?2:x==="absent"?1:0}
  function renderCipher(root){
   const length=Number(state.wordLength)||5,pattern=state.pattern||"_".repeat(length);
   const fixed=new Map((state.hintLetters||[]).map(item=>[item.index,item.letter]));
-  const remaining=length-fixed.size;
-  root.append(title("THE LETTER ARCHIVE",length+" letters to uncover · six guesses."),progress(state.attempts,6));
+  root.append(progress(state.attempts,6));
   const board=node("div","arcane-word-grid");
   board.style.setProperty("--cipher-columns",String(pattern.length));
   board.setAttribute("aria-label","Six rows of "+length+"-letter guesses; punctuation is prefilled");
@@ -105,6 +101,8 @@
    const isCurrent=i===state.attempts&&!state.finished;
    let letter=0,typed=0;
    if(guess?.hint){row.classList.add("arcane-hint-row");row.setAttribute("aria-label","Hint spent one guess and revealed green letters");}
+   if(i===flipRow&&guess&&!guess.hint)row.classList.add("dk-flip");
+   if(isCurrent)row.classList.add("dk-current");
    for(const symbol of pattern){
     if(symbol!=="_"){
      const mark=node("span","arcane-letter arcane-separator",symbol);
@@ -117,6 +115,7 @@
     const char=guess?.hint?(held||""):guess?guess.guess[letter]||"":held|| (isCurrent?entry[typed++]||"":"");
     const grade=held?"correct":guess&&!guess.hint?guess.feedback[letter]||"":"";
     const tile=node("span","arcane-letter"+(char?" filled":"")+(grade?" "+grade:""),char);
+    if(i===flipRow)tile.style.animationDelay=(letter*90)+"ms";
     tile.setAttribute("role","img");
     tile.setAttribute("aria-label",char?(char+", "+(grade==="correct"?"correct position":grade==="present"?"wrong position":"not in answer")):"empty");
     if(held)tile.setAttribute("aria-label",char+", revealed by hint; fixed correct position");
@@ -133,17 +132,18 @@
   root.append(board,iconLegend());
   if(!state.finished){
    const controls=node("div","arcane-hint-controls");
-   const hint=node("button","arcane-hint-button","✦ REVEAL "+state.hintRevealCount+" GREEN "+(state.hintRevealCount===1?"LETTER":"LETTERS")+" · COSTS 1 GUESS");
+   const hint=node("button","arcane-hint-button","💡 Hint +"+state.hintRevealCount+" · −1 guess");
    hint.type="button";
    hint.disabled=!state.hintAvailable||entry.length>0;
    hint.setAttribute("aria-label",state.hintAvailable?"Reveal "+state.hintRevealCount+" correct letters, spend one guess":"No hints available");
    hint.addEventListener("click",()=>move("hint",{}));
-   const summary=node("span","arcane-hint-count","HINTS "+state.hintCount+" / "+state.maxHints);
+   const summary=node("span","arcane-hint-count","💡 "+state.hintCount+" / "+state.maxHints);
+   summary.setAttribute("aria-label",state.hintCount+" of "+state.maxHints+" hints used");
    controls.append(hint,summary);
    if(!state.hintAvailable){
-    const reason=state.hintCount>=state.maxHints?"Hint limit reached":state.attemptsLeft<=1?"Last guess must be played":"All positions are already known";
+    const reason=state.hintCount>=state.maxHints?"No hints left":state.attemptsLeft<=1?"No hints on the last guess":"Every letter is known";
     controls.append(node("span","arcane-hint-reason",reason));
-   }else if(entry.length)controls.append(node("span","arcane-hint-reason","Clear typed letters to use a hint"));
+   }else if(entry.length)controls.append(node("span","arcane-hint-reason","Clear your letters to use a hint"));
    root.append(controls);
    const kb=node("div","arcane-keyboard");kb.setAttribute("aria-label","On-screen letter keyboard");
    for(const line of ["QWERTYUIOP","ASDFGHJKL","↵ZXCVBNM⌫"]){
@@ -151,32 +151,30 @@
     const chars=line.startsWith("↵")?["ENTER",..."ZXCVBNM","BACKSPACE"]:[...line];
     for(const char of chars){
      const action=char==="ENTER"?"enter":char==="BACKSPACE"?"backspace":char;
-     const key=node("button","arcane-key"+(char.length>1?" special":"")+(known.get(char)?" "+known.get(char):""),char==="BACKSPACE"?"⌫":char==="ENTER"?"ENTER":char);
+     const key=node("button","arcane-key"+(char.length>1?" special":"")+(known.get(char)?" "+known.get(char):""),char==="BACKSPACE"?"⌫":char==="ENTER"?"Enter":char);
      key.type="button";key.setAttribute("aria-label",char==="BACKSPACE"?"Delete last letter":char==="ENTER"?"Submit guess":char);
      key.addEventListener("click",()=>inputKey(action));r.append(key);
     }kb.append(r);
    }root.append(kb);
-   const note=node("p","games-muted","Fill "+remaining+" open "+(remaining===1?"letter":"letters")+". Green hint letters are locked in. Spaces and punctuation are automatic.");
-   note.style.textAlign="center";root.append(note);
   }
   if(state.finished)root.append(reveal());
  }
- function solvedBlock(group,index){
-  const section=node("div","arcane-solved-group");
+ function solvedBlock(group,missed=false){
+  const section=node("div","arcane-solved-group"+(Number.isInteger(group.group)&&group.group>=0?" dk-g"+group.group%4:"")+(missed?" dk-missed":""));
   section.append(node("h3","",group.title),node("p","",group.description));
   const cards=node("div","arcane-solved-cards");
   for(const name of group.cards)cards.append(node("span","",name));
   section.append(cards);return section;
  }
  function renderBoard(root){
-  root.append(title("THE CONNECTIONS BOARD","Choose four cards with one shared secret."));
-  const counter=node("div","arcane-counter");counter.append(node("strong","",state.solved.length+" OF 4 CONNECTIONS"));
+  const counter=node("div","arcane-counter");counter.append(node("strong","",state.solved.length+"/4"));
+  counter.firstChild.setAttribute("aria-label",state.solved.length+" of 4 groups found");
   const markers=node("div","arcane-attempts");markers.setAttribute("aria-label",state.remaining+" mistakes remaining");
   for(let i=0;i<4;i++)markers.append(node("span",i<state.remaining?"":"spent"));counter.append(markers);
   root.append(counter,progress(state.solved.length,4));
   if(state.solved.length){
    const completed=node("div","arcane-solved");
-   state.solved.forEach((g,i)=>completed.append(solvedBlock(g,i)));root.append(completed);
+   state.solved.forEach(g=>completed.append(solvedBlock(g)));root.append(completed);
   }
   const solvedNames=new Set(state.solved.flatMap(g=>g.cards));
   const remain=(displayOrder.length?displayOrder:state.tiles).filter(n=>!solvedNames.has(n));
@@ -197,49 +195,80 @@
      if(event.detail===0)return;
      toggleCard(card);
     });
-    const cardLink=link("VIEW CARD ↗",exactCard(card));
+    const cardLink=link("Card ↗",exactCard(card));
     cardLink.setAttribute("aria-label","View "+card+" on Scryfall (new tab)");
     item.append(b,cardLink);grid.append(item);
    }root.append(grid);
    const actions=node("div","arcane-game-actions");
-   const send=node("button","arcane-action primary","SUBMIT GROUP · "+selected.size+"/4");send.type="button";send.disabled=selected.size!==4||working;
+   const send=node("button","arcane-action primary","Submit · "+selected.size+"/4");send.type="button";send.disabled=selected.size!==4||working;
    send.addEventListener("click",submitBoard);actions.append(send);
-   const shuffle=node("button","arcane-action secondary","SHUFFLE");shuffle.type="button";shuffle.addEventListener("click",()=>{
+   const shuffle=node("button","arcane-action secondary","Shuffle");shuffle.type="button";shuffle.addEventListener("click",()=>{
     const list=reshuffle(remain);
     displayOrder=[...state.tiles.filter(n=>solvedNames.has(n)),...list];
     saveBoardLayout(state.day,displayOrder);render();
    });actions.append(shuffle);
-   const clear=node("button","arcane-action secondary","CLEAR");clear.type="button";clear.disabled=!selected.size;
+   const clear=node("button","arcane-action secondary","Clear");clear.type="button";clear.disabled=!selected.size;
    clear.addEventListener("click",()=>{selected.clear();render()});actions.append(clear);root.append(actions);
-   root.append(node("p","games-muted","Mistakes remaining: "+state.remaining+". Card links open separately and do not select a tile."));
   }else{if(!state.won&&state.answerGroups){
    const lost=node("div","arcane-solved");
-   lost.append(node("p","games-muted","The undiscovered connections:"));
-   state.answerGroups.filter(g=>!state.solved.some(s=>s.title===g.title)).forEach((g,i)=>lost.append(solvedBlock(g,i)));
+   state.answerGroups.forEach((g,i)=>{if(!state.solved.some(s=>s.title===g.title))lost.append(solvedBlock({...g,group:i},true))});
    root.append(lost);
   }root.append(reveal());}
  }
  function reveal(){
   const section=node("section","arcane-reveal");
-  section.append(node("span","arcane-seal",state.won?"✓ CASE CLEARED":"CASE FILE CLOSED"));
+  section.append(node("span","arcane-seal",state.won?"✓ Solved":"Answer"));
   if(game==="cipher"){
    section.append(node("h3","",state.answer?.word||"Cipher closed"));
-   if(state.assisted)section.append(node("p","arcane-assisted","ASSISTED · "+state.hintCount+" HINT"+(state.hintCount===1?"":"S")+" USED"));
-   section.append(node("div","arcane-result-score",state.score+" / 100 POINTS"));
+   if(state.assisted)section.append(node("p","arcane-assisted","💡 "+state.hintCount+" hint"+(state.hintCount===1?"":"s")+" used"));
+   section.append(node("div","arcane-result-score",state.score+" pts"));
    section.append(node("p","",state.answer?.definition||""));
    const example=typeof state.answer?.example==="string"?state.answer.example:"";
-   if(state.answer?.scryfall&&(state.answer.word||example))section.append(link(example?"EXPLORE "+example.toUpperCase()+" ON SCRYFALL ↗":"BROWSE "+state.answer.word+" CREATURES ON SCRYFALL ↗",state.answer.scryfall));
+   if(state.answer?.scryfall&&(state.answer.word||example))section.append(link(example?"See "+example+" on Scryfall ↗":"Browse "+state.answer.word+" creatures on Scryfall ↗",state.answer.scryfall));
   }else{
-   section.append(node("h3","",state.won?"All four connections found!":"The evidence is complete."));
-   section.append(node("div","arcane-result-score",state.score+" / 100 POINTS"));
-   section.append(node("p","",state.won?"Solved in "+state.attempts+" group selections with "+state.mistakes+" mistake"+(state.mistakes===1?"":"s")+".":"You discovered "+state.solved.length+" of four connections before your fourth mistake."));
+   section.append(node("h3","",state.won?"All four groups found":state.solved.length+" of 4 groups found"));
+   section.append(node("div","arcane-result-score",state.score+" pts"));
+   section.append(node("p","",state.mistakes+" mistake"+(state.mistakes===1?"":"s")));
   }
   if(endless){section.append(endlessSummary());return section;}
-  const actions=node("div","arcane-game-actions");
-  const copy=node("button","arcane-copy","COPY SPOILER-FREE RESULT ↗");copy.type="button";copy.addEventListener("click",share);actions.append(copy);
-  const other=node("a","arcane-action secondary",game==="cipher"?"TRY CONSPIRACY BOARD ↗":"TRY ARCANE CIPHER ↗");
-  other.href=game==="cipher"?"/games/conspiracy-board.html":"/games/arcane-cipher.html";actions.append(other);
+  const actions=node("div","arcane-game-actions dk-result-bar");
+  const copy=node("button","arcane-copy","Share");copy.type="button";copy.addEventListener("click",share);actions.append(copy);
+  if(!practice&&kit()){
+   const stats=node("button","arcane-action secondary","📊 Stats");stats.type="button";
+   stats.setAttribute("aria-label","Show results and stats");stats.addEventListener("click",openResults);actions.append(stats);
+  }
   section.append(actions);return section;
+ }
+ // Distribution row for today's result: guesses (Cipher) or mistakes (Board).
+ const distLabels=()=>game==="cipher"?["1","2","3","4","5","6","X"]:["0","1","2","3","X"];
+ const bucket=()=>game==="cipher"?(state.won?Math.min(5,Math.max(0,state.attempts-1)):6):(state.won?Math.min(3,state.mistakes):4);
+ const SQUARES=["🟨","🟩","🟦","🟪"];
+ function shareRows(){
+  if(game==="cipher")return (state.guesses||[]).map(g=>g.hint?"💡":(g.feedback||[]).map(x=>x==="correct"?"🟩":x==="present"?"🟨":"⬛").join(""));
+  return (state.grid||[]).map(row=>row.map(i=>SQUARES[i]||"⬜").join(""));
+ }
+ function shareScore(){
+  if(game==="cipher")return (state.won?state.attempts:"X")+"/6";
+  return state.solved.length+"/4";
+ }
+ function resultText(){
+  const rows=shareRows();
+  const text=kit()?.shareText({game,day:state.day,practice,endless,score:shareScore(),rows});
+  if(text)return text;
+  return [(game==="cipher"?"Arcane Cipher":"Conspiracy Board")+" "+shareScore(),...rows,location.host+(game==="cipher"?"/games/arcane-cipher":"/games/conspiracy-board")].join("\n");
+ }
+ function settleDaily(){
+  if(practice||!state?.finished)return;
+  kit()?.recordResult(game,state.day,{won:!!state.won,bucket:bucket()});
+ }
+ function openResults(){
+  if(!state?.finished||!kit())return;
+  const detail=game==="cipher"&&state.answer?.word?node("p","dk-answer",state.answer.word):null;
+  const links=[];
+  if(game==="cipher"&&state.answer?.scryfall)links.push({label:"Scryfall ↗",href:state.answer.scryfall,external:true});
+  kit().results({game,day:state.day,practice,won:!!state.won,
+   headline:game==="cipher"?(state.won?"Solved in "+state.attempts+"/6":"Out of guesses"):(state.won?"All 4 groups":state.solved.length+" of 4 groups"),
+   score:state.score+" pts",detail,distLabels:distLabels(),bucket:bucket(),text:resultText(),links,authenticated:!!state.authenticated});
  }
  function endlessStats(){
   const line=node("div","arcane-endless-stats","🔥 "+run.streak+" · ★ "+run.points+" · 🏆 "+run.best);
@@ -250,7 +279,7 @@
   const wrap=node("div","arcane-endless");
   wrap.append(endlessStats());
   const actions=node("div","arcane-game-actions");
-  const next=node("button","arcane-action",run.over?"↻ NEW RUN":"NEXT WORD →");next.type="button";next.id="arcaneEndlessNext";
+  const next=node("button","arcane-action",run.over?"↻ New run":"Next word →");next.type="button";next.id="arcaneEndlessNext";
   next.addEventListener("click",nextEndless);actions.append(next);wrap.append(actions);
   return wrap;
  }
@@ -277,16 +306,17 @@
    const button=[...host.querySelectorAll(".arcane-card button")].find(item=>item.textContent===focus.card);
    button?.focus({preventScroll:true});
   }
-  $("arcaneDay").textContent=endless?"∞ ENDLESS · 🔥 "+run.streak:(practice?"PRACTICE CASE":"TODAY'S FILE")+" · "+state.day+" CENTRAL";
-  $("arcaneProgress").textContent=state.finished?"CASE COMPLETE":game==="cipher"?"GUESS "+(state.attempts+1)+" / 6":"GROUPS "+state.solved.length+" / 4";
+  const num=kit()?.number(state.day);
+  $("arcaneDay").textContent=endless?"∞ Endless · 🔥 "+run.streak:practice?"Practice":num?"#"+num:state.day;
+  $("arcaneProgress").textContent=state.finished?"Done":game==="cipher"?"Guess "+(state.attempts+1)+"/6":state.remaining+" mistake"+(state.remaining===1?"":"s")+" left";
   const banner=$("arcaneAccount");
-  if(endless)banner.textContent="∞ Unranked · streak kept on this device";
-  else if(practice)banner.textContent="PRACTICE · No scores, badges, or leaderboard entries are saved.";
-  else if(state.authenticated)banner.textContent="✓ Investigator signed in · daily scores and badges saved to your profile";
-  else {banner.replaceChildren();banner.append(link("Sign in to your profile","/profile#account"),document.createTextNode(" to save daily scores and trophies. Playing without an account is free."));banner.querySelector("a").target="_self";}
+  if(endless)banner.textContent="∞ Unranked · streak saved on this device";
+  else if(practice)banner.textContent="Practice · not scored";
+  else if(state.authenticated)banner.textContent="✓ Signed in · scores save to your profile";
+  else {banner.replaceChildren();banner.append(link("Sign in","/profile#account"),document.createTextNode(" to save scores and badges."));banner.querySelector("a").target="_self";}
   const awards=$("arcaneAwards");awards.replaceChildren();
   if(state.newBadges?.length)for(const b of state.newBadges){const wrap=node("div","arcane-new-badge");wrap.append(node("strong","",b.title),node("span","",b.detail));awards.append(wrap);}
-  if(state.finished){const existing=state.badges||[];if(existing.length){const wrap=node("div","arcane-new-badge");wrap.append(node("strong","","Your investigator trophies"));wrap.append(node("span","",existing.map(x=>x.title).join(" · ")));awards.append(wrap)}}
+  if(state.finished){const existing=state.badges||[];if(existing.length){const wrap=node("div","arcane-new-badge");wrap.append(node("strong","","Your badges"));wrap.append(node("span","",existing.map(x=>x.title).join(" · ")));awards.append(wrap)}}
  }
  function updateArcadeJourney(){
   if(!state||endless)return;
@@ -307,7 +337,7 @@
   if(working||state?.finished||game!=="board")return;
   if(selected.has(card))selected.delete(card);
   else if(selected.size<4)selected.add(card);
-  else {status("Four cards maximum. Submit or deselect one first.",true);return}
+  else {status("Four max. Deselect one first.",true);return}
   status(selected.has(card)?card+" selected. "+selected.size+" of 4.":card+" cleared. "+selected.size+" of 4.");
   render({card});
  }
@@ -316,80 +346,76 @@
   try{
    const before=buildHistory();
    const updated=await request("POST",action,{...payload,...((practice||!state.authenticated)?{history:before}:{})});
-   state={...state,...updated};settleEndless();
+   const wasFinished=!!state.finished,solvedBefore=state.solved?.length||0;
+   state={...state,...updated};settleEndless();settleDaily();
    if(practice||!state.authenticated)writeLocal(state.day,[...before,game==="cipher"?(action==="hint"?"!HINT":payload.guess):payload.cards]);
    if(!practice&&state.won)globalThis.deepCutsRecordGuestWin?.(localStorage,game,state.day);
-   selected.clear();entry="";render();updateArcadeJourney();
-   if(state.finished){status(state.won?"Case solved. Outstanding investigation!":"Case closed. Review the revealed answer below.");loadLeaderboard();}
-   else if(game==="board")status(state.oneAway?"One away! Three of those cards share an unsolved connection.":state.solved.length?"Correct group filed. Keep investigating.":"Not quite. Review the four cards and try again.",!state.oneAway&&state.remaining<4);
-   else status(action==="hint"?"Hint recorded: green letters revealed. One guess spent.":"Guess recorded. The next line is ready.");
+   selected.clear();entry="";
+   flipRow=game==="cipher"&&action==="guess"?state.attempts-1:-1;render();flipRow=-1;updateArcadeJourney();
+   if(state.finished){
+    status(state.won?"Solved.":game==="cipher"?"Out of guesses.":"Out of mistakes.");loadLeaderboard();
+    // The results sheet opens once, when a daily ends in this visit; it waits
+    // for the last row's flip so the reveal lands first.
+    if(!wasFinished&&!practice&&!sheetShown){sheetShown=true;setTimeout(openResults,game==="cipher"?900:500)}
+   }
+   else if(game==="board")status(state.oneAway?"One away.":state.solved.length>solvedBefore?"✓ "+state.solved.at(-1).title:"Not a group.",!state.oneAway&&state.solved.length<=solvedBefore);
+   else status(action==="hint"?"💡 Letters revealed. One guess used.":"");
   }catch(e){status(e.message,true);if(/another tab|already finished|changed|submitted/i.test(e.message))load();}
   finally{setBusy(false)}
  }
  function submitCipher(){
   const locked=new Map((state?.hintLetters||[]).map(item=>[item.index,item.letter]));
   const length=(state?.wordLength||5),required=length-locked.size;
-  if(entry.length!==required){status("Fill the remaining "+required+" letters before submitting.",true);return}
+  if(entry.length!==required){status("Fill all "+required+" letters.",true);shake();return}
   let typed=0,guess="";
   for(let i=0;i<length;i++)guess+=locked.get(i)||entry[typed++];
-  if(state?.guesses?.some(g=>g.guess===guess)){status("You have already tried that word.",true);return}
+  if(state?.guesses?.some(g=>g.guess===guess)){status("Already tried.",true);shake();return}
   move("guess",{guess});
  }
  function submitBoard(){
   if(selected.size!==4){status("Select exactly four cards.",true);return}
   move("group",{cards:[...selected]});
  }
- function guestExtras(host){
-  if(practice)return;
-  const today=centralDay();
-  const streak=globalThis.deepCutsReadGuestStreak?.(localStorage,game,today);
-  if(streak?.count)host.append(node("p","games-muted","Guest streak on this device: "+streak.count+" day"+(streak.count===1?"":"s")+(streak.lastDay===today?" including today":" through "+streak.lastDay)+"."));
-  if(globalThis.deepCutsMsUntilChicagoMidnight&&globalThis.deepCutsFormatCountdown)host.append(node("p","games-muted","Next Central midnight puzzle in "+globalThis.deepCutsFormatCountdown(globalThis.deepCutsMsUntilChicagoMidnight())+"."));
+ // A wrong or short guess shakes the active row.
+ function shake(){
+  const row=document.querySelector?.(".arcane-word-row.dk-current");if(!row)return;
+  row.classList.remove("dk-shake");void row.offsetWidth;row.classList.add("dk-shake");
  }
  async function loadLeaderboard(){
   if(endless){$("arcaneBoard").replaceChildren(node("p","games-muted","🏆 Best endless streak on this device: "+run.best));return;}
-  if(practice){$("arcaneBoard").replaceChildren(node("p","games-muted","Practice mode has no leaderboard."));return;}
+  if(practice){$("arcaneBoard").replaceChildren(node("p","games-muted","Practice isn't ranked."));return;}
   const host=$("arcaneBoard");
   try{
    const data=await request("GET","board");host.replaceChildren();
    const finishes=Number(data.completions);
-   if(Number.isInteger(finishes))host.append(node("p","games-muted",finishes+" signed-in finish"+(finishes===1?"":"es")+" today."));
-   if(!data.leaders?.length)host.append(node("p","games-muted","No signed-in investigator has finished today's puzzle yet. Your guest result stays on this device."));
+   if(Number.isInteger(finishes)&&finishes)host.append(node("p","games-muted",finishes+" finish"+(finishes===1?"":"es")+" today"));
+   if(!data.leaders?.length)host.append(node("p","games-muted","No finishes yet today."));
    data.leaders.forEach((r,i)=>{const row=node("div","arcane-leader-row");
-    row.append(node("span","",String(i+1).padStart(2,"0")+" · "+r.handle+(r.assisted?" · Assisted":"")),node("strong","",r.score+" PTS"));host.append(row)});
-   guestExtras(host);
-  }catch{host.replaceChildren(node("p","games-muted","Investigator board is temporarily unavailable."))}
+    row.append(node("span","",String(i+1).padStart(2,"0")+" · "+r.handle+(r.assisted?" · Assisted":"")),node("strong","",r.score+" pts"));host.append(row)});
+  }catch{host.replaceChildren(node("p","games-muted","Leaderboard is unavailable right now."))}
  }
  async function load(){
   if(working)return;
   setBusy(true);status("");
-  const host=$("arcaneGame");host.replaceChildren(node("p","games-loading","Unsealing today's puzzle…"));
+  const host=$("arcaneGame");host.replaceChildren(node("p","games-loading","Loading…"));
   try{
    const history=(practice||!profileKey())?readLocal(centralDay()):[];
    const data=await request("GET","state",{history});
-   state=data;settleEndless();entry="";selected.clear();displayOrder=game==="board"?initialBoardLayout(data):[...(data.tiles||[])];render();updateArcadeJourney();
+   state=data;settleEndless();settleDaily();entry="";selected.clear();displayOrder=game==="board"?initialBoardLayout(data):[...(data.tiles||[])];render();updateArcadeJourney();
    setBusy(false); // The puzzle is playable even if leaderboard retrieval is slow.
    await loadLeaderboard();
-  }catch(e){status(e.message,true);host.replaceChildren(node("p","games-muted","The case cannot be opened yet. Please try again shortly."))}
+  }catch(e){status(e.message,true);host.replaceChildren(node("p","games-muted","Couldn't load the puzzle. Try again in a moment."))}
   finally{setBusy(false)}
  }
  function share(){
   if(!state?.finished)return;
-  const marks=game==="cipher"?state.guesses.map(g=>g.feedback.map(x=>x==="correct"?"🟩":x==="present"?"🟨":"⬛").join("")).join("\n"):
-   "🧩 "+state.solved.length+"/4 groups · "+state.mistakes+" mistakes";
-  const score=state.won?state.score+"/100":"X/100";
-  const url=location.origin+(game==="cipher"?"/games/arcane-cipher.html":"/games/conspiracy-board.html");
-  const text=name+" · "+state.day+"\n"+(practice?"PRACTICE · ":"")+score+"\n"+marks+"\n"+url;
- const mobile=window.matchMedia?.("(max-width: 700px)").matches;
-  if(mobile&&navigator.share){
-   navigator.share({text}).then(()=>status("Spoiler-free result shared.")).catch(error=>{if(error?.name!=="AbortError")copyFallback(text)});
-   return;
-  }
-  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>status("Spoiler-free result copied.")).catch(()=>copyFallback(text));
+  const text=resultText(),say=msg=>status(msg);
+  if(kit())kit().share(text,say);
+  else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>say("Copied.")).catch(()=>copyFallback(text));
   else copyFallback(text);
  }
  function copyFallback(text){
-  const area=node("textarea");area.value=text;area.style.width="100%";area.rows=5;$("arcaneAwards").replaceChildren(area);area.select();status("Select and copy the result shown below.");
+  const area=node("textarea");area.value=text;area.style.width="100%";area.rows=5;$("arcaneAwards").replaceChildren(area);area.select();status("Copy the result below.");
  }
  async function beginPractice(){
   if(working)return;
@@ -410,11 +436,20 @@
   globalThis.deepCutsPruneStorage?.(localStorage,today,{keep:[memoryKey(practice?"practice":today),...(endless?[ENDLESS_KEY]:[])]});
   $("arcanePractice").addEventListener("click",beginPractice);
   if(practice){$("arcaneReturn").hidden=false;$("arcanePracticeNote").hidden=endless;}
+  const ex=game==="cipher"?{tiles:[["A","correct"],["N","present"],["G","absent"],["E","absent"],["L","absent"]],
+   caption:"A is in the right spot. N is in the word, wrong spot."}:
+   {chips:["Sol Ring","Arcane Signet","Mind Stone","Fellwar Stone"],caption:"Mana rocks"};
+  kit()?.howTo({game,auto:!practice,example:ex,lines:game==="cipher"?
+   [["🔤","Guess the Magic word in 6 tries."],["🟩","Green: right letter, right spot."],["🟨","Yellow: in the word, wrong spot."],["💡","A hint reveals letters and uses a guess."]]:
+   [["🧩","Find four groups of four cards."],["👆","Pick four, then Submit."],["❌","Four mistakes and it's over."],["🔗","Tap ↗ on a card to see it on Scryfall."]]});
   const endlessLink=$("arcaneEndless");if(endlessLink)endlessLink.hidden=endless;
   window.addEventListener("keydown",e=>{
    if(endless&&state?.finished&&e.key==="Enter"&&!/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target?.tagName||"")){e.preventDefault();nextEndless();return}
-   if(game!=="cipher"||!state||state.finished||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target?.tagName||""))return;
-   if(e.key==="Enter"){e.preventDefault();inputKey("enter")}
+   // Letters still type when a button or link has focus (say after closing a
+   // sheet); only form fields keep every key, and buttons keep Enter.
+   const tag=e.target?.tagName||"";
+   if(game!=="cipher"||!state||state.finished||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(tag)||e.target?.isContentEditable)return;
+   if(e.key==="Enter"){if(/^(BUTTON|A)$/.test(tag))return;e.preventDefault();inputKey("enter")}
    else if(e.key==="Backspace"){e.preventDefault();inputKey("backspace")}
    else if(/^[A-Za-z]$/.test(e.key)){e.preventDefault();inputKey(e.key)}
   });

@@ -85,6 +85,11 @@ jobs:
         run: node --experimental-default-type=module --test tests/library-artist-browser.test.mjs
       - name: Browser interaction tests for all four Arcade practice games
         run: node --experimental-default-type=module --test tests/practice-browser.test.mjs
+      - name: Daily games how-to sheet, results sheet and share text
+        run: |
+          node --check daily-kit.js
+          node --test tests/daily-kit.test.mjs
+          node --experimental-default-type=module --test tests/daily-kit-browser.test.mjs
       - name: Privacy-first supporter ribbon and commander preview regression tests
         run: node --experimental-default-type=module --test tests/supporter-ticker-card-preview.test.mjs
       - name: Supporter API and card-preview syntax

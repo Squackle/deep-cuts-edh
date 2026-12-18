@@ -19,14 +19,14 @@ test("A solved word adds to the streak and Enter moves to the next word",async()
  const first=runOf(page);
  assert.ok(first.seed>=1&&first.seed<=999999999);
  assert.equal(first.streak,0);
- assert.equal(page.el("arcaneDay").textContent,"∞ ENDLESS · 🔥 0");
+ assert.equal(page.el("arcaneDay").textContent,"∞ Endless · 🔥 0");
  assert.match(page.el("arcaneAccount").textContent,/Unranked/);
  const word=wordOf(page);
  await page.type(cipherLetters(word));
  assert.equal(revealHeading(page),word);
  assert.equal(stats(page),"🔥 1 · ★ 100 · 🏆 1");
- assert.equal(nextButton(page).textContent,"NEXT WORD →");
- assert.equal(page.el("arcaneDay").textContent,"∞ ENDLESS · 🔥 1");
+ assert.equal(nextButton(page).textContent,"Next word →");
+ assert.equal(page.el("arcaneDay").textContent,"∞ Endless · 🔥 1");
  assert.equal(page.records.length,0,"endless rounds stay out of the arcade journey");
  const roundKey="deepcuts:arcane:cipher:practice:"+first.seed;
  assert.ok(page.store.has(roundKey));
@@ -36,7 +36,7 @@ test("A solved word adds to the streak and Enter moves to the next word",async()
  assert.equal(second.streak,1);
  assert.equal(page.store.has(roundKey),false,"the finished word's guesses are cleared");
  assert.equal(revealHeading(page),undefined);
- assert.equal(page.el("arcaneProgress").textContent,"GUESS 1 / 6");
+ assert.equal(page.el("arcaneProgress").textContent,"Guess 1/6");
 });
 
 test("A lost word ends the run, survives a reload without double counting, and starts fresh",async()=>{
@@ -47,7 +47,7 @@ test("A lost word ends the run, survives a reload without double counting, and s
  for(const guess of wrongGuesses(cipherLetters(word),6))await page.type(guess);
  assert.equal(revealHeading(page),word,"a lost endless word reveals its answer");
  assert.equal(stats(page),"🔥 1 · ★ 100 · 🏆 1");
- assert.equal(nextButton(page).textContent,"↻ NEW RUN");
+ assert.equal(nextButton(page).textContent,"↻ New run");
  assert.equal(runOf(page).over,true);
 
  const reopened=await openPage({path:PATH,storage:Object.fromEntries(page.store)});
