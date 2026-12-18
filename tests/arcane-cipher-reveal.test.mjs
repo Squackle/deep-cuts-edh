@@ -32,13 +32,13 @@ test("A guest losing today's Letter Archive on the sixth guess sees the answer",
  const day=chicagoDate(),puzzle=await dailyPuzzle(day),answer=cipherLetters(puzzle.word);
  const guesses=wrongGuesses(answer,6);
  const page=await openPage({storage:{["deepcuts:arcane:cipher:"+day]:JSON.stringify(guesses.slice(0,5))}});
- assert.equal(page.el("arcaneProgress").textContent,"GUESS 6 / 6");
+ assert.equal(page.el("arcaneProgress").textContent,"Guess 6/6");
  for(const letter of guesses[5])await page.press(letter);
  await page.press("Enter");
  assert.equal(revealHeading(page),puzzle.word);
- assert.match(scryfallLink(page).textContent,new RegExp("BROWSE "+puzzle.word+" CREATURES"));
- assert.equal(page.el("arcaneProgress").textContent,"CASE COMPLETE");
- assert.match(page.el("arcaneMessage").textContent,/Case closed/);
+ assert.match(scryfallLink(page).textContent,new RegExp("Browse "+puzzle.word+" creatures"));
+ assert.equal(page.el("arcaneProgress").textContent,"Done");
+ assert.match(page.el("arcaneMessage").textContent,/Out of guesses/);
  assert.doesNotMatch(page.el("arcaneMessage").textContent,/toUpperCase|undefined/);
  const last=page.records.at(-1);
  assert.equal(last.finished,true,"the arcade journey records the finished loss");
@@ -61,5 +61,5 @@ test("Practice losses and wins still reveal the creature type",async()=>{
  assert.ok(scryfallLink(lost));
  const won=await openPage({path:"/games/arcane-cipher.html?practice="+seed,storage:{["deepcuts:arcane:cipher:practice:"+seed]:JSON.stringify([answer])}});
  assert.equal(revealHeading(won),puzzle.word);
- assert.match(won.el("arcaneGame").textContent,/CASE CLEARED/);
+ assert.match(won.el("arcaneGame").textContent,/Solved/);
 });
