@@ -93,7 +93,7 @@ export async function openPage({path="/games/arcane-cipher.html",storage={}}={})
 }
 
 export const revealHeading=page=>page.el("arcaneGame").find(n=>n.tagName==="H3")?.textContent;
-export const scryfallLink=page=>page.el("arcaneGame").find(n=>n.tagName==="A"&&/SCRYFALL/.test(n.textContent));
+export const scryfallLink=page=>page.el("arcaneGame").find(n=>n.tagName==="A"&&/scryfall/i.test(n.textContent));
 export const wrongGuesses=(answer,count)=>{
  const letters="ZQXJKVWYFGHPBMUCLDNSTROIAE".split("").filter(x=>!answer.includes(x));
  return Array.from({length:count},(_,i)=>letters[i].repeat(answer.length));

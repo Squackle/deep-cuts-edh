@@ -114,9 +114,12 @@ function boardState(puzzle,history){
  }
  const won=solved.length===4,finished=won||mistakes===4;
  const score=finished?(won?100-mistakes*15:Math.max(0,solved.length*20-mistakes*5)):0;
- return {game:"board",tiles:puzzle.tiles,solved:solved.map((g,i)=>({...g,color:i%4})),
+ // Group index per tile, so each guess can be shared as four colored squares.
+ const groupOf=card=>puzzle.groups.findIndex(g=>g.cards.includes(card));
+ return {game:"board",tiles:puzzle.tiles,solved:solved.map((g,i)=>({...g,color:i%4,group:puzzle.groups.indexOf(g)})),
   mistakes,remaining:4-mistakes,attempts:attempts.length,finished,won,score,oneAway:lastOneAway&&!finished,
-  ...(finished?{answerGroups:puzzle.groups}:{})};
+  // Only once the board is over: mid-game, shared colors would leak groups.
+  ...(finished?{answerGroups:puzzle.groups,grid:attempts.map(four=>four.map(groupOf))}:{})};
 }
 const stateFor=(puzzle,game,history)=>game==="cipher"?cipherState(puzzle,history):boardState(puzzle,history);
 async function runFor(db,id,game,day){return db.prepare("SELECT progress,score,won,finished_at FROM daily_arcane_runs WHERE profile_id=? AND game=? AND day=?").bind(id,game,day).first();}

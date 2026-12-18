@@ -1,4 +1,4 @@
-/* Move from deep-cuts-edh.pages.dev to deepcutsedh.com.
+/* Move from deepcutsedh.com to deepcutsedh.com.
  *
  * Old host:
  *  - Crawlers and repeat visitors get a 301 to the same path on the new domain.
@@ -10,7 +10,7 @@
  */
 export const CANONICAL_HOST="deepcutsedh.com";
 export const CANONICAL_ORIGIN="https://"+CANONICAL_HOST;
-export const LEGACY_HOST="deep-cuts-edh.pages.dev";
+export const LEGACY_HOST="deepcutsedh.com";
 export const LEGACY_ORIGIN="https://"+LEGACY_HOST;
 export const MOVED_COOKIE="dc_moved";
 // Saved state the site writes. Caches are left behind; they refill on their own.

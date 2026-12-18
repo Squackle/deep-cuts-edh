@@ -1824,7 +1824,7 @@ function nextUnlock(level) {
 }
 // Your profile on the main Deep Cuts EDH site. A plain link: the game shares
 // no account, progress or score with it.
-const SITE_PROFILE = 'https://deep-cuts-edh.pages.dev/profile';
+const SITE_PROFILE = 'https://deepcutsedh.com/profile';
 
 // ----- run rewards flying home -----
 // The XP and shards the menu last showed. Anything earned since (a run's
