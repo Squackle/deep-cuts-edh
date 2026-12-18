@@ -44,7 +44,7 @@ test("Daily how-to sheet shows once, results sheet opens at the end",{timeout:90
  await page.route("**/api/arcane-games*",async route=>{
   const req=route.request();
   const request=new Request(req.url(),{method:req.method(),headers:{origin,"cf-connecting-ip":"198.51.100.41"},...(req.method()==="POST"?{body:req.postData()}:{})});
-  const response=await (req.method()==="POST"?onRequestPost:onRequestGet)({request,env:{DB:database}});
+  const response=await (req.method()==="POST"?onRequestPost:onRequestGet)({request,env:{DB:database,TURNSTILE_SECRET:"fixture"}});
   await route.fulfill({status:response.status,contentType:"application/json",body:await response.text()});
  });
  await page.addInitScript(([key,value])=>{if(!sessionStorage.getItem("seeded")){localStorage.setItem(key,value);sessionStorage.setItem("seeded","1")}},
