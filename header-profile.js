@@ -159,10 +159,11 @@
   };
   addLink("SET WATCH","/set-watch");
   addLink("DEEP CUT FINDER","/deep-cut-finder");
+  addLink("DECK CHECK","/deck-check");
   addLink("COMBO FINDER","/combos");
   const mobileGroups=[
    ["DISCOVER",["RESCUE REPORT","COMMANDERS","SET WATCH","DEEP CUT FINDER"]],
-   ["BUILD & PLAY",["CARD LIBRARY","TOOLS & RESOURCES","COMBO FINDER","ARCADE"]],
+   ["BUILD & PLAY",["CARD LIBRARY","TOOLS & RESOURCES","DECK CHECK","COMBO FINDER","ARCADE"]],
    ["CONNECT",["NOMINATIONS","COMMUNITY","MEMBERS' LOUNGE"]]
   ];
   for(const [i,[label,names]] of mobileGroups.entries()){
@@ -215,7 +216,7 @@
    desktop.append(details);
   };
   section("DISCOVER",["RESCUE REPORT","COMMANDERS","CARD LIBRARY","SET WATCH","DEEP CUT FINDER"]);
-  section("RESOURCES",["TOOLS & RESOURCES","COMBO FINDER"]);
+  section("RESOURCES",["TOOLS & RESOURCES","DECK CHECK","COMBO FINDER"]);
   const arcade=items.get("ARCADE")?.cloneNode(true);
   if(arcade){
    arcade.classList.add("site-desktop-arcade");

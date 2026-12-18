@@ -19,7 +19,7 @@ test("CodeQL #5: actual lookup handler rejects foreign requests and renders safe
    const u=new URL(route.request().url());
    if(u.origin===origin){
     if(u.pathname==="/")return route.fulfill({contentType:"text/html",body:'<!doctype html><input id="rulingCard"><button id="lookupRulings">Look up</button><div id="rulingsStatus"></div><div id="rulingsResults"></div><script type="module" src="/studio-v3.js"></script>'});
-    if(["/studio-v3.js","/shared.js","/src/studio-rulings-url.mjs"].includes(u.pathname))
+    if(["/studio-v3.js","/shared.js","/game-changers.js","/src/studio-rulings-url.mjs"].includes(u.pathname))
      return route.fulfill({contentType:"application/javascript",body:readFileSync(new URL(".."+u.pathname,import.meta.url),"utf8")});
     return route.abort();
    }
