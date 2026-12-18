@@ -1,0 +1,274 @@
+/* Deck Check page. Card data: Scryfall (browser, batched, rate-limited). Combo and land-denial flags:
+   Commander Spellbook through /api/external. The pasted list is kept only in this browser. */
+import {parseDeckText,interpretImport,DECK_URL,key,canCommand,bracketCheck,healthCheck,readSpellbook,swapCandidates,allSwapAlts,pickSwaps,shareText,BRACKETS} from "./deck-check-core.js";
+import {GAME_CHANGERS_SOURCE} from "./game-changers.js";
+import {requestJson} from "./tool-request.js";
+
+const $=id=>document.getElementById(id);
+const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=String(text);return e};
+const STORE="deepcuts-deckcheck-v1";
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const front=n=>String(n||"").split(" // ")[0];
+const say=t=>{$("dcStatus").textContent=t};
+let run=0,state=null;
+
+/* ---------- Scryfall ---------- */
+const cache=new Map();
+async function fetchCards(names,signal){
+ const want=[...new Set(names.map(n=>n.trim()).filter(Boolean))].filter(n=>!cache.has(key(n))&&!cache.has(key(front(n))));
+ const missing=[];
+ for(let i=0;i<want.length;i+=75){
+  if(i)await sleep(120); // Scryfall asks for 50–100 ms between requests.
+  const identifiers=want.slice(i,i+75).map(name=>({name}));
+  const res=await fetch("https://api.scryfall.com/cards/collection",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({identifiers}),signal});
+  if(!res.ok)throw Error(res.status===429?"Scryfall is busy. Wait a minute and try again.":"Card lookup failed ("+res.status+").");
+  const json=await res.json();
+  for(const c of json.data||[]){cache.set(key(c.name),c);cache.set(key(front(c.name)),c)}
+  for(const nf of json.not_found||[])if(nf?.name)missing.push(nf.name);
+ }
+ return missing;
+}
+const card=n=>cache.get(key(n))||cache.get(key(front(n)))||null;
+const price=c=>{const v=Number(c?.prices?.usd||c?.prices?.usd_foil);return Number.isFinite(v)&&v>0?v:null};
+const money=v=>v==null?"—":"$"+(v<10?v.toFixed(2):Math.round(v));
+const rankText=c=>Number.isFinite(c?.edhrec_rank)?"#"+c.edhrec_rank.toLocaleString("en-US"):"unranked";
+const scryfallUrl=c=>/^https:\/\/scryfall\.com\//.test(c?.scryfall_uri||"")?c.scryfall_uri.split("?")[0]:"https://scryfall.com/search?q="+encodeURIComponent('!"'+(c?.name||"")+'"');
+const buyUrl=n=>"https://www.tcgplayer.com/search/magic/product?productLineName=magic&q="+encodeURIComponent(n)+"&view=grid";
+const thumb=c=>{const u=c?.image_uris||c?.card_faces?.find(f=>f.image_uris)?.image_uris;const s=u?.small;return typeof s==="string"&&/^https:\/\/cards\.scryfall\.io\//.test(s)?s:""};
+
+/* ---------- Flow ---------- */
+$("dcForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=++run,text=$("dcInput").value.trim();
+ if(!text){say("Paste a decklist first.");return}
+ try{localStorage.setItem(STORE,text.slice(0,20000))}catch{}
+ $("dcCheck").disabled=true;$("dcResults").hidden=true;
+ try{
+  let parsed;
+  if(DECK_URL.test(text)){
+   say("Reading the deck link…");
+   const data=await requestJson("/api/external",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"import",url:text}),timeoutMs:24000});
+   parsed=interpretImport(data);
+  }else parsed=parseDeckText(text);
+  if(id!==run)return;
+  const total=parsed.cards.reduce((n,c)=>n+c.qty,0)+parsed.commanders.length;
+  if(total<20)throw Error("That doesn't look like a full list ("+total+" cards). Paste all 100.");
+  if(parsed.cards.length>250)throw Error("That list is too long for one Commander deck.");
+  say("Looking up "+(parsed.cards.length+parsed.commanders.length)+" cards…");
+  const missing=await fetchCards([...parsed.commanders,...parsed.cards.map(c=>c.name)]);
+  if(id!==run)return;
+  let commanders=parsed.commanders.filter(n=>card(n));
+  if(!commanders.length&&parsed.trailing.length&&parsed.trailing.every(n=>canCommand(card(n)))){
+   commanders=parsed.trailing;
+  }
+  state={parsed,missing,commanders:commanders.map(n=>card(n).name),spellbook:null,swapsReady:false};
+  render();
+  await Promise.allSettled([loadSpellbook(id),loadSwaps(id)]);
+  if(id===run)say(state.spellbook?.combosChecked?"Done.":"Done. Combo check unavailable right now, so two-card combos weren't counted.");
+ }catch(err){if(id===run)say(err?.name==="AbortError"?"Stopped.":err.message||"Something went wrong. Try again.")}
+ finally{if(id===run)$("dcCheck").disabled=false}
+});
+
+async function loadSpellbook(id){
+ if(!state.commanders.length){state.spellbook=null;return}
+ const deckCards=entries(false).map(e=>({name:e.name,qty:e.qty}));
+ try{
+  const data=await requestJson("/api/external",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"combos",deck:{commanders:state.commanders,cards:deckCards}}),timeoutMs:24000});
+  if(id!==run)return;
+  state.spellbook=readSpellbook(data);
+ }catch{if(id!==run)return;state.spellbook=null}
+ renderBracket();
+}
+async function loadSwaps(id){
+ const staples=swapCandidates(entries(true).map(e=>e.name));
+ try{if(staples.length)await fetchCards([...staples.map(s=>s.name),...allSwapAlts(staples)])}catch{}
+ if(id!==run)return;
+ state.swapsReady=true;renderSwaps();
+}
+
+function entries(withCommanders){
+ const rows=state.parsed.cards.filter(c=>!state.commanders.some(n=>key(n)===key(c.name)||key(front(n))===key(c.name))).map(c=>({name:card(c.name)?.name||c.name,qty:c.qty,card:card(c.name)}));
+ return withCommanders?[...state.commanders.map(n=>({name:n,qty:1,card:card(n)})),...rows]:rows;
+}
+const identity=()=>state.commanders.length?new Set(state.commanders.flatMap(n=>card(n)?.color_identity||[])):null;
+
+/* ---------- Render ---------- */
+function render(){
+ $("dcResults").hidden=false;
+ renderCommanders();renderBracket();renderHealth();renderSwaps();
+ $("dcResults").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+function renderCommanders(){
+ const root=$("dcCommander");root.replaceChildren();
+ if(state.commanders.length){
+  for(const n of state.commanders){
+   const c=card(n),chip=mk("span","dc-cmdr");
+   const img=thumb(c);if(img){const i=mk("img");i.src=img;i.alt="";i.width=36;i.height=50;i.loading="lazy";chip.append(i)}
+   chip.append(mk("strong",null,n));root.append(chip);
+  }
+  const change=mk("button","dc-link","Change");change.type="button";change.addEventListener("click",()=>{state.commanders=[];render()});root.append(change);
+ }else{
+  root.append(mk("span","dc-ask","Which one is your commander?"));
+  const options=state.parsed.cards.map(c=>card(c.name)).filter(c=>c&&canCommand(c)).slice(0,10);
+  if(!options.length)root.append(mk("span","dc-muted","No legendary creatures found. Add a \"Commander\" line above it."));
+  for(const c of options){
+   const b=mk("button","dc-chip",c.name);b.type="button";
+   b.addEventListener("click",async()=>{state.commanders=[c.name];render();const id=run;await loadSpellbook(id);renderSwaps();});
+   root.append(b);
+  }
+ }
+ const notes=$("dcNotes");notes.replaceChildren();
+ if(state.missing.length)notes.append(mk("p","dc-muted","Not found: "+state.missing.slice(0,8).join(", ")+(state.missing.length>8?" +"+(state.missing.length-8):"")));
+ if(state.parsed.invalid.length)notes.append(mk("p","dc-muted","Skipped "+state.parsed.invalid.length+" unreadable line"+(state.parsed.invalid.length>1?"s":"")+"."));
+}
+
+function stat(icon,label,value,tone,title){
+ const s=mk("div","dc-stat"+(tone?" dc-"+tone:""));s.title=title||label;
+ s.append(mk("span","dc-stat-icon",icon),mk("strong",null,value),mk("span","dc-stat-label",label));
+ return s;
+}
+function renderBracket(){
+ const b=state.bracket=bracketCheck(entries(true),state.spellbook||{});
+ const root=$("dcBracket");root.replaceChildren();
+ const head=mk("div","dc-bracket-head");
+ const num=mk("div","dc-bracket-num",b.floor);num.setAttribute("aria-hidden","true");
+ const title=mk("div");
+ title.append(mk("h2",null,"Bracket "+b.floor+" · "+b.name),mk("p","dc-muted",(b.maybeOne?"Or 1, Exhibition, if it's built around a theme. ":"")+"Expect "+b.turns+(b.floor<5?" of setup before someone loses.":".")));
+ head.append(num,title);root.append(head);
+ const stats=mk("div","dc-stats");
+ const sb=state.spellbook;
+ stats.append(
+  stat("💎","Game Changers",b.gcs.length,b.gcs.length>3?"warn":b.gcs.length?"note":"",b.gcs.map(g=>g.name).join(", ")||"None"),
+  stat("⚡","Fast mana",b.fast.length,b.fast.length?"warn":""),
+  stat("🔗","2-card combos",sb?.combosChecked?b.twoCard.length:"?",b.twoCard.length?"warn":"",sb?.combosChecked?"Commander Spellbook":"Combo check unavailable"),
+  stat("⏩","Extra turns",b.extraTurnCards.length,b.extraTurnCards.length>1?"warn":""),
+  stat("🏚","Land denial",b.mld.length?"Yes":"No",b.mld.length?"low":"")
+ );
+ root.append(stats);
+ if(b.top.length&&b.floor>2){
+  const why=mk("ul","dc-why");
+  for(const r of b.top.slice(0,4))why.append(mk("li",null,r.text+": "+[...new Set(r.cards)].slice(0,4).join(", ")));
+  root.append(why);
+ }
+ if(b.gcs.length&&b.floor<=3)root.append(mk("p","dc-small","💎 "+b.gcs.map(g=>g.name).join(", ")));
+ if(b.lower)root.append(mk("p","dc-small","To reach "+b.lower.bracket+" ("+BRACKETS[b.lower.bracket].name+"): cut "+b.lower.cut.slice(0,5).join(", ")+"."));
+ if(b.arguable.length)root.append(mk("p","dc-small","Debatable 2-card combo: "+b.arguable[0].join(" + ")+". Mention it to your table."));
+ const actions=mk("div","dc-actions");
+ const shareBtn=mk("button","dc-btn","Share card");shareBtn.type="button";shareBtn.addEventListener("click",shareCard);
+ const copyBtn=mk("button","dc-btn dc-btn-quiet","Copy text");copyBtn.type="button";
+ copyBtn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(currentShareText());copyBtn.textContent="Copied"}catch{copyBtn.textContent="Copy failed"}setTimeout(()=>copyBtn.textContent="Copy text",1800)});
+ actions.append(shareBtn,copyBtn);root.append(actions);
+ const fine=mk("p","dc-fine","Brackets also depend on intent, so talk it over before you play. ");
+ const a=mk("a",null,"Wizards' rules, Dec 14 2026");a.href=GAME_CHANGERS_SOURCE;a.target="_blank";a.rel="noopener noreferrer";
+ fine.append(a);root.append(fine);
+}
+const currentShareText=()=>shareText({commanders:state.commanders,bracket:state.bracket,health:state.health});
+
+function renderHealth(){
+ const h=state.health=healthCheck(entries(true),state.commanders.map(card));
+ const m=h.metrics,s=h.status;
+ const root=$("dcHealth");root.replaceChildren();
+ root.append(mk("h2",null,h.fixes.length?"Health":"Health · looks good"));
+ const tone=v=>v==="ok"?"ok":v==="warn"?"warn":v==="info"?"":"low";
+ const stats=mk("div","dc-stats");
+ stats.append(
+  stat("⛰","Lands",m.lands+"/"+m.landTarget,tone(s.lands),"Target for this curve: "+m.landTarget+(m.mdfc?" (includes "+m.mdfc+" spell/land cards)":"")),
+  stat("⌀","Avg MV",m.avgMV==null?"?":m.avgMV.toFixed(2),tone(s.avgMV),"Average mana value of nonland cards"),
+  stat("🌱","Ramp",m.ramp,tone(s.ramp),"Aim for 10+"),
+  stat("🂠","Draw",m.draw,tone(s.draw),"Aim for 10+"),
+  stat("🎯","Removal",m.interaction,tone(s.interaction),"Removal and counterspells. Aim for 8+"),
+  stat("🌊","Wipes",m.wipes,"")
+ );
+ root.append(stats);
+ const curve=mk("div","dc-curve");curve.setAttribute("role","img");
+ curve.setAttribute("aria-label","Mana curve: "+m.curve.map((n,i)=>(i===6?"6+":i)+" MV "+n).join(", "));
+ const max=Math.max(1,...m.curve);
+ m.curve.forEach((n,i)=>{const col=mk("div","dc-col");const bar=mk("span","dc-bar");bar.style.height=Math.round(n/max*100)+"%";col.append(mk("b",null,n||""),bar,mk("i",null,i===6?"6+":i));curve.append(col)});
+ root.append(curve);
+ if(h.fixes.length){const ol=mk("ol","dc-fixes");for(const f of h.fixes)ol.append(mk("li",null,f));root.append(ol)}
+ else root.append(mk("p","dc-small","Nothing urgent. Counts are rules-text estimates, so a card or two may be miscounted."));
+}
+
+function renderSwaps(){
+ const root=$("dcSwaps");root.replaceChildren();
+ root.append(mk("h2",null,"Deep cut swaps"));
+ if(!state.swapsReady){root.append(mk("p","dc-muted","Finding swaps…"));return}
+ const rows=pickSwaps(entries(true).map(e=>e.name),cache,identity());
+ if(!rows.length){root.append(mk("p","dc-muted","No common staples to swap. This list already runs its own way."));return}
+ root.append(mk("p","dc-small","Same job, fewer decks. #rank is EDHREC popularity; higher means less played."));
+ for(const r of rows){
+  const row=mk("div","dc-swap");
+  const from=mk("div","dc-from");
+  from.append(mk("span","dc-role",r.role+(r.gc?" · 💎":"")),mk("strong",null,r.staple),mk("span","dc-meta",rankText(r.stapleCard)+" · "+money(price(r.stapleCard))));
+  row.append(from,mk("span","dc-arrow","→"));
+  const alts=mk("div","dc-alts");
+  for(const c of r.alts){
+   const alt=mk("div","dc-alt");
+   const link=mk("a","dc-alt-name",c.name);link.href=scryfallUrl(c);link.target="_blank";link.rel="noopener noreferrer";
+   const buy=mk("a","dc-buy",money(price(c)));buy.href=buyUrl(c.name);buy.target="_blank";buy.rel="noopener noreferrer";buy.title="Find "+c.name+" on TCGplayer";
+   alt.append(link,mk("span","dc-meta",rankText(c)+" · "+Math.round(c.cmc||0)+" MV"),buy);
+   alts.append(alt);
+  }
+  row.append(alts);root.append(row);
+ }
+ if(rows.some(r=>r.gc))root.append(mk("p","dc-small","💎 Swapping a Game Changer can lower your bracket."));
+ root.append(mk("p","dc-fine","Prices: Scryfall, cheapest common printing may differ. Ranks change weekly."));
+}
+
+/* ---------- Share card (PNG) ---------- */
+function wrap(ctx,text,x,y,width,lh,maxLines){
+ const words=String(text).split(" ");let line="",lines=0;
+ for(let i=0;i<words.length;i++){
+  const test=line?line+" "+words[i]:words[i];
+  if(ctx.measureText(test).width>width&&line){
+   if(lines===maxLines-1){ctx.fillText(line+"…",x,y);return y+lh}
+   ctx.fillText(line,x,y);y+=lh;lines++;line=words[i];
+  }else line=test;
+ }
+ if(line)ctx.fillText(line,x,y);
+ return y+lh;
+}
+function drawCard(){
+ const b=state.bracket,h=state.health,W=1080,H=1080;
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const x=cv.getContext("2d");
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#1e342b");g.addColorStop(1,"#0d1410");
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle="#cfb179";x.lineWidth=4;x.strokeRect(36,36,W-72,H-72);
+ x.fillStyle="#cfb179";x.font="800 28px system-ui,sans-serif";x.fillText("DEEP CUTS EDH · DECK CHECK",80,110);
+ x.fillStyle="#f7edda";x.font="700 54px Georgia,serif";
+ let y=wrap(x,state.commanders.join(" + ")||"Commander deck",80,190,920,62,2);
+ // Bracket badge
+ x.beginPath();x.arc(190,y+120,105,0,Math.PI*2);x.fillStyle="#e2c488";x.fill();
+ x.fillStyle="#1e342b";x.font="700 140px Georgia,serif";x.textAlign="center";x.fillText(String(b.floor),190,y+168);x.textAlign="left";
+ x.fillStyle="#f7edda";x.font="700 60px Georgia,serif";x.fillText(b.name,330,y+100);
+ x.fillStyle="#d8d6c4";x.font="400 34px system-ui,sans-serif";x.fillText((b.maybeOne?"or 1 Exhibition · ":"")+b.turns,330,y+150);
+ y+=280;
+ const row=(icon,label,value)=>{x.fillStyle="#cfb179";x.font="700 34px system-ui,sans-serif";x.fillText(icon+"  "+label,80,y);x.fillStyle="#f7edda";x.textAlign="right";x.fillText(String(value),1000,y);x.textAlign="left";y+=58};
+ row("💎","Game Changers",b.gcs.length);
+ if(b.gcs.length){x.fillStyle="#d8d6c4";x.font="400 28px system-ui,sans-serif";y=wrap(x,b.gcs.map(g=>g.name).join(", "),120,y-10,880,38,3)+6}
+ row("🔗","Two-card combos",b.combosChecked?b.twoCard.length:"not checked");
+ row("⏩","Extra-turn cards",b.extraTurnCards.length);
+ row("🏚","Mass land denial",b.mld.length?"yes":"no");
+ if(h)row("⛰","Lands · avg MV",h.metrics.lands+" · "+(h.metrics.avgMV??"?"));
+ x.fillStyle="#cfb179";x.font="600 26px system-ui,sans-serif";
+ x.fillText("deep-cuts-edh.pages.dev/deck-check",80,H-80);
+ x.textAlign="right";x.fillText("Rules: Dec 14 2026",1000,H-80);x.textAlign="left";
+ return cv;
+}
+async function shareCard(){
+ const cv=drawCard();
+ const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+ if(!blob){say("Couldn't make the image on this device.");return}
+ const file=new File([blob],"deck-check.png",{type:"image/png"});
+ try{
+  if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text:currentShareText()});return}
+ }catch(e){if(e?.name==="AbortError")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="deck-check.png";document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ say("Saved deck-check.png.");
+}
+
+/* ---------- Start ---------- */
+try{const saved=localStorage.getItem(STORE);if(saved&&!$("dcInput").value)$("dcInput").value=saved}catch{}
+$("dcClear").addEventListener("click",()=>{$("dcInput").value="";try{localStorage.removeItem(STORE)}catch{}run++;$("dcResults").hidden=true;say("");$("dcInput").focus()});
