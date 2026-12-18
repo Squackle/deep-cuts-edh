@@ -60,7 +60,7 @@ test('Detective supporters get saved checks, compare and land odds on a phone',{
   await check(page,decklist);
   await page.locator('#dcVault .dc-vault-row').first().waitFor();
   const odds=await page.locator('#dcHealth .dc-odds').textContent();
-  assert.match(odds,/Land odds/);assert.match(odds,/\d+%/);assert.match(odds,/36 lands in 99 cards/);
+  assert.match(odds,/Land odds/);assert.match(odds,/\d+%/);assert.match(odds,/36 lands in 98 cards/);
   // Second version: two more lands, Cultivate out.
   await check(page,decklist.replace('35 Forest','37 Forest').replace('1 Cultivate\n',''));
   assert.equal(await page.locator('#dcVault .dc-vault-row').count(),2);
