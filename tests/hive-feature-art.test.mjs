@@ -13,9 +13,9 @@ test("Hive Run Arcade feature uses standalone cropped pixel art, not UI baked in
 });
 test("Original text and working buttons remain live HTML, not part of pixel image",()=>{
  assert.match(html,/<section class="games-hive-feature"/);
- assert.match(html,/<h2 id="hiveHubTitle">Hive <em>Run\.<\/em><\/h2>/);
- assert.match(html,/<a class="games-button games-button-primary" href="\/games\/hive-run\/">PLAY HIVE RUN/);
- assert.match(html,/<a class="games-button games-button-quiet" href="\/profile#account">COMMUNITY SIGN IN/);
+ assert.match(html,/<h2 id="hiveHubTitle">Hive Run<\/h2>/);
+ assert.match(html,/<a class="games-button games-button-primary" href="\/games\/hive-run\/">Play Hive Run<\/a>/);
+ assert.match(html,/<a class="games-button games-button-quiet" href="\/profile#account">Sign in<\/a>/);
  assert.match(css,/\.games-hive-copy h2\{[^}]*Georgia,serif/);
  assert.match(css,/\.games-hive-copy p\{[^}]*system-ui,sans-serif/);
 });

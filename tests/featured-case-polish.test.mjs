@@ -91,13 +91,11 @@ test("Community and My Profile share the familiar forest, linen, gold design",()
  const css=fs.readFileSync("community-theme.css","utf8");
  for(const token of [".cm-page",".cm-hero",".cm-tabs button",".cm-panel","#eee9db","#1a3024"])assert.ok(css.includes(token));
 });
-test("Featured gold halo remains behind card and preserves hover lift",()=>{
+test("Featured rescue lifts on hover and respects reduced motion",()=>{
  const html=fs.readFileSync("index.html","utf8"),css=fs.readFileSync("home-hub.css","utf8");
  assert.match(html,/hub-feature-stage/);
- assert.match(css,/\.hub-feature-stage::before/);
- assert.match(css,/z-index:-1/);
  assert.match(css,/\.hub-feature:hover\{transform:rotate\(0\) translateY\(-3px\)/);
- assert.match(css,/prefers-reduced-motion/);
+ assert.match(css,/prefers-reduced-motion:reduce\)\{\.hub-feature[^}]*transition:none\}\.hub-feature:hover\{transform:none\}/);
 });
 
 // Shared Site quality workflow also runs the independently scoped public case-file tests.

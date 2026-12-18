@@ -70,8 +70,8 @@ test("Device-only progress engine handles repeat completions, separate seeds and
 test("Arcade hero copy and CTA keep the hierarchy clean and motion optional",()=>{
  const html=read("games.html"),css=read("games.css"),js=read("arcade-journey.js"),hub=read("daily-games.js");
  assert.match(html,/class="games-masthead arcade-hub-masthead"/);
- assert.match(html,/Daily puzzles\. Endless adventures/);
- assert.match(html,/Pick your next case/);
+ assert.match(html,/<h1>Games<\/h1>/);
+ assert.match(html,/Four daily puzzles and six longer games\. All free, no account needed\./);
  assert.match(html,/Fresh puzzles daily/);
  assert.match(html,/class="arcade-hero-how"/);
  assert.match(hub,/NEW PUZZLES EVERY DAY/,"Existing game client remains untouched for the security workstream");
@@ -155,6 +155,6 @@ test('Arcade metadata accurately exposes shipped destinations and does not index
  }
  assert.ok(!sitemap.includes('deep-cuts-game-lab.pages.dev'),'Lab remains a separate host, not a main-site canonical');
  assert.ok(sitemap.includes('<loc>https://deepcutsedh.com/games/stackbreaker/classic/</loc>'),'Published Classic campaign must be indexed');
- assert.match(html,/CREATURE TYPES · VARIABLE LENGTH/,'Arcane Cipher supports variable-length creature types');
+ assert.match(html,/<span class="games-puzzle-text">Creature types<\/span>/,'Arcane Cipher does not promise a fixed word length');
  assert.doesNotMatch(html,/chase daily or arcade records/i,'Do not resurrect retired Hive Run daily rankings');
 });

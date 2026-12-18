@@ -45,12 +45,13 @@ function hasApprovedAdScript(markup){
 }
 const officialSource='https://github.com/Squackle/deep-cuts-edh';
 const officialWebsite='https://deepcutsedh.com/';
+const SOURCE_LABEL='Source on GitHub ↗</a>';
 function hasOfficialSourceLink(markup){
  try{
-  const candidates=fixtureTags(markup,/<!--|<a(?=[\s/>])/gi).filter(({attrs,end})=>attrs.get("href")===officialSource||markup.startsWith("GITHUB SOURCE ↗</a>",end));
+  const candidates=fixtureTags(markup,/<!--|<a(?=[\s/>])/gi).filter(({attrs,end})=>attrs.get("href")===officialSource||markup.startsWith(SOURCE_LABEL,end));
   if(candidates.length!==1)return false;
   const {attrs,end}=candidates[0];
-  return attrs.get("href")===officialSource&&attrs.get("target")==="_blank"&&attrs.get("rel")==="noopener noreferrer"&&attrs.get("class")==="dc-footer-subscribe"&&attrs.get("style")==="margin-left:12px"&&markup.startsWith("GITHUB SOURCE ↗</a>",end);
+  return attrs.size===3&&attrs.get("href")===officialSource&&attrs.get("target")==="_blank"&&attrs.get("rel")==="noopener noreferrer"&&markup.startsWith(SOURCE_LABEL,end);
  }catch{return false}
 }
 const hasOfficialDirectory=(notes)=>notes.split(/\r?\n/).includes('- **Official public source repository:** '+officialSource)&&notes.split(/\r?\n/).includes('- **Official live website:** '+officialWebsite);
@@ -67,50 +68,85 @@ test('Homepage URL contracts reject lookalikes and substring matches',()=>{
  const directory=src=>'- **Official live website:** '+officialWebsite+'\n- **Official public source repository:** '+src;
  assert.equal(hasOfficialDirectory(directory(officialSource)),true);
  for(const bad of [officialSource+'-evil',officialSource+'/extra','https://evil.example/?next='+officialSource,officialSource+'?redirect=evil'])assert.equal(hasOfficialDirectory(directory(bad)),false);
- const anchor=src=>'<a class="dc-footer-subscribe" style="margin-left:12px" href="'+src+'" target="_blank" rel="noopener noreferrer">GITHUB SOURCE ↗</a>';
+ const anchor=src=>'<a href="'+src+'" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>';
  const valid=anchor(officialSource);
  assert.equal(hasOfficialSourceLink(valid),true);
  for(const bad of [officialSource+'-evil',officialSource+'/extra','http://github.com/Squackle/deep-cuts-edh','https://evil.example/?next='+officialSource,officialSource+'?redirect=evil'])assert.equal(hasOfficialSourceLink(anchor(bad)),false);
- for(const bad of [valid+valid,valid+anchor(officialSource+'-evil'),'<!-- '+valid+' -->',valid.replace('target="_blank"','target="_self"'),valid.replace('noopener noreferrer','noopener'),valid.replace('href="','href="https://evil.example/" href="'),valid.replace('>GITHUB','junk>GITHUB')])assert.equal(hasOfficialSourceLink(bad),false);
+ for(const bad of [valid+valid,valid+anchor(officialSource+'-evil'),'<!-- '+valid+' -->',valid.replace('target="_blank"','target="_self"'),valid.replace('noopener noreferrer','noopener'),valid.replace('href="','href="https://evil.example/" href="'),valid.replace('>Source','junk>Source')])assert.equal(hasOfficialSourceLink(bad),false);
 });
-test('Homepage is a navigational landing page, not full feature documentation',()=>{
+test('Homepage opens on things to do: find a commander, this week\'s rescue, today\'s puzzles',()=>{
  assert.match(html,/<main id="main">/);
- assert.match(html,/id="directory"/);
- assert.match(html,/id="latest"/);
- assert.match(html,/id="archive"/);
- assert.match(html,/Hive Run, Mana Heist, Stackbreaker, and four daily puzzles\./);
+ for(const id of ['latest','today','archive','directory'])assert.match(html,new RegExp('id="'+id+'"'));
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
- assert.equal((html.match(/class="hub-card /g)||[]).length,8);
- assert.ok(Buffer.byteLength(html)<13500, 'Hub homepage should stay intentionally concise');
- assert.ok(Buffer.byteLength(html)+Buffer.byteLength(css)<25500, 'Combined hub HTML and CSS budget (expanded accessible feature + overview)');
- for(const old of ['process-section','method-grid','home-set-watch','archiveGrid','caseDialog','searchInput','colorFilter','featured-premise','supporter-strip','closing-cta'])
-  assert.ok(!html.includes(old),'Removed full-page feature should not render on hub: '+old);
+ assert.match(html,/<form class="home-form" action="\/matchmaker" method="get">/);
+ for(const name of ['color','theme','max'])assert.match(html,new RegExp('<select name="'+name+'">'));
+ assert.match(html,/<form class="home-form home-form-small" action="\/deep-cut-finder" method="get">/);
+ assert.match(html,/<input id="homeCommander" name="commander"[^>]*required/);
+ assert.equal((html.match(/data-daily-game="(?:cold|ladder|cipher|board)"/g)||[]).length,4);
+ assert.ok(Buffer.byteLength(html)<13500, 'Homepage should stay concise');
+ assert.ok(Buffer.byteLength(html)+Buffer.byteLength(css)<25500, 'Combined homepage HTML and CSS budget');
+ for(const old of ['process-section','method-grid','home-set-watch','archiveGrid','caseDialog','searchInput','colorFilter','featured-premise','supporter-strip','closing-cta','hub-card','hub-eyebrow'])
+  assert.ok(!html.includes(old),'Removed feature should not render on the homepage: '+old);
+});
+test('Homepage form values are ones the Matchmaker accepts',()=>{
+ const matchmaker=readFileSync('matchmaker.html','utf8');
+ for(const name of ['color','theme','max']){
+  const home=[...html.match(new RegExp('<select name="'+name+'">([\\s\\S]*?)</select>'))[1].matchAll(/value="([^"]+)"/g)].map(m=>m[1]);
+  const tool=[...matchmaker.match(new RegExp('<select id="mm\\w+" name="'+name+'">([\\s\\S]*?)</select>'))[1].matchAll(/value="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(home,tool,name+' options match the Matchmaker');
+ }
+});
+test('Today\'s puzzles read only this device\'s own progress',()=>{
+ const src=readFileSync('home-today.js','utf8');
+ assert.match(html,/<script defer src="\/home-today\.js"><\/script>/);
+ assert.doesNotMatch(src,/fetch\(|innerHTML|eval\(/);
+ const store=new Map();
+ const link=game=>{const state={textContent:'Play'},classes=new Set();return {dataset:{dailyGame:game},classList:{add:c=>classes.add(c),has:c=>classes.has(c)},querySelector:()=>state,state}};
+ const links=['cold','ladder','cipher','board'].map(link),count={textContent:''};
+ const doc={querySelectorAll:()=>links,getElementById:()=>count};
+ const day='2026-12-18';
+ store.set('deepcuts:arcade-journey:v1',JSON.stringify({version:1,entries:{
+  'cold:daily:2026-12-18':{game:'cold',mode:'daily',day,finished:true,progress:3},
+  'ladder:daily:2026-12-18':{game:'ladder',mode:'daily',day,finished:false,progress:2},
+  'cipher:daily:2026-12-17':{game:'cipher',mode:'daily',day:'2026-12-17',finished:true,progress:4}},results:[]}));
+ globalThis.localStorage={getItem:k=>store.get(k)??null};
+ try{
+  new Function(src)();
+  assert.equal(globalThis.deepCutsHomeToday(doc,globalThis.localStorage,day),1);
+ }finally{delete globalThis.localStorage;delete globalThis.deepCutsHomeToday}
+ assert.equal(links[0].state.textContent,'Done');
+ assert.ok(links[0].classList.has('is-done'));
+ assert.equal(links[1].state.textContent,'Keep going');
+ assert.equal(links[2].state.textContent,'Play','Yesterday\'s result does not count today');
+ assert.equal(count.textContent,'1 of 4 done today');
+ store.set('deepcuts:arcade-journey:v1','not json');
+ assert.doesNotThrow(()=>{new Function(src)()});
 });
 test('All destination pages remain reachable from explicit semantic links',()=>{
  const required={
   '/library':'library.html','/deck':'deck.html','/set-watch':'set-watch.html',
   '/games':'games.html','/games/hive-run/':'games/hive-run/index.html',
-  '/community':'community.html','/nominations':'nominations.html',
+  '/community':'community.html','/nominations':'nominations.html','/combos':'combos.html',
   '/games/cold-case':'games/cold-case.html',
   '/games/obscurity-ladder':'games/obscurity-ladder.html',
   '/games/arcane-cipher':'games/arcane-cipher.html',
   '/games/conspiracy-board':'games/conspiracy-board.html',
-  '/reports/commander-mustard':'reports/commander-mustard.html'
+  '/games/stackbreaker':'games/stackbreaker.html',
+  '/reports/commander-mustard':'reports/commander-mustard.html',
+  '/rescues':null,'/games/mana-heist/':null
  };
  for(const [link,file] of Object.entries(required)){
-  assert.ok(existsSync(file),file+' exists');
+  if(file)assert.ok(existsSync(file),file+' exists');
   assert.ok(html.includes('href="'+link+'"'),link+' is accessible');
  }
- assert.ok(html.includes('href="#latest"'));
  assert.ok(html.includes('href="/underplayed-commanders"'));
  assert.ok(html.includes('id="archive"'),'#archive anchor stays for old bookmarks');
- assert.ok(html.includes('href="#directory"'));
 });
 test('Homepage loads only the shared lightweight UI scripts',()=>{
- for(const removed of ['app.js','data.js','set-watch.js','site-glossary.js','glossary-terms.js','card-lexicon.js']){
-  assert.ok(!html.includes('src="'+removed+'"'),'Unexpected heavy homepage JS: '+removed);
+ for(const removed of ['app.js','data.js','set-watch.js','site-glossary.js','glossary-terms.js','card-lexicon.js','header-tagline.js']){
+  assert.ok(!html.includes('src="'+removed+'"')&&!html.includes('src="/'+removed+'"'),'Unexpected homepage JS: '+removed);
  }
- for(const kept of ['/header-profile.js','/header-tagline.js','/feedback.js']){
+ for(const kept of ['/header-profile.js','/feedback.js','/home-today.js']){
   assert.ok(html.includes('src="'+kept+'"'),kept+' retained');
  }
  assert.ok(hasApprovedAdScript(html),'AdSense retained');
@@ -122,29 +158,26 @@ test('Branding, indexing, and accessible structure remain',()=>{
  assert.match(html,/<header class="site-header">/);
  assert.match(html,/<nav class="primary-nav"/);
  assert.match(html,/<footer class="site-footer">/);
- for(const id of ['main','directory','latest','archive']) assert.ok(html.includes('id="'+id+'"'));
+ for(const id of ['main','directory','latest','today','archive']) assert.ok(html.includes('id="'+id+'"'));
  assert.match(css,/@media\(max-width:430px\)/);
  assert.match(css,/prefers-reduced-motion/);
 });
 
-test('The homepage explains the full site and enlarges the featured card without losing its hover tilt',()=>{
- const selected='Discover the less-played side of Commander with detailed commander breakdowns, a searchable Magic card library, deck and combo research tools, community discussions, Rescue Challenges, and a growing collection of daily MTG games.';
- assert.ok(html.includes('<p>'+selected+'</p>'),'Exact owner-selected overview must appear');
- assert.match(css,/\.hub-feature\{[^\n]*transform:rotate\(1deg\)/);
+test('The featured rescue keeps its full-size card and hover tilt',()=>{
+ assert.match(html,/<h1 id="hubTitle">Find a commander nobody at your table has seen<\/h1>/);
+ assert.match(css,/\.hub-feature\{[^\n]*transform:rotate\(1deg\);transition:transform \.2s,box-shadow \.2s/);
  assert.match(css,/\.hub-feature:hover\{transform:rotate\(0\) translateY\(-3px\)/);
- assert.match(css,/\.hub-feature\{[^\n]*transition:transform \.2s,box-shadow \.2s/);
- assert.match(css,/\.hub-feature-main\{[^\n]*grid-template-columns:154px minmax\(0,1fr\)/);
+ assert.match(css,/\.hub-feature\{[^\n]*grid-template-columns:154px minmax\(0,1fr\)/);
  assert.match(css,/\.hub-feature-portrait\{[^\n]*width:154px;height:215px/);
- assert.match(css,/@media\(max-width:430px\)\{\.hub-feature-main\{grid-template-columns:110px/);
  assert.match(html,/id="homeWeeklyFeature" data-weekly-date="2026-12-04" href="\/rescues\/2026-12-04"/);
 });
 
-test('Desktop feature expands only into the right gutter without shifting its grid origin',()=>{
- assert.match(css,/@media\(min-width:1229px\)\{\.hub-page \.hub-feature-stage\{width:calc\(100% \+ clamp\(0px, calc\(50vw - 614px\), 240px\)\)\}/);
- assert.match(css,/\.hub-feature-stage\{position:relative;isolation:isolate;min-width:0\}/);
- assert.match(css,/\.hub-feature\{[^\n]*transform:rotate\(1deg\);transition:transform \.2s/);
- assert.match(css,/\.hub-feature:hover\{transform:rotate\(0\) translateY\(-3px\)/);
- assert.match(css,/@media\(max-width:980px\)/);
+test('Homepage copy is plain: no numbered eyebrows, shouting labels or arrows on site links',()=>{
+ const main=html.slice(html.indexOf('<main'),html.indexOf('</main>'));
+ assert.doesNotMatch(main,/↗|↘/,'Arrows are only for links that leave the site');
+ assert.doesNotMatch(main,/\b\d\d \/ [A-Z]/,'No "01 / READ" eyebrows');
+ const text=main.replace(/<[^>]+>/g,' ');
+ assert.doesNotMatch(text,/\b[A-Z]{4,}(?: [A-Z]{3,})+\b/,'No all-caps phrases');
 });
 
 test("PageSpeed changes stabilize homepage layout without touching AdSense or authentication",()=>{
@@ -244,9 +277,8 @@ test('Brand-search copy describes the actual Commander site without losing its i
  assert.equal(data.name,'Deep Cuts EDH');
  assert.equal(data.url,'https://deepcutsedh.com/');
  assert.match(data.description,/Underplayed Commander ideas/);
- assert.match(html,/DEEP CUTS EDH \/ UNDERPLAYED COMMANDERS/);
- assert.match(html,/<h1 id="hubTitle">Old legends\.<br><em>New purpose\.<\/em><\/h1>/);
- assert.match(html,/<a href="\/matchmaker">FIND BUDGET-FRIENDLY COMMANDERS ↗<\/a>/);
+ assert.match(html,/<h1 id="hubTitle">Find a commander nobody at your table has seen<\/h1>/);
+ assert.match(html,/<option value="5">Up to \$5<\/option>/);
  const matchmaker=readFileSync('matchmaker.html','utf8');
  assert.match(matchmaker,/COMMANDER CARD PRICE/);
  assert.match(matchmaker,/not an entire deck/,'Never imply the Matchmaker prices complete decklists');
@@ -272,5 +304,5 @@ test("The official source link and brand directory are public, accurate and safe
  assert.ok(Buffer.byteLength(html)+Buffer.byteLength(css)<25500,'Official link must preserve page-performance byte cap');
  assert.ok(!html.includes('href="/about"'),'Never link an About page that does not exist');
  assert.equal((html.match(/class="footer-links"/g)||[]).length,1);
- assert.equal((html.match(/class="dc-footer-subscribe"/g)||[]).length,2,'Preserve the email and official source links together');
+ assert.match(html,/<a href="\/subscribe">Email updates<\/a>/,'Email signup stays in the footer');
 });

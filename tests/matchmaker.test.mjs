@@ -62,10 +62,14 @@ test("Discovery is a new independent public page linking to existing tools witho
  assert.match(html,/href="\/release-polish\.css"/);
  assert.match(html,/src="\/header-profile\.js"/);
  assert.match(html,/href="\/library"/);
- assert.match(fs.readFileSync("index.html","utf8"),/href="\/matchmaker"/);
+ assert.match(fs.readFileSync("index.html","utf8"),/<form class="home-form" action="\/matchmaker" method="get">/);
  const client=fs.readFileSync("matchmaker.js","utf8");
  assert.match(client,/fetch\("\/api\/tool-cards"/);
  assert.match(client,/validCard|selectIdeas/);
  assert.doesNotMatch(client,/innerHTML|eval\(/);
  assert.match(fs.readFileSync("sitemap.xml","utf8"),/<loc>https:\/\/deepcutsedh\.com\/matchmaker<\/loc>/);
+});
+test("A filter-only link (from the homepage form) shows results without a seed",()=>{
+ const client=fs.readFileSync("matchmaker.js","utf8");
+ assert.match(client,/else if\(theme\|\|color\|\|max\)find\(prep\(\),freshSeed\(\)\);/);
 });

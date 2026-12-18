@@ -33,7 +33,7 @@ for(const file of menuPages){
  check(JSON.stringify(labels)===JSON.stringify(expected),file+': inconsistent menu: '+labels.join(' / '));
 }
 const html=read('index.html');
-check(html.includes('Hive Run, Mana Heist, Stackbreaker, and four daily puzzles.'),'Homepage Arcade card must name Hive Run, Mana Heist, Stackbreaker, and four daily puzzles');
+for(const href of ['/games','/games/hive-run/','/games/stackbreaker','/games/mana-heist/'])check(html.includes('href="'+href+'"'),'Homepage must link '+href);
 check(!html.includes('Four mysteries. <em>Every day.</em>'),'Homepage shows obsolete daily-game total');
 for(const name of ['cold-case','obscurity-ladder','arcane-cipher','conspiracy-board']){
  check(html.includes('href="/games/'+name+'"'),'Missing homepage shortcut: '+name);
@@ -44,9 +44,8 @@ check(exists('games/hive-run/index.html'),'Hive Run missing');
 check(read('games/hive-run/index.html').includes('<link rel="canonical" href="'+root+'/games/hive-run/">'),'Hive Run canonical missing');
 check(exists('_redirects')&&read('_redirects').includes('/games/index.html /games 301'),'Arcade legacy URL must permanently redirect');
 check(read('games.html').includes('HIVE RUN')||read('games.html').includes('Hive Run'),'Arcade entry missing');
-check(read('games.html').includes('<h1>THE <em>ARCADE.</em></h1>'),'Arcade hub heading incorrect');
-check(read('index.html').includes('<strong>Arcade</strong>'),'Homepage Arcade tile missing');
-check(read('index.html').includes('ENTER THE ARCADE'),'Homepage Arcade CTA missing');
+check(read('games.html').includes('<h1>Games</h1>'),'Games hub heading incorrect');
+check((html.match(/data-daily-game="(?:cold|ladder|cipher|board)"/g)||[]).length===4,'Homepage must show all four daily puzzles');
 for(const tab of ['cases','decks'])check(read('community.html').includes('data-tab="'+tab+'"'),'Community onboarding lacks '+tab);
 check(read('community.html').includes('href="/profile"'),'Community must link to My Profile');
 check(read('community.html').includes('Choose your first assignment.'),'Community onboarding absent');
@@ -63,7 +62,7 @@ check(read('header-profile.js').includes('const ACCOUNT_URL="/profile"'),'Avatar
 check(read('community.js').includes('location.replace("/profile"+location.hash)'),'Legacy private Community bookmarks must migrate');
 
 check(read('404.html').includes('<h1>That commander is <em>very</em> obscure.</h1>'),'404 heading not fixed');
-check(read('header-profile.js').includes('"ARCADE"'),'Mobile shortcut label inconsistent');
+check(read('header-profile.js').includes('["Games","/games","ARCADE"]'),'Games menu entry must map the ARCADE fallback link');
 check(!read('header-profile.js').includes('"DAILY GAMES"'),'Old mixed game navigation label persists');
 const sitemap=read('sitemap.xml');
 check(!/<loc>[^<]+\.html<\/loc>/.test(sitemap),'Sitemap contains redirects');

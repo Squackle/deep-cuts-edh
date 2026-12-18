@@ -20,7 +20,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/home-styles.css">
 <script defer src="/header-profile.js"></script>
-<script defer src="/header-tagline.js"></script>
+<script defer src="/home-today.js"></script>
 <script defer src="/feedback.js"></script>
 <script defer src="/rescue-subscribe.js"></script>
 <script type="module" src="/home-weekly-feature.mjs"></script>
@@ -36,58 +36,75 @@
 </div>
 </header>
 <main id="main">
-<section class="hub-intro" aria-labelledby="hubTitle">
-<div class="wrap hub-intro-layout">
-<div class="hub-intro-copy">
-<span class="hub-eyebrow"><span class="hub-status-dot" aria-hidden="true"></span> DEEP CUTS EDH / UNDERPLAYED COMMANDERS</span>
-<h1 id="hubTitle">Old legends.<br><em>New purpose.</em></h1>
-<p>Discover the less-played side of Commander with detailed commander breakdowns, a searchable Magic card library, deck and combo research tools, community discussions, Rescue Challenges, and a growing collection of daily MTG games.</p>
-<div class="hub-actions"><a class="hub-button hub-button-primary" href="#directory">EXPLORE THE SITE <span aria-hidden="true">↘</span></a><a class="hub-button hub-button-outline" href="/games">ENTER THE ARCADE <span aria-hidden="true">↗</span></a></div>
-<p class="hub-eyebrow"><a href="/matchmaker">FIND BUDGET-FRIENDLY COMMANDERS ↗</a></p>
+<section class="home-top" aria-labelledby="hubTitle">
+<div class="wrap home-top-grid">
+<div class="home-find">
+<h1 id="hubTitle">Find a commander nobody at your table has seen</h1>
+<p>Pick colors and a playstyle. You get underplayed commanders with a reason to build each one.</p>
+<form class="home-form" action="/matchmaker" method="get">
+<label>Colors<select name="color"><option value="any">Any colors</option><option value="W">White</option><option value="U">Blue</option><option value="B">Black</option><option value="R">Red</option><option value="G">Green</option><option value="mono">One color</option><option value="multi">Two or more</option></select></label>
+<label>Playstyle<select name="theme"><option value="any">Anything</option><option value="spells">Spellslinger</option><option value="copy">Copies and tricks</option><option value="artifacts">Artifacts</option><option value="enchantments">Enchantments</option><option value="graveyard">Graveyard</option><option value="politics">Politics</option><option value="ramp">Ramp and big mana</option><option value="tokens">Tokens</option><option value="sacrifice">Sacrifice</option><option value="control">Control</option><option value="combat">Combat</option></select></label>
+<label>Commander price<select name="max"><option value="any">Any</option><option value="5">Up to $5</option><option value="15">Up to $15</option></select></label>
+<button type="submit">Find commanders</button>
+</form>
+<form class="home-form home-form-small" action="/deep-cut-finder" method="get">
+<label for="homeCommander">Already have a commander?</label>
+<input id="homeCommander" name="commander" maxlength="130" autocomplete="off" required placeholder="Commander name">
+<button type="submit">Find cards for it</button>
+</form>
 </div>
 <div class="hub-feature-stage" id="latest">
 <a class="hub-feature" id="homeWeeklyFeature" data-weekly-date="2026-12-04" href="/rescues/2026-12-04">
-<div class="hub-feature-caption"><span>LATEST WEEKLY RESCUE</span><span data-weekly-date-label>2026-12-04</span></div>
-<div class="hub-feature-main">
+<span class="hub-feature-caption">This week's rescue · <span data-weekly-date-label>Dec 4</span></span>
 <span class="hub-feature-portrait"><img data-weekly-image src="https://cards.scryfall.io/normal/front/c/b/cb078fbb-beb9-4c0b-be93-ed1e73e6f8d8.jpg?1783930730" width="154" height="215" alt="Barrin, Tolarian Archmage"></span>
-<div class="hub-feature-text"><strong data-weekly-name>Barrin, Tolarian Archmage</strong><small data-weekly-theme>Ninja Tuition</small><span class="hub-feature-open">OPEN CASE ↗</span></div>
-</div>
+<span class="hub-feature-text"><strong data-weekly-name>Barrin, Tolarian Archmage</strong><small data-weekly-theme>Ninja Tuition</small><span class="hub-feature-open">Read the deck</span></span>
 </a>
 </div>
 </div>
 </section>
-<section id="directory" class="hub-directory" aria-labelledby="directoryTitle">
+<section id="today" class="home-today" aria-labelledby="todayTitle">
 <div class="wrap">
-<div class="hub-section-heading"><div><span class="hub-eyebrow">FIELD INDEX / 08 DESTINATIONS</span><h2 id="directoryTitle">Choose your <em>path.</em></h2></div><span class="hub-index-note">EVERY DESK IS OPEN</span></div>
-<nav class="hub-grid" aria-label="Explore Deep Cuts EDH"><a class="hub-card hub-card-rescue" href="#archive"><span class="hub-card-top"><span>01 / READ</span><span class="hub-card-icon" aria-hidden="true">✦</span></span><strong>Rescue Reports</strong><span class="hub-card-desc">Forgotten commanders, rebuilt.</span><span class="hub-card-arrow" aria-hidden="true">↗</span></a>
-<a class="hub-card " href="/library"><span class="hub-card-top"><span>02 / EXPLORE</span><span class="hub-card-icon" aria-hidden="true">◇</span></span><strong>Card Library</strong><span class="hub-card-desc">Find the missing piece.</span><span class="hub-card-arrow" aria-hidden="true">↗</span></a>
-<a class="hub-card " href="/deck"><span class="hub-card-top"><span>03 / BUILD</span><span class="hub-card-icon" aria-hidden="true">⚒</span></span><strong>Deck Workshop</strong><span class="hub-card-desc">Diagnose and refine your deck.</span><span class="hub-card-arrow" aria-hidden="true">↗</span></a>
-<a class="hub-card " href="/set-watch"><span class="hub-card-top"><span>04 / DISCOVER</span><span class="hub-card-icon" aria-hidden="true">◉</span></span><strong>Set Watch</strong><span class="hub-card-desc">New cards worth investigating.</span><span class="hub-card-arrow" aria-hidden="true">↗</span></a>
-<a class="hub-card hub-card-games" href="/games"><span class="hub-card-top"><span>05 / PLAY</span><span class="hub-card-icon" aria-hidden="true">✧</span></span><strong>Arcade</strong><span class="hub-card-desc">Hive Run, Mana Heist, Stackbreaker, and four daily puzzles.</span><span class="hub-card-arrow" aria-hidden="true">↗</span></a>
-<a class="hub-card " href="/games/hive-run/"><span class="hub-card-top"><span>06 / ARCADE</span><span class="hub-card-icon" aria-hidden="true">⬡</span></span><strong>Hive Run</strong><span class="hub-card-desc">Enter the pixel-art hive.</span><span class="hub-card-arrow" aria-hidden="true">↗</span></a>
-<a class="hub-card " href="/community"><span class="hub-card-top"><span>07 / CONNECT</span><span class="hub-card-icon" aria-hidden="true">◎</span></span><strong>Community</strong><span class="hub-card-desc">Profiles, decks, and discussions.</span><span class="hub-card-arrow" aria-hidden="true">↗</span></a>
-<a class="hub-card " href="/nominations"><span class="hub-card-top"><span>08 / DECIDE</span><span class="hub-card-icon" aria-hidden="true">✳</span></span><strong>Nominations</strong><span class="hub-card-desc">Choose our next rescue.</span><span class="hub-card-arrow" aria-hidden="true">↗</span></a></nav>
-<p class="hub-tool-strip" style="margin:12px 0 0;font-size:12px;color:#445e4c">RESEARCH & TOOLS · <a href="/deep-cut-finder" style="text-decoration:underline">DEEP CUT FINDER ↗</a> &nbsp; <a href="/deck" style="text-decoration:underline">DECKBUILDING RESOURCES ↗</a></p>
-<div class="hub-quick-games" aria-label="Quick links to all four daily puzzles"><span>DAILY CASES</span><a href="/games/cold-case">Cold Case ↗</a><a href="/games/obscurity-ladder">Obscurity Ladder ↗</a><a href="/games/arcane-cipher">Arcane Cipher ↗</a><a href="/games/conspiracy-board">Conspiracy Board ↗</a></div>
+<div class="home-row-head"><h2 id="todayTitle">Today's puzzles</h2><span id="homePuzzleCount">New every day at midnight Central</span></div>
+<nav class="home-puzzles" aria-label="Today's daily puzzles">
+<a href="/games/cold-case" data-daily-game="cold"><strong>Cold Case</strong><span>Guess the commander from five clues</span><small class="home-puzzle-state">Play</small></a>
+<a href="/games/obscurity-ladder" data-daily-game="ladder"><strong>Obscurity Ladder</strong><span>Rank cards by how many decks run them</span><small class="home-puzzle-state">Play</small></a>
+<a href="/games/arcane-cipher" data-daily-game="cipher"><strong>Arcane Cipher</strong><span>Guess the creature type in six tries</span><small class="home-puzzle-state">Play</small></a>
+<a href="/games/conspiracy-board" data-daily-game="board"><strong>Conspiracy Board</strong><span>Sort sixteen cards into four groups</span><small class="home-puzzle-state">Play</small></a>
+</nav>
+<p class="home-more"><a href="/games">All games</a>, including <a href="/games/hive-run/">Hive Run</a>, <a href="/games/stackbreaker">Stackbreaker</a> and <a href="/games/mana-heist/">Mana Heist</a>.</p>
 </div>
 </section>
-<section class="hub-reports" aria-labelledby="hubReportsTitle">
-<div id="archive" class="wrap">
-<div class="hub-section-heading hub-reports-title"><div><span class="hub-eyebrow">THE CASE FILES / LATEST RESCUES</span><h2 id="hubReportsTitle">From the <em>archive.</em></h2></div><a class="hub-nominate" href="/nominations">NOMINATE THE NEXT ONE ↗</a></div>
-<p><a id="homeLatestWeeklyText" href="/rescues/2026-12-04">LATEST: Barrin ↗</a> · <a href="/rescues">ALL REPORTS ↗</a></p>
-<nav class="hub-reports-grid" aria-label="Published Commander rescue reports"><a class="hub-case-link" href="/rescues/2026-12-04"><span class="hub-case-number">12/04</span><span class="hub-case-copy"><strong>Barrin, Tolarian Archmage</strong><small>Ninja Tuition</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/rescues/2026-11-27"><span class="hub-case-number">11/27</span><span class="hub-case-copy"><strong>Abigale, Eloquent First-Year</strong><small>Drawback Surgery</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/rescues/2026-11-20"><span class="hub-case-number">11/20</span><span class="hub-case-copy"><strong>Kruphix, God of Horizons</strong><small>Mana Bank Eldrazi</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/rescues/2026-11-13"><span class="hub-case-number">11/13</span><span class="hub-case-copy"><strong>Grothama, All-Devouring</strong><small>Fight Club Card Draw</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/rescues/2026-11-06"><span class="hub-case-number">11/06</span><span class="hub-case-copy"><strong>Nymris, Oona&#39;s Trickster</strong><small>Instant Recursion on Their Turn</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/rescues/2026-10-30"><span class="hub-case-number">10/30</span><span class="hub-case-copy"><strong>Vhati il-Dal</strong><small>One-Toughness Control</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/reports/ekthi-contaminator-priest"><span class="hub-case-number">004</span><span class="hub-case-copy"><strong>Ekthi, Contaminator Priest</strong><small>Mono-white living weapon</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/reports/commander-mustard"><span class="hub-case-number">003</span><span class="hub-case-copy"><strong>Commander Mustard</strong><small>Boros Soldiers</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/reports/alena-and-gilanra"><span class="hub-case-number">002</span><span class="hub-case-copy"><strong>Alena &amp; Gilanra</strong><small>Gruul partners</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a>
-<a class="hub-case-link" href="/reports/chainer-dementia-master"><span class="hub-case-number">001</span><span class="hub-case-copy"><strong>Chainer</strong><small>Mono-black reanimator</small></span><span aria-hidden="true" class="hub-case-arrow">↗</span></a></nav>
+<section id="archive" class="hub-reports" aria-labelledby="hubReportsTitle">
+<div class="wrap">
+<div class="home-row-head"><h2 id="hubReportsTitle">Rescued commanders</h2><a href="/rescues">All rescues</a></div>
+<p class="home-note">Every Friday we pick a commander that few decks use and build it a real plan.</p>
+<nav class="hub-reports-grid" aria-label="Published Commander rescue reports"><a class="hub-case-link" href="/rescues/2026-12-04"><span class="hub-case-number">Dec 4</span><span class="hub-case-copy"><strong>Barrin, Tolarian Archmage</strong><small>Ninja Tuition</small></span></a>
+<a class="hub-case-link" href="/rescues/2026-11-27"><span class="hub-case-number">Nov 27</span><span class="hub-case-copy"><strong>Abigale, Eloquent First-Year</strong><small>Drawback Surgery</small></span></a>
+<a class="hub-case-link" href="/rescues/2026-11-20"><span class="hub-case-number">Nov 20</span><span class="hub-case-copy"><strong>Kruphix, God of Horizons</strong><small>Mana Bank Eldrazi</small></span></a>
+<a class="hub-case-link" href="/rescues/2026-11-13"><span class="hub-case-number">Nov 13</span><span class="hub-case-copy"><strong>Grothama, All-Devouring</strong><small>Fight Club Card Draw</small></span></a>
+<a class="hub-case-link" href="/rescues/2026-11-06"><span class="hub-case-number">Nov 6</span><span class="hub-case-copy"><strong>Nymris, Oona&#39;s Trickster</strong><small>Instant Recursion on Their Turn</small></span></a>
+<a class="hub-case-link" href="/rescues/2026-10-30"><span class="hub-case-number">Oct 30</span><span class="hub-case-copy"><strong>Vhati il-Dal</strong><small>One-Toughness Control</small></span></a>
+<a class="hub-case-link" href="/reports/ekthi-contaminator-priest"><span class="hub-case-number">#4</span><span class="hub-case-copy"><strong>Ekthi, Contaminator Priest</strong><small>Mono-white living weapon</small></span></a>
+<a class="hub-case-link" href="/reports/commander-mustard"><span class="hub-case-number">#3</span><span class="hub-case-copy"><strong>Commander Mustard</strong><small>Boros Soldiers</small></span></a>
+<a class="hub-case-link" href="/reports/alena-and-gilanra"><span class="hub-case-number">#2</span><span class="hub-case-copy"><strong>Alena &amp; Gilanra</strong><small>Gruul partners</small></span></a>
+<a class="hub-case-link" href="/reports/chainer-dementia-master"><span class="hub-case-number">#1</span><span class="hub-case-copy"><strong>Chainer</strong><small>Mono-black reanimator</small></span></a></nav>
+<p class="home-more">Want a say in the next one? <a href="/nominations">Nominate a commander</a>.</p>
+</div>
+</section>
+<section id="directory" class="home-tools" aria-labelledby="directoryTitle">
+<div class="wrap">
+<h2 id="directoryTitle">More tools</h2>
+<nav class="home-tool-list" aria-label="Deep Cuts tools">
+<a href="/library"><strong>Card library</strong><span>Search cards by type, color, price and more</span></a>
+<a href="/deck"><strong>Deck tools</strong><span>Deckbuilding, pricing and rules resources</span></a>
+<a href="/combos"><strong>Combo finder</strong><span>Find combos and missing pieces in a decklist</span></a>
+<a href="/underplayed-commanders"><strong>Underplayed commanders</strong><span>Nine odd legends and how they really play</span></a>
+<a href="/set-watch"><strong>Set Watch</strong><span>Upcoming sets and new legendary cards</span></a>
+<a href="/community"><strong>Community</strong><span>Profiles, decks and discussion</span></a>
+</nav>
 </div>
 </section>
 </main>
-<footer class="site-footer"><div class="wrap footer-content"><div><strong>DEEP CUTS <span>EDH</span></strong><p>Bad commanders. Good decks. No excuses.</p><a class="dc-footer-subscribe" href="/subscribe">EMAIL UPDATES ↗</a><a class="dc-footer-subscribe" style="margin-left:12px" href="https://github.com/Squackle/deep-cuts-edh" target="_blank" rel="noopener noreferrer">GITHUB SOURCE ↗</a></div><div class="footer-links"><a href="/privacy">PRIVACY &amp; ADS</a><a href="/library">CARD LIBRARY ↗</a><a href="/deck">TOOLS & RESOURCES ↗</a><a href="/games">ARCADE ↗</a><a href="/supporters">SUPPORT</a><a href="https://scryfall.com/" target="_blank" rel="noopener noreferrer">CARD DATA: SCRYFALL ↗</a><a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener noreferrer">FAN CONTENT POLICY ↗</a></div></div><div class="wrap fine-print">Deep Cuts EDH is unofficial Magic: The Gathering fan content permitted under the Fan Content Policy, not approved or endorsed by Wizards of the Coast. Portions of these materials are property of Wizards of the Coast LLC. Card data and images via Scryfall. We are not affiliated with Scryfall or EDHREC. Community posts and gameplay results are user-submitted; card prices, rankings and legality can change.</div></footer>
+<footer class="site-footer"><div class="wrap footer-content"><div><strong>DEEP CUTS <span>EDH</span></strong><p>Bad commanders. Good decks. No excuses.</p></div><nav class="footer-links" aria-label="Site links"><a href="/rescues">Weekly rescues</a><a href="/library">Card library</a><a href="/deck">Deck tools</a><a href="/games">Games</a><a href="/subscribe">Email updates</a><a href="/supporters">Support</a><a href="/privacy">Privacy &amp; ads</a><a href="https://github.com/Squackle/deep-cuts-edh" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a><a href="https://scryfall.com/" target="_blank" rel="noopener noreferrer">Card data: Scryfall ↗</a><a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener noreferrer">Fan Content Policy ↗</a></nav></div><div class="wrap fine-print">Deep Cuts EDH is unofficial Magic: The Gathering fan content permitted under the Fan Content Policy, not approved or endorsed by Wizards of the Coast. Portions of these materials are property of Wizards of the Coast LLC. Card data and images via Scryfall. We are not affiliated with Scryfall or EDHREC. Community posts and gameplay results are user-submitted; card prices, rankings and legality can change.</div></footer>
 </body>
 </html>
