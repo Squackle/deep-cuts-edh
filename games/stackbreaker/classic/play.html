@@ -1450,13 +1450,13 @@ body.site-ranked-embed .study-notes{display:none!important}
 <main>
 <section class="daily-banner" id="dailyBanner" aria-label="Daily Stackbreaker challenge" hidden>
  <div class="daily-heading">
-  <div><span class="daily-kicker">✦ DAILY STACKBREAKER · LOCAL GAME LAB PREVIEW</span>
+  <div><span class="daily-kicker">✦ Daily Stackbreaker</span>
    <h1>One stack. One day.</h1>
    <p id="dailyDate">Loading UTC daily puzzle…</p>
   </div>
-  <div class="daily-countdown"><span>NEW PUZZLE IN · UTC</span><b id="dailyCountdown" role="timer">--:--:--</b></div>
+  <div class="daily-countdown"><span>Next puzzle</span><b id="dailyCountdown" role="timer">--:--:--</b></div>
  </div>
- <p class="daily-disclaimer">Guest attempts and results are <strong>LOCAL / UNVERIFIED</strong>. This is not an authenticated score, account achievement, or competitive leaderboard.</p>
+ <p class="daily-disclaimer">Results stay on this device and aren't ranked.</p>
  <div class="daily-buttons"><button id="dailyStart" type="button">START LOCAL SCORED ATTEMPT</button>
   <button id="dailyPractice" type="button">UNLIMITED PRACTICE</button>
   <a href="/games/stackbreaker/classic/" target="_top" class="daily-campaign">← BACK TO 250 CAMPAIGN PUZZLES</a></div>
@@ -1465,40 +1465,40 @@ body.site-ranked-embed .study-notes{display:none!important}
   <b id="dailyActions">0 accepted actions</b>
   <label for="dailyShareText">Spoiler-free result</label>
   <textarea id="dailyShareText" rows="3" readonly spellcheck="false"></textarea>
-  <button id="dailyCopy" type="button">COPY RESULT</button>
+  <button id="dailyCopy" type="button">Copy result</button>
  </div>
 </section>
 <section id="game" class="game-screen" aria-label="Playable Stackbreaker training game">
-<div class="mission-bar"><div class="mission-id"><small id="missionTier">APPRENTICE</small><strong id="scenarioTitle">Loading…</strong></div><div class="mission-picker"><label for="scenarioSelect">LEVEL <span id="missionNum">1-1</span></label><select id="scenarioSelect" aria-label="Choose level"></select><button type="button" id="mapButton" class="map-toggle" aria-haspopup="dialog" aria-controls="worldMap" aria-expanded="false">◈ MAP</button></div><span class="run-status" id="priority" aria-live="polite">● PRIORITY: YOU</span></div>
-<div class="game-grid"><section class="field-zone" id="fieldDrop" tabindex="0" aria-label="Battlefield drop area; drag a spell here to cast it onto the stack"><div class="zone-top"><span>✥ THE DUELING TABLE <em>DROP A SPELL OR ACTIVATE A CREATURE</em></span><span id="objectiveShort">SURVIVE</span></div><div class="observatory-orbit" aria-hidden="true"></div><div class="life-row"><div class="life-widget" data-target-person="player" role="button" tabindex="0" aria-label="Your life total; choose as spell target"><small>YOU</small><b id="playerLife">—</b></div><div class="creature-row" id="battlefield"></div><div class="life-widget enemy" data-target-person="opponent" role="button" tabindex="0" aria-label="Opponent life total; choose as spell target"><small>OPP</small><b id="opponentLife">—</b></div></div><p id="objective" class="objective"></p></section>
-<section class="stack-zone" id="stackDrop" tabindex="0" aria-label="Drop spells here to cast onto the stack"><div class="zone-top"><span>✦ SPELL SEQUENCE <em>DROP SPELL HERE</em></span><span class="stack-meta"><span id="artStatus">LOADING SCRYFALL…</span> · <span id="stackCount">00</span></span></div><ol class="stack-list" id="stack" aria-label="Stack top-first"></ol><div class="stack-drop-hint">↑ Drop a spell here · top resolves first</div></section></div>
-<div class="lands-zone"><div class="zone-top"><span>◈ YOUR MANA SOURCES <em>TAP TO ADD MANA</em></span><span class="pool-label">POOL <span class="mana-row" id="manaPool"></span></span></div><div class="land-row" id="lands" aria-label="Land cards available for mana"></div></div>
-<div class="hand-zone"><div class="zone-top"><span>✧ SEVEN-CARD HAND <em>MIXED COMMANDER HAND • PICK THE RIGHT RESPONSE</em></span><span id="handCount">0 CARDS</span></div><div class="hand-scroller"><button type="button" class="hand-nav" id="handPrev" aria-label="Earlier cards in hand">‹</button><div class="hand-row" id="hand" role="group" aria-label="Commander singleton hand, horizontally browse cards"></div><button type="button" class="hand-nav" id="handNext" aria-label="Later cards in hand">›</button></div></div><div id="playPrompt" class="play-prompt" role="group" aria-label="Finish selecting a spell target or mana payment" hidden></div>
-<div class="game-controls"><div class="result-mini" id="resultMini" aria-live="polite"><b id="resultEyebrow">YOUR MOVE</b><span id="resultTitle">Tap lands, then drag your spell.</span></div><button type="button" class="pass-button" id="passButton">PASS / RESOLVE →</button><button type="button" class="minor-button" id="undoButton">↶ UNDO</button><button type="button" class="minor-button" id="restartButton">↻ RESET</button><div class="level-arrows"><button type="button" class="prev-button" id="prevButton" aria-label="Previous level">← PREV</button><button type="button" class="next-button" id="nextButton" aria-label="Next level">NEXT →</button></div></div>
-<div id="live" class="sr-only" role="status" aria-live="polite"></div><section id="worldMap" class="world-map" role="dialog" aria-modal="true" aria-labelledby="worldMapTitle" aria-hidden="true" hidden><header class="world-map-header"><div><p>STACKBREAKER · CAMPAIGN</p><h2 id="worldMapTitle">GALAXY ATLAS</h2></div><button id="closeMapButton" type="button" aria-label="Close chapter map">✕ CLOSE</button></header><nav class="galaxy-tabs" id="galaxyTabs" aria-label="Choose galaxy"></nav><nav class="world-tabs" id="worldTabs" aria-label="Choose a world"></nav><div id="worldStage" class="world-stage"></div><footer class="world-map-footer"><span id="worldMapProgress"></span><span>Navigate five galaxies, twenty-five worlds and ten levels each · choose any stage · victories plant a flag ★</span></footer></section>
+<div class="mission-bar"><div class="mission-id"><small id="missionTier">Apprentice</small><strong id="scenarioTitle">Loading…</strong></div><div class="mission-picker"><label for="scenarioSelect">Level <span id="missionNum">1-1</span></label><select id="scenarioSelect" aria-label="Choose level"></select><button type="button" id="mapButton" class="map-toggle" aria-haspopup="dialog" aria-controls="worldMap" aria-expanded="false">◈ MAP</button></div><span class="run-status" id="priority" aria-live="polite">● Your priority</span></div>
+<div class="game-grid"><section class="field-zone" id="fieldDrop" tabindex="0" aria-label="Battlefield drop area; drag a spell here to cast it onto the stack"><div class="zone-top"><span>✥ Battlefield</span><span id="objectiveShort">Survive</span></div><div class="observatory-orbit" aria-hidden="true"></div><div class="life-row"><div class="life-widget" data-target-person="player" role="button" tabindex="0" aria-label="Your life total; choose as spell target"><small>YOU</small><b id="playerLife">—</b></div><div class="creature-row" id="battlefield"></div><div class="life-widget enemy" data-target-person="opponent" role="button" tabindex="0" aria-label="Opponent life total; choose as spell target"><small>OPP</small><b id="opponentLife">—</b></div></div><p id="objective" class="objective"></p></section>
+<section class="stack-zone" id="stackDrop" tabindex="0" aria-label="Drop spells here to cast onto the stack"><div class="zone-top"><span>✦ Stack</span><span class="stack-meta"><span id="artStatus">Loading art…</span> · <span id="stackCount">00</span></span></div><ol class="stack-list" id="stack" aria-label="Stack top-first"></ol><div class="stack-drop-hint">↑ Drop a spell here · top resolves first</div></section></div>
+<div class="lands-zone"><div class="zone-top"><span>◈ Lands <em>tap for mana</em></span><span class="pool-label">Pool <span class="mana-row" id="manaPool"></span></span></div><div class="land-row" id="lands" aria-label="Land cards available for mana"></div></div>
+<div class="hand-zone"><div class="zone-top"><span>✧ Hand</span><span id="handCount">0</span></div><div class="hand-scroller"><button type="button" class="hand-nav" id="handPrev" aria-label="Earlier cards in hand">‹</button><div class="hand-row" id="hand" role="group" aria-label="Commander singleton hand, horizontally browse cards"></div><button type="button" class="hand-nav" id="handNext" aria-label="Later cards in hand">›</button></div></div><div id="playPrompt" class="play-prompt" role="group" aria-label="Finish selecting a spell target or mana payment" hidden></div>
+<div class="game-controls"><div class="result-mini" id="resultMini" aria-live="polite"><b id="resultEyebrow">Your move</b><span id="resultTitle">Tap lands, then drag your spell.</span></div><button type="button" class="pass-button" id="passButton">Pass →</button><button type="button" class="minor-button" id="undoButton">↶ Undo</button><button type="button" class="minor-button" id="restartButton">↻ Reset</button><div class="level-arrows"><button type="button" class="prev-button" id="prevButton" aria-label="Previous level">← Prev</button><button type="button" class="next-button" id="nextButton" aria-label="Next level">Next →</button></div></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div><section id="worldMap" class="world-map" role="dialog" aria-modal="true" aria-labelledby="worldMapTitle" aria-hidden="true" hidden><header class="world-map-header"><div><h2 id="worldMapTitle">Galaxy map</h2></div><button id="closeMapButton" type="button" aria-label="Close chapter map">✕</button></header><nav class="galaxy-tabs" id="galaxyTabs" aria-label="Choose galaxy"></nav><nav class="world-tabs" id="worldTabs" aria-label="Choose a world"></nav><div id="worldStage" class="world-stage"></div><footer class="world-map-footer"><span id="worldMapProgress"></span><span>5 galaxies · 25 worlds · 10 levels each · ★ marks a win</span></footer></section>
 </section>
-<section class="study-notes" id="notes"><div class="notes-head"><div><p class="eyebrow">THE TRAINING FILE</p><h1>ONE TURN TO LIVE.</h1><p><a href="/games/stackbreaker" target="_top" aria-label="Play Daily Stackbreaker on Deep Cuts EDH">✦ PLAY DAILY STACKBREAKER ON DEEP CUTS EDH ↗</a></p><p id="scenarioIntro"></p></div><div class="progress"><b id="completed">0 / 250 SOLVED</b><span>COMMANDER SINGLETON PRACTICE</span></div></div><details id="masteryPanel" class="mastery-panel" aria-label="Local mastery achievements">
- <summary><span>✦ STACKBREAKER MASTERY <small>LOCAL / UNVERIFIED</small></span><strong id="masteryCount">0 / 24 LOCAL MILESTONES</strong></summary>
+<section class="study-notes" id="notes"><div class="notes-head"><div><h1>One turn to live.</h1><p><a href="/games/stackbreaker" target="_top" aria-label="Play Daily Stackbreaker">✦ Daily Stackbreaker</a></p><p id="scenarioIntro"></p></div><div class="progress"><b id="completed">0 / 250</b></div></div><details id="masteryPanel" class="mastery-panel" aria-label="Local mastery achievements">
+ <summary><span>✦ Mastery</span><strong id="masteryCount">0 / 24</strong></summary>
  <div class="mastery-content">
   <p id="masterySummary">Mastery achievements begin with new wins. Existing campaign stars are preserved.</p>
-  <p class="mastery-caveat">These are local progress previews, not verified profile rewards. Advanced-rule and server-verified Daily achievements remain locked. Equip unlocked appearance items using the local Arcane Identity gallery; no real account rewards are granted.</p>
+  <p class="mastery-caveat">Saved on this device. Unlocks can be equipped under Style.</p>
   <ol id="masteryList" class="mastery-list" aria-label="Achievements and milestone progress"></ol>
  </div>
 </details>
 <details id="cosmeticsPanel" class="cosmetics-panel" aria-label="Local cosmetic rewards and gallery">
- <summary><span>✧ YOUR ARCANE IDENTITY <small>LOCAL / UNVERIFIED COSMETIC PREVIEW</small></span><strong>VIEW YOUR REWARDS ↗</strong></summary>
+ <summary><span>✧ Style</span><strong>Rewards</strong></summary>
  <div class="cosmetics-content">
-  <p id="cosmeticsNotice" class="cosmetics-caveat">Earned Classic puzzle rewards can be equipped here. The red frame and black spell-effect style are free local starter options because no existing achievements award them. Nothing is linked to a Deep Cuts EDH profile.</p>
+  <p id="cosmeticsNotice" class="cosmetics-caveat">Equip what you've earned. Red frame and black spell style are free.</p>
   <div class="cosmetics-preview" id="cosmeticsPreview" data-frame="none" data-vfx="none" aria-label="Local profile appearance preview">
    <span class="cosmetics-avatar" aria-hidden="true">✦</span>
-   <span class="cosmetics-preview-label"><strong id="cosmeticsTitle">Unranked Duelist</strong><small id="cosmeticsPreviewText">Default frame · default spell effects · LOCAL / UNVERIFIED</small></span>
+   <span class="cosmetics-preview-label"><strong id="cosmeticsTitle">Unranked Duelist</strong><small id="cosmeticsPreviewText">Default frame · default spell effects</small></span>
   </div>
   <div id="cosmeticGallery" class="cosmetics-gallery" role="group" aria-label="Equip locally unlocked titles, frames and visual spell styles"></div>
-  <p class="cosmetics-caveat">Frames and titles are visible in this browser only. The spell style is cosmetic and never alters targets, spell legality, outcomes, or damage. Turn on Reduced Motion in your device settings to suppress animations.</p>
+  <p class="cosmetics-caveat">Looks only. Never changes the puzzle.</p>
   <p id="cosmeticStatus" role="status" aria-live="polite"></p>
  </div>
 </details>
-<div class="notes-grid"><div class="notes-box"><h2>Your objective</h2><p id="objectiveLong"></p><button type="button" id="hintButton" aria-expanded="false">◇ REVEAL HINT</button><p id="hintText" hidden></p></div><div class="notes-box"><h2>Why it worked</h2><p id="resultExplanation">Finish a case to reveal its rules explanation.</p><div id="resultStars" class="result-stars"></div></div><div class="notes-box"><h2>Resolution log</h2><ol id="log" aria-label="Action and stack resolution log"></ol></div></div>
+<div class="notes-grid"><div class="notes-box"><h2>Your objective</h2><p id="objectiveLong"></p><button type="button" id="hintButton" aria-expanded="false">◇ Hint</button><p id="hintText" hidden></p></div><div class="notes-box"><h2>Why it worked</h2><p id="resultExplanation">Finish a case to reveal its rules explanation.</p><div id="resultStars" class="result-stars"></div></div><div class="notes-box"><h2>Resolution log</h2><ol id="log" aria-label="Action and stack resolution log"></ol></div></div>
 <footer><div><b>STACKBREAKER · <span id="version"></span></b><p>An unofficial educational Magic rules trainer; not affiliated with or endorsed by Wizards of the Coast or Scryfall. Card images and artwork provided by Scryfall, © Wizards of the Coast; card artwork © respective artists. Card-image previews and links open Scryfall. Commander-style singleton for each participant (except basic lands), with distinct choices in each hand. Limited two-player training windows, not a full 100-card Commander deck, multiplayer engine or judge ruling.</p></div><a href="/games" target="_top">← DEEP CUTS ARCADE</a></footer></section></main><div id="cardPreview" class="card-preview" hidden role="group" aria-label="Scryfall full card preview"><img id="cardPreviewImage" alt=""/><div id="cardPreviewLabel" class="card-preview-title"></div><small id="cardPreviewCredit"></small><a id="cardPreviewLink" href="https://scryfall.com/" target="_blank" rel="noopener noreferrer" tabindex="-1">Scryfall card reference</a></div><script>const dailyManifest={
   "schemaVersion": 1,
   "manifestVersion": 1,
@@ -6485,10 +6485,10 @@ function writeLocalDaily(store,record){
 }
 function dailyShareText(entry,result){
  if(!entry||!result)return '';
- const status=result.status==='won'?'✅ SOLVED':result.status==='lost'?'❌ UNSOLVED':'◇ IN PROGRESS';
+ const status=result.status==='won'?'✅ Solved':result.status==='lost'?'❌ Unsolved':'◇ In progress';
  const actions=Number.isSafeInteger(result.acceptedActionCount)?result.acceptedActionCount:0;
- return 'Stackbreaker Daily · '+entry.utcDate+' (UTC)\n'+
-  entry.difficulty+' · '+status+' · '+actions+' accepted actions\nLOCAL / UNVERIFIED · Deep Cuts Game Lab';
+ return 'Stackbreaker Daily · '+entry.utcDate+'\n'+
+  entry.difficulty+' · '+status+' · '+actions+' moves\nDeep Cuts Game Lab';
 }
 
 
@@ -6717,7 +6717,7 @@ function equipLocalCosmetic(raw,ledger,type,id,catalog=MASTERY_CATALOG){
  if(!COSMETIC_TYPES.includes(type))return {ok:false,reason:'Unknown cosmetic category',equip:previous};
  if(id!==null&&!hasCosmeticGrant(ledger,type,id,catalog))
   return {ok:false,reason:'Cosmetic not unlocked locally',equip:previous};
- return {ok:true,reason:'LOCAL / UNVERIFIED preview saved',
+ return {ok:true,reason:'Saved',
   equip:{...previous,[type]:id}};
 }
 function readCosmeticEquip(store,ledger){
@@ -9132,10 +9132,10 @@ async function fetchScryfallCatalog(){
  try{const saved=JSON.parse(localStorage.getItem(CARD_CACHE_KEY)||'null');
   if(saved?.at>Date.now()-CARD_CACHE_MS&&saved?.cards){
    for(const [name,c] of Object.entries(saved.cards))if(names.includes(name)&&c?.images)scryfallCatalog.set(name,c);
-   if(names.every(n=>scryfallCatalog.has(n))){assetStatus('SCRYFALL IMAGES');refreshScryfallCards();return;}
+   if(names.every(n=>scryfallCatalog.has(n))){assetStatus('');refreshScryfallCards();return;}
   }
  }catch{}
- assetStatus('LOADING SCRYFALL…');
+ assetStatus('Loading art…');
  try{
   // Scryfall collection accepts at most 75 identifiers; use 50-card
   // requests to accommodate creature/enchantment/artifact-heavy decks.
@@ -9163,7 +9163,7 @@ async function fetchScryfallCatalog(){
   }
  }
  try{localStorage.setItem(CARD_CACHE_KEY,JSON.stringify({at:Date.now(),cards:Object.fromEntries(scryfallCatalog)}));}catch{}
- assetStatus(scryfallCatalog.size===names.length?'SCRYFALL IMAGES':`SCRYFALL ${scryfallCatalog.size}/${names.length}`);
+ assetStatus(scryfallCatalog.size===names.length?'':`Art ${scryfallCatalog.size}/${names.length}`);
  refreshScryfallCards();
 }
 let previewName='';
@@ -9212,7 +9212,7 @@ const save=()=>{try{localStorage.setItem(progressKey,JSON.stringify(progress))}c
 function pips(obj,raw=false){let out=[];for(const c of ['generic','W','U','B','R','G','C']){const n=obj?.[c]||0;
  if(c==='generic'){if(n)out.push(`<span class="mana-pip generic" title="${n} generic">${n}</span>`);continue;}
  for(let j=0;j<n;j++)out.push(`<span class="mana-pip ${c}" title="${c} mana">${glyph[c]}</span>`);
- }return out.join('')||(raw?'':'<span class="empty-mana">EMPTY</span>');}
+ }return out.join('')||(raw?'':'<span class="empty-mana">0</span>');}
 function titleForTarget(id){return id==null?'No target':labelTarget(game,id)}
 function objectiveText(s){const o=s.objective;if(o.type==='winKeepUnit')return`Defeat the opponent and keep ${s.units.find(u=>u.id===o.unitId)?.card||'the required creature'} on your battlefield.`;if(o.type==='survive')return'Survive with at least 1 life.';
  if(o.type==='win')return'Deal lethal damage to the opponent and survive.';
@@ -9235,7 +9235,7 @@ function shortCard(u){
  // over its printed corner, with separately visible counters and stat boosts.
  // Marked damage is tracked separately and never reduces toughness.
  const stat=presentCreaturePT(u,printed,power,toughness);
- const flags=[u.indestructible?'INDESTRUCTIBLE':'',u.hexproof?'HEXPROOF':'',u.damage?`${u.damage} DAMAGE`:''].filter(Boolean).join(' · ');
+ const flags=[u.indestructible?'Indestructible':'',u.hexproof?'Hexproof':'',u.damage?`${u.damage} damage`:''].filter(Boolean).join(' · ');
  const statBadges=stat.badges.length?
   `<span class="pt-badges" data-pt-badges aria-hidden="true">${stat.badges.map(b=>`<span class="pt-modifier ${b.kind==='counter'?'pt-counter':'pt-boost'}" data-pt-modifier="${esc(b.kind)}">${esc(b.text)}</span>`).join('')}</span>`:'';
  const currentPT=stat.showCurrent?
@@ -9247,7 +9247,7 @@ function shortCard(u){
 function landCard(l){const c=LANDS[l.card],m=c.mana;return `<button class="land-card ${m} ${l.tapped?'tapped':''}" type="button" data-land="${esc(l.id)}" ${l.tapped||game.status!=='playing'?'disabled':''} title="${esc(l.card+' — '+c.oracle)}" aria-label="${l.tapped?'Tapped':'Tap'} ${esc(l.card)} for ${m} mana">${thumb(l.card,'normal','land-image')}<span class="tap-label">${l.tapped?'TAPPED':`TAP · ${m}`}</span></button>`;}
 function stackCard(item,i){
  const ability=printedText(item.card)||'';
- return `<li class="stack-entry ${i===0?'on-top':''}" data-stack-target="${esc(item.id)}"><span class="stack-rank">${i===0?'TOP':i+1}</span><span class="stack-art">${thumb(item.card,'art','stack-art-image')}</span><div class="stack-details"><b>${esc(item.card)}${item.spell===false?' · ABILITY':''}</b><span class="stack-oracle">${esc(ability)}</span><small>${item.controller==='player'?'YOU':'OPPONENT'}${item.targetId?' → '+esc(labelTarget(game,item.targetId)):''}</small></div></li>`;
+ return `<li class="stack-entry ${i===0?'on-top':''}" data-stack-target="${esc(item.id)}"><span class="stack-rank">${i===0?'Top':i+1}</span><span class="stack-art">${thumb(item.card,'art','stack-art-image')}</span><div class="stack-details"><b>${esc(item.card)}${item.spell===false?' · ability':''}</b><span class="stack-oracle">${esc(ability)}</span><small>${item.controller==='player'?'You':'Opponent'}${item.targetId?' → '+esc(labelTarget(game,item.targetId)):''}</small></div></li>`;
 }
 function handCard(a){
  const card=CARDS[a.card],land=!!LANDS[a.card];
@@ -9357,17 +9357,17 @@ function updateDragFeedback(element){
  }
  if(valid)valid.classList.add(cls);
 }
-function render(){closeCardPreview();const s=game,p=scenarios[index],worldIndex=Math.floor(index/10),galaxyIndex=Math.floor(index/50),localLevel=index%10+1; $('missionTier').textContent='GALAXY '+(galaxyIndex+1)+' · WORLD '+(worldIndex%5+1);$('missionNum').textContent=(galaxyIndex+1)+'.'+(worldIndex%5+1)+'-'+localLevel;$('scenarioTitle').textContent=p.title;
+function render(){closeCardPreview();const s=game,p=scenarios[index],worldIndex=Math.floor(index/10),galaxyIndex=Math.floor(index/50),localLevel=index%10+1; $('missionTier').textContent='Galaxy '+(galaxyIndex+1)+' · world '+(worldIndex%5+1);$('missionNum').textContent=(galaxyIndex+1)+'.'+(worldIndex%5+1)+'-'+localLevel;$('scenarioTitle').textContent=p.title;
  $('scenarioSelect').innerHTML=scenarios.map((o,i)=>`<option value="${i}" ${i===index?'selected':''}>${Math.floor(i/50)+1}.${Math.floor(i%50/10)+1}-${i%10+1} ${esc(o.title)}${progress[o.id]?' ★':''}</option>`).join('');
  $('playerLife').textContent=s.life.player;$('opponentLife').textContent=s.life.opponent;$('manaPool').innerHTML=pips(s.mana);
- $('priority').textContent=s.status==='playing'?'● PRIORITY: YOU':s.status==='won'?'✓ SURVIVED':'✕ DEFEATED';$('objective').textContent=objectiveText(s);$('objectiveShort').textContent=p.difficulty?.discipline?`G${p.difficulty.galaxy} · ${p.difficulty.discipline.toUpperCase()}`:p.tier.toUpperCase();
+ $('priority').textContent=s.status==='playing'?'● Your priority':s.status==='won'?'✓ Survived':'✕ Defeated';$('objective').textContent=objectiveText(s);$('objectiveShort').textContent=p.difficulty?.discipline?`G${p.difficulty.galaxy} · ${p.difficulty.discipline}`:p.tier;
  const activeCreatures=s.units.filter(u=>u.zone==='battlefield'),activeEnchantments=(s.enchantments||[]).filter(e=>e.zone==='battlefield');
  $('battlefield').innerHTML=[...activeCreatures.map(shortCard),...activeEnchantments.map(e=>`<div class="battle-card" role="img" aria-label="${esc(e.card)}, enchantment on battlefield">${thumb(e.card,'normal','battle-image')}</div>`)].join('')||'<span class="empty-creatures">No permanents in this case</span>';
  $('lands').innerHTML=s.lands.length?s.lands.map(landCard).join(''):'<span class="empty-creatures">No lands needed — activate your creature’s ability</span>';
  $('stackCount').textContent=String(s.stack.length).padStart(2,'0');$('stack').innerHTML=s.stack.length?[...s.stack].reverse().map(stackCard).join(''):'<li class="stack-empty">Empty stack</li>';
- const remaining=s.hand.filter(a=>!a.sourceId&&!s.used.includes(a.id));$('handCount').textContent=remaining.length+' CARDS';$('hand').classList.toggle('many',remaining.length>3);$('hand').innerHTML=remaining.map(handCard).join('')||'<span class="empty-creatures">Your hand is empty</span>';
- $('passButton').disabled=s.status!=='playing'||(dailyRoute&&!dailyReady());$('undoButton').disabled=!history.length||(dailyRoute&&dailySession!=='practice');$('prevButton').disabled=dailyRoute||index===0;$('prevButton').textContent='← PREV';$('nextButton').disabled=dailyRoute||index===scenarios.length-1;$('nextButton').textContent=index%10===9?'NEXT WORLD →':'NEXT →';$('mapButton').setAttribute('aria-label',`Open chapter map for ${chapters[worldIndex].name}`);
- $('resultMini').className='result-mini'+(s.status==='won'?' won':s.status==='lost'?' lost':'');$('resultEyebrow').textContent=s.status==='won'?'✓ CASE SOLVED':s.status==='lost'?'✕ TRY AGAIN':'YOUR MOVE';
+ const remaining=s.hand.filter(a=>!a.sourceId&&!s.used.includes(a.id));$('handCount').textContent=String(remaining.length);$('hand').classList.toggle('many',remaining.length>3);$('hand').innerHTML=remaining.map(handCard).join('')||'<span class="empty-creatures">Your hand is empty</span>';
+ $('passButton').disabled=s.status!=='playing'||(dailyRoute&&!dailyReady());$('undoButton').disabled=!history.length||(dailyRoute&&dailySession!=='practice');$('prevButton').disabled=dailyRoute||index===0;$('prevButton').textContent='← Prev';$('nextButton').disabled=dailyRoute||index===scenarios.length-1;$('nextButton').textContent=index%10===9?'Next world →':'Next →';$('mapButton').setAttribute('aria-label',`Open chapter map for ${chapters[worldIndex].name}`);
+ $('resultMini').className='result-mini'+(s.status==='won'?' won':s.status==='lost'?' lost':'');$('resultEyebrow').textContent=s.status==='won'?'✓ Solved':s.status==='lost'?'✕ Try again':'Your move';
  $('resultTitle').textContent=s.status==='won'?(index%10===9?'★ Chapter completed — claim your flag on the map!':'Next case is ready'):s.status==='lost'?'Reset or undo to retry':'Tap lands, drag a spell, or activate a creature';
  if(dailyRoute){
   $('scenarioSelect').disabled=true;$('mapButton').disabled=true;
@@ -9379,7 +9379,7 @@ function render(){closeCardPreview();const s=game,p=scenarios[index],worldIndex=
  $('scenarioIntro').textContent=p.intro;$('objectiveLong').textContent=objectiveText(s);$('hintText').hidden=!hint;$('hintText').textContent=p.hint;$('hintButton').setAttribute('aria-expanded',String(hint));
  $('resultExplanation').textContent=s.status==='playing'?'Complete the case to see the rules explanation.':p.explanation;
  if(s.status==='won'){const par=p.par||2,stars=s.used.length<=par?3:s.used.length===par+1?2:1;if(!dailyRoute){progress[p.id]=Math.max(progress[p.id]||0,stars);save();}$('resultStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);}else $('resultStars').textContent='';
- renderPlayPrompt();$('completed').textContent=Object.keys(progress).filter(id=>scenarios.some(s=>s.id===id)).length+' / '+scenarios.length+' SOLVED';$('log').innerHTML=s.log.slice(-14).reverse().map(x=>`<li>${esc(x)}</li>`).join('');$('version').textContent=RULES_VERSION;$('live').textContent=s.log.at(-1)||'Tap a land to produce mana.';
+ renderPlayPrompt();$('completed').textContent=Object.keys(progress).filter(id=>scenarios.some(s=>s.id===id)).length+' / '+scenarios.length;$('log').innerHTML=s.log.slice(-14).reverse().map(x=>`<li>${esc(x)}</li>`).join('');$('version').textContent=RULES_VERSION;$('live').textContent=s.log.at(-1)||'Tap a land to produce mana.';
  if(dragSession)paintLegalDragTargets();
  refreshHandArrows();
  renderMasteryPanel();
@@ -9392,14 +9392,14 @@ function renderMasteryPanel(){
  if(!panel)return;
  const items=evaluateMastery(masteryLedger);
  const won=items.filter(x=>x.unlocked);
- $('masteryCount').textContent=won.length+' / '+items.length+' LOCAL MILESTONES';
+ $('masteryCount').textContent=won.length+' / '+items.length+'';
  $('masterySummary').textContent=Object.keys(masteryLedger.wins).length+
-  ' unique Classic puzzles recorded since mastery was introduced · LOCAL / UNVERIFIED';
+  ' puzzles solved';
  $('masteryList').innerHTML=items.map(a=>{
   const title=esc(a.name);
   const description=esc(a.description);
-  const state=a.lockedReason?'FUTURE · '+esc(a.lockedReason):
-   a.unlocked?'UNLOCKED LOCALLY':a.progress+' / '+a.threshold;
+  const state=a.lockedReason?'Later · '+esc(a.lockedReason):
+   a.unlocked?'✓':a.progress+' / '+a.threshold;
   return '<li class="mastery-item '+(a.unlocked?'is-unlocked':a.lockedReason?'is-locked':'')+'">'+
    '<span class="mastery-symbol" aria-hidden="true">'+(a.unlocked?'✦':a.lockedReason?'◇':'✧')+'</span>'+
    '<span class="mastery-info"><strong>'+title+'</strong><small>'+description+'</small></span>'+
@@ -9418,8 +9418,8 @@ function renderCosmeticGallery(){
  $('cosmeticsTitle').textContent=appearance.label;
  $('cosmeticsPreviewText').textContent=
   (appearance.frame==='none'?'Default':'Equipped '+appearance.frame)+' frame · '+
-  (appearance.vfx==='none'?'default':'Equipped '+appearance.vfx)+' spell effects · LOCAL / UNVERIFIED';
- const titles={title:'TITLES',frame:'MANA FRAMES',vfx:'SPELL EFFECT STYLES'};
+  (appearance.vfx==='none'?'default':'Equipped '+appearance.vfx)+' spell effects';
+ const titles={title:'Titles',frame:'Frames',vfx:'Spell styles'};
  gallery.innerHTML=COSMETIC_TYPES.map(type=>{
   const options=[{id:null,name:'Default',achievementId:null},...cosmeticChoices(type)];
   return '<section class="cosmetics-group" aria-label="'+titles[type]+'"><h3>'+titles[type]+'</h3><div class="cosmetics-options">'+
@@ -9427,7 +9427,7 @@ function renderCosmeticGallery(){
     const id=option.id;
     const owned=id===null||hasCosmeticGrant(masteryLedger,type,id);
     const selected=localCosmetics[type]===id;
-    const lockedLabel=owned?(selected?'EQUIPPED':option.starter?'STARTER · EQUIP':'EQUIP'):'LOCKED';
+    const lockedLabel=owned?(selected?'Equipped':option.starter?'Free · equip':'Equip'):'Locked';
     const action=id===null?'':esc(id);
     const swatch=type==='title'?'✧':'✦';
     return '<button type="button" class="cosmetic-choice" data-cosmetic-type="'+type+
@@ -9446,8 +9446,8 @@ function equipSelectedCosmetic(type,id){
  }
  localCosmetics=result.equip;
  renderCosmeticGallery();
- $('cosmeticStatus').textContent=id===null?'Default '+type+' restored · LOCAL / UNVERIFIED':
-  (COSMETIC_META[id]||id)+' equipped locally · LOCAL / UNVERIFIED';
+ $('cosmeticStatus').textContent=id===null?'Default '+type+' restored':
+  (COSMETIC_META[id]||id)+' equipped';
 }
 function decoratedSpellEvent(event){
  if(!event)return event;
@@ -9475,20 +9475,20 @@ function renderDailyStatus(){
   'No dated puzzle is published for this UTC date. A new manifest is needed.';
  $('dailyStart').disabled=siteRanked||!active;$('dailyPractice').disabled=siteRanked||!active;
  if(siteRanked){$('dailyStart').hidden=true;$('dailyPractice').hidden=true;$('dailyCopy').hidden=true;}
- $('dailyStart').textContent=dailyRecord?dailyRecord.status==='playing'?'RESUME LOCAL SCORED ATTEMPT':'VIEW RECORDED ATTEMPT':'START LOCAL SCORED ATTEMPT';
+ $('dailyStart').textContent=dailyRecord?dailyRecord.status==='playing'?'Resume scored attempt':'View your attempt':'Start scored attempt';
  $('scenarioSelect').closest('.mission-picker')?.classList.toggle('daily-picker-locked',true);
  const summary=dailySession==='scored'&&dailyRecord?
-  (dailyRecord.status==='playing'?'Scored attempt in progress':dailyRecord.status==='won'?'Daily solved locally':dailyRecord.status==='expired'?'Attempt expired at UTC midnight':'Daily attempt ended without a win')+
-  ' · '+dailyRecord.acceptedActionCount+' accepted actions · LOCAL / UNVERIFIED':
-  dailySession==='practice'?'Unlimited practice · '+dailyPracticeMoves+' accepted actions · hints, undo, and reset allowed · NO SCORE':
-  dailyRecord?'Local scored start already saved for today. Resume or practice freely.':
-  'Choose unlimited practice or start one local scored attempt (no hints, undo or retry).';
+  (dailyRecord.status==='playing'?'Scored attempt in progress':dailyRecord.status==='won'?'Solved':dailyRecord.status==='expired'?'Attempt expired at UTC midnight':'Daily attempt ended without a win')+
+  ' · '+dailyRecord.acceptedActionCount+' moves':
+  dailySession==='practice'?'Unlimited practice · '+dailyPracticeMoves+' moves · not scored':
+  dailyRecord?'Scored attempt started today. Resume or practice.':
+  'Practice freely, or start one scored attempt (no hints, undo or retry).';
  $('dailyStatus').textContent=summary;
  const result=dailySession==='scored'?dailyRecord:
   dailySession==='practice'&&game?.status!=='playing'?{status:game.status,acceptedActionCount:dailyPracticeMoves}:null;
  $('dailyResult').hidden=!result;
  if(result){
-  $('dailyActions').textContent=result.acceptedActionCount+' accepted actions · '+result.status.toUpperCase();
+  $('dailyActions').textContent=result.acceptedActionCount+' moves · '+result.status;
   $('dailyShareText').value=dailyShareText(dailyBound,result);
  }
 }
@@ -9497,7 +9497,7 @@ function startDailyPractice(){
  if(!dailyBound||dailyExpired)return;
  dailySession='practice';dailyPracticeMoves=0;
  changeCase(dailyIndex,true);
- notify('Unlimited local practice. Does not earn a verified daily score.');
+ notify('Practice mode. Not scored.');
 }
 function startDailyScored(){
  if(siteRanked){notify('Use the website verified-attempt control. A local result cannot grant ranked credit.');return;}
@@ -9514,14 +9514,14 @@ function startDailyScored(){
  }
  dailySession='scored';spellVfx.cancel();clearDragFeedback();game=initial;
  history=[];hint=false;pendingPlay=null;armedCard=null;
- render();notify('Local scored attempt started. No hints, undo, or resets. Unverified preview.');
+ render();notify('Scored attempt started. No hints, undo or resets.');
 }
 async function copyDailyShare(){
  const text=$('dailyShareText').value;if(!text)return;
  try{
   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
   else{$('dailyShareText').focus();$('dailyShareText').select();if(!document.execCommand('copy'))throw Error('Manual copy needed');}
-  notify('Spoiler-free LOCAL / UNVERIFIED result copied.');
+  notify('Result copied.');
  }catch{notify('Select the result text and copy it manually.');}
 }
 
@@ -9567,7 +9567,7 @@ function pushState(s,instruction=null){
  history.push(structuredClone(game));game=s;pendingPlay=null;armedCard=null;render();
  if(unlocked.length){
   const names=unlocked.map(id=>MASTERY_CATALOG.achievements.find(a=>a.id===id)?.name||id);
-  notify('✦ LOCAL MASTERY UNLOCK: '+names.join(', ')+' · UNVERIFIED PREVIEW');
+  notify('✦ Unlocked: '+names.join(', '));
  }
 }
 function applyLand(id){
@@ -9679,7 +9679,7 @@ function renderWorldMap(){
  return `<button type="button" class="map-level ${absolute===index?'active':''} ${score?'cleared':''} ${boss?'boss':''}" data-level-index="${absolute}" aria-label="Galaxy ${selectedGalaxy+1} World ${selectedWorld%5+1} level ${i+1}: ${esc(p.title)}" ${absolute===index?'aria-current="step"':''}><span class="map-node"><span>${boss?'♜':score?'⚑':i+1}</span></span><b>${selectedGalaxy+1}.${selectedWorld%5+1}-${i+1}</b><span class="map-stars">${score?'★'.repeat(score)+'☆'.repeat(3-score):boss?'BOSS':'OPEN'}</span></button>`;
  }).join('');
  $('worldStage').style.setProperty('--world-color',world.color);$('worldStage').dataset.terrain=world.terrain;
- $('worldStage').innerHTML=`<div class="world-sky" aria-hidden="true"><span>${galaxy.icon}</span><i>✦</i><i>✧</i></div><div class="world-heading"><small>GALAXY ${selectedGalaxy+1}/5 · WORLD ${selectedWorld%5+1}/5</small><h3>${esc(world.name)}</h3><p>${esc(galaxy.subtitle)} · ${esc(world.subtitle)}</p></div><div class="world-levels">${nodes}</div><div class="world-boss">${cleared===10?'★ WORLD COMPLETE':'⚑ '+cleared+' / 10 FLAGS PLANTED'} · ${esc(world.boss)}</div>`;
+ $('worldStage').innerHTML=`<div class="world-sky" aria-hidden="true"><span>${galaxy.icon}</span><i>✦</i><i>✧</i></div><div class="world-heading"><small>Galaxy ${selectedGalaxy+1}/5 · world ${selectedWorld%5+1}/5</small><h3>${esc(world.name)}</h3><p>${esc(galaxy.subtitle)} · ${esc(world.subtitle)}</p></div><div class="world-levels">${nodes}</div><div class="world-boss">${cleared===10?'★ World complete':'⚑ '+cleared+' / 10'} · ${esc(world.boss)}</div>`;
  $('worldMapProgress').textContent=Object.keys(progress).filter(id=>scenarios.some(p=>p.id===id)).length+' / '+scenarios.length+' levels cleared';
 }
 function openWorldMap(){
