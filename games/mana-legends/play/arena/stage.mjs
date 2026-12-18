@@ -5,6 +5,7 @@ import { ECONOMY } from '../autobattler/roster.mjs';
 import * as THREE from '../vendor/three.mjs';
 import { Kit, prim, blueprintFor, instantiate, disposeRig, flashRig, pose, prepareFigure, setRigOpacity, toonRamp, muzzle } from './figures.mjs';
 import { arenaById, buildArena, makeAnimated } from './environments.mjs';
+import { AMBIENT, ambientAt } from './arena-list.mjs';
 import { makeGate } from './gate.mjs';
 import { ARTIFACT_LOOK, artifactBlueprint } from './artifact-models.mjs';
 import { STAR_METAL, abilityCue, placeCastLabel } from './cues.mjs';
@@ -396,8 +397,9 @@ export function makeArena(canvas, options = {}) {
     scene.add(group);
     const live = makeAnimated(scene, built.animated, toon, high);
     // Ambient life: pollen, wisps or rising motes.
-    const ambient = new Particles(scene, 60, def.ambient === 'pollen' ? .12 : .2, dot);
-    const seeds = Array.from({ length: def.ambient === 'pollen' ? 40 : 28 }, (_, i) => ({ x: (Math.random() * 2 - 1) * (HALF.x + 3), y: .3 + Math.random() * 3, z: (Math.random() * 2 - 1) * (HALF.z + 2.5), p: i * 1.7 }));
+    const look = AMBIENT[def.ambient] || AMBIENT.pollen;
+    const ambient = new Particles(scene, 60, look.size, dot);
+    const seeds = Array.from({ length: look.count }, (_, i) => ({ x: (Math.random() * 2 - 1) * (HALF.x + 3), y: .3 + Math.random() * 3, z: (Math.random() * 2 - 1) * (HALF.z + 2.5), p: i * 1.7 }));
     lightFor(showcase ? 'studio' : def);
     scene.fog = new THREE.Fog(def.fog, def.fogNear + 14, def.fogFar + 14);
     fogFor(def);
@@ -461,20 +463,20 @@ export function makeArena(canvas, options = {}) {
       dirty = true;
     }
   }
-  const AMBIENT_COLOR = { pollen: '#fff4c0', wisps: '#b8ffb0', motes: '#ffd88a' };
+  const ambientSpot = [0, 0, 0, 0];
   // Each seed keeps one particle object, refilled in place every frame.
   function ambientUpdate(t) {
     if (!env) return;
     const p = env.ambient;
     p.items.length = 0;
     if (!lowFx()) {
-      const c = burstColor(AMBIENT_COLOR[env.def.ambient]);
+      const kind = env.def.ambient;
+      const c = burstColor((AMBIENT[kind] || AMBIENT.pollen).color);
       for (const s of env.seeds) {
-        const blink = env.def.ambient === 'wisps' ? Math.max(0, Math.sin(t * 1.3 + s.p)) : .7;
-        const rise = env.def.ambient === 'motes' ? (t * .25 + s.p) % 3.5 : 0;
+        const [x, y, z, glow] = ambientAt(kind, s, t, ambientSpot);
         const mote = s.mote ||= { vx: 0, vy: 0, vz: 0, life: 2, g: 0 };
-        mote.x = s.x + Math.sin(t * .4 + s.p) * .8; mote.y = s.y + Math.sin(t * .7 + s.p) * .3 + rise; mote.z = s.z + Math.cos(t * .3 + s.p) * .6;
-        mote.age = 2 - 2 * blink * .9; mote.c = c;
+        mote.x = x; mote.y = y; mote.z = z;
+        mote.age = 2 - 2 * glow * .9; mote.c = c;
         p.items.push(mote);
       }
     }

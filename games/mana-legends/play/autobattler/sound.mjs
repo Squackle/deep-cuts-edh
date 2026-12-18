@@ -55,6 +55,12 @@ const TRACKS = {
   dominaria: { bpm: 96, root: 55, scale: [0, 2, 4, 5, 7, 9, 11], chords: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], arp: [0, 1, 2, 1, 0, 2], wave: 'triangle', pad: .016, lead: .016 },
   innistrad: { bpm: 80, root: 50, scale: [0, 2, 3, 5, 7, 8, 10], chords: [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]], arp: [0, 2, 1, 2, 0, 1], wave: 'sine', pad: .02, lead: .016 },
   zendikar: { bpm: 104, root: 52, scale: [0, 2, 4, 7, 9], chords: [[0, 4, 7], [2, 5, 9], [9, 12, 16], [7, 11, 14]], arp: [0, 1, 2, 3, 2, 1], wave: 'triangle', pad: .016, lead: .016 },
+  ravnica: { bpm: 100, root: 53, scale: [0, 2, 3, 5, 7, 9, 10], chords: [[0, 3, 7], [5, 9, 12], [3, 7, 10], [10, 14, 17]], arp: [0, 2, 1, 2, 0, 1, 2, 1], wave: 'triangle', pad: .016, lead: .014,
+    air: { band: 'highpass', cutoff: 2400, level: .012 } },
+  kamigawa: { bpm: 92, root: 54, scale: [0, 2, 3, 7, 8], chords: [[0, 3, 7], [8, 12, 15], [3, 7, 10], [7, 10, 14]], arp: [0, 1, 2, 3, 2, 1], wave: 'square', pad: .014, lead: .008,
+    air: { band: 'bandpass', cutoff: 900, level: .01 } },
+  theros: { bpm: 88, root: 57, scale: [0, 2, 4, 5, 7, 9, 11], chords: [[0, 4, 7], [5, 9, 12], [2, 5, 9], [7, 11, 14]], arp: [0, 2, 1, 2, 3, 2], wave: 'sine', pad: .018, lead: .018,
+    air: { band: 'lowpass', cutoff: 500, level: .014 } },
   boss: { bpm: 120, root: 45, scale: [0, 1, 3, 5, 7, 8, 10], chords: [[0, 3, 7], [1, 5, 8], [0, 3, 7], [10, 13, 17]], arp: [0, 1, 2, 1, 0, 2, 1, 2], wave: 'sawtooth', pad: .014, lead: .012 },
 };
 const hz = midi => 440 * 2 ** ((midi - 69) / 12);
@@ -99,12 +105,16 @@ export function makeSound() {
   }
   // One second of white noise, made once and reused by every burst.
   let noiseBuffer = null;
-  function noise(at, duration, level, { band = 'highpass', cutoff = 1200, sweep = 0 } = {}) {
+  function noiseData() {
     if (!noiseBuffer) {
       noiseBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
       const data = noiseBuffer.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     }
+    return noiseBuffer;
+  }
+  function noise(at, duration, level, { band = 'highpass', cutoff = 1200, sweep = 0 } = {}) {
+    noiseData();
     const length = Math.min(.95, Math.max(.01, duration));
     const source = context.createBufferSource();
     const gain = context.createGain();
@@ -137,22 +147,52 @@ export function makeSound() {
       bar += 1;
     }
   }
+  // A plane's air under its music: rain hiss, street hum or sea wind. One
+  // looping filtered noise source on the music bus, faded in and out.
+  let air = null;
+  function stopAir() {
+    if (!air) return;
+    const { source, gain } = air;
+    air = null;
+    try {
+      gain.gain.setTargetAtTime(.0001, context.currentTime, .3);
+      source.stop(context.currentTime + 1.5);
+    } catch { /* already stopped */ }
+  }
+  function startAir(def) {
+    stopAir();
+    if (!def) return;
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    source.buffer = noiseData();
+    source.loop = true;
+    filter.type = def.band;
+    filter.frequency.value = def.cutoff;
+    gain.gain.setValueAtTime(.0001, context.currentTime);
+    gain.gain.setTargetAtTime(def.level, context.currentTime, .8);
+    source.connect(filter); filter.connect(gain); gain.connect(musicBus);
+    source.start();
+    air = { source, gain };
+  }
   function startTrack(name) {
     if (track === name) return;
     track = name;
     bar = 0;
     clearInterval(timer);
     timer = 0;
+    if (context) stopAir();
     if (!name || !enabled || !init()) return;
     nextBar = context.currentTime + .1;
     schedule();
     timer = setInterval(schedule, 400);
+    startAir(TRACKS[name].air);
   }
   return {
     setEnabled(value) {
       enabled = value === true;
       if (enabled) { init(); const name = wanted; track = null; startTrack(name); }
-      else { clearInterval(timer); timer = 0; track = null; if (context) context.suspend?.().catch(() => {}); }
+      else { clearInterval(timer); timer = 0; track = null; if (context) { stopAir(); context.suspend?.().catch(() => {}); } }
     },
     setVolume(value) {
       sfxVolume = Math.min(1, Math.max(0, Number(value) || 0));
@@ -191,5 +231,7 @@ export function makeSound() {
 }
 
 export const MUSIC_TRACKS = Object.keys(TRACKS);
+// The tracks that carry a plane's air bed, for tests.
+export const AIR_TRACKS = Object.keys(TRACKS).filter(name => TRACKS[name].air);
 // The effect cues, for tests (every cue the game plays exists and stays short).
 export const SOUND_CUES = cues;

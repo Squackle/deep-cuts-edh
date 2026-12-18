@@ -794,6 +794,7 @@ export function restart(previous, seed, mode = previous?.mode) {
   if (Number.isFinite(previous?.settings?.music)) next.settings.music = Math.min(100, Math.max(0, previous.settings.music));
   if (previous?.settings?.effects === 'low') next.settings.effects = 'low';
   if (previous?.settings?.vibrate === false) next.settings.vibrate = false;
+  if (previous?.settings?.planeField === false) next.settings.planeField = false;
   next.coachSeen = previous?.coachSeen === true;
   return next;
 }
