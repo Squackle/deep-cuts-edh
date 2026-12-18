@@ -38,3 +38,6 @@ Sources: Google's [Connect your site](https://support.google.com/adsense/answer/
 - No other pages should load the AdSense script.
 - Google Search Console's previously verified HTML file and meta tags remain untouched.
 - Cloudflare Pages deployment must be successful for the intended GitHub commit.
+
+## Update 2026-12-18: script on every public page
+Logan asked for Google's AdSense script in the head of every page (AdSense site verification asks for it on each page). The script now sits once in the head of every public page and of the weekly rescue pages (`src/weekly-rescues-html.js`). It stays off owner and diagnostics pages, the GRAFTBOUND redirect page, Mana Heist dev pages and game documents shown in a frame inside a page that already loads it (`games/*/play/`, Stackbreaker `play.html` and `stackbreaker-play/`). The `google-adsense-account` meta tag stays on the original six pages. `functions/_middleware.js` now removes the script for Ko-fi ad-free members on any public page that carries it, not only the six. Still no manual ad units; Auto ads settings in AdSense decide where ads show.

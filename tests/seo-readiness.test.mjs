@@ -152,20 +152,28 @@ test("Cloudflare global middleware permanently redirects Arcade legacy index bef
   assert.equal(nextCalled,false);
  }
 });
-test("AdSense verified publisher record and exactly six intentional ad-enabled HTML pages",()=>{
+test("AdSense publisher record, script once on every public page, publisher meta on the original six",()=>{
  const ads=read("ads.txt").trim();
  assert.equal(ads,"google.com, pub-1885127351876276, DIRECT, f08c47fec0942fa0");
  const files=["index.html","library.html","games.html","privacy.html","community.html",
   "deck.html","profile.html","members.html","member-operations.html","diagnostics.html",
   "nominations.html","supporters.html","set-watch.html","deep-cut-finder.html","binder-to-brew.html","combos.html",
+  "budget-commanders.html","case-file.html","deck-check.html","matchmaker.html","rescues.html","subscribe.html","underplayed-commanders.html",
+  "games/archemancy/index.html","games/graftbound-play/index.html","games/graftbound-play/beta/index.html","games/mana-heist/index.html",
+  "games/mana-heist/mana-engine-test.html","games/mana-heist/readiness.html","games/mana-legends/index.html","games/stackbreaker-play/index.html",
+  "games/stackbreaker/classic/index.html","games/stackbreaker/final-turn/index.html",
   "games/hive-run/index.html",...fs.readdirSync("games").filter(p=>p.endsWith(".html")).map(p=>"games/"+p),
   ...fs.readdirSync("reports").filter(p=>p.endsWith(".html")).map(p=>"reports/"+p)];
+ // Owner tools, diagnostics, redirects, dev pages and game frames shown inside
+ // a page that already loads the script stay without it.
+ const noScript=new Set(["member-operations.html","diagnostics.html","games/graftbound-play/index.html",
+  "games/mana-heist/mana-engine-test.html","games/mana-heist/readiness.html","games/stackbreaker-play/index.html"]);
  for(const file of files){
   const html=read(file),adsCount=html.split(SCRIPT).length-1;
   const pubMeta=(html.match(/<meta\s+name="google-adsense-account"\s+content="ca-pub-1885127351876276">/g)||[]).length;
-  const expected=adPages.includes(file)?1:0;
-  assert.equal(adsCount,expected,file+": unexpected AdSense tag count");
-  assert.equal(pubMeta,expected,file+": unexpected AdSense publisher meta count");
+  assert.equal(adsCount,noScript.has(file)?0:1,file+": unexpected AdSense tag count");
+  if(adsCount)assert.ok(html.indexOf(SCRIPT)<html.indexOf("</head>"),file+": AdSense tag outside head");
+  assert.equal(pubMeta,adPages.includes(file)?1:0,file+": unexpected AdSense publisher meta count");
   assert.ok(!/class=["']adsbygoogle["']|adsbygoogle\.push\s*\(/i.test(html),file+": unexpected manual ad slot");
  }
  const privacy=read("privacy.html");
@@ -190,6 +198,13 @@ test("Ko-fi ad-free middleware recognizes clean canonical paths, their HTML alia
    next:async()=>new Response("<html>"+SCRIPT+"</html>",{headers:{"Content-Type":"text/html"}})
   });
   assert.equal((await noCookie.text()).includes(SCRIPT),true,"Guest ad eligibility incorrectly stripped on "+path);
+ }
+ for(const path of ["/games","/games/cold-case","/rescues/2026-12-14"]){
+  const response=await adFreeMiddleware({
+   request:new Request(origin+path,{headers:{Cookie:cookie}}),env:{},
+   next:async()=>new Response("<html>"+SCRIPT+"</html>",{headers:{"Content-Type":"text/html"}})
+  });
+  assert.equal((await response.text()).includes(SCRIPT),false,"Ad tag survived member middleware on "+path);
  }
  for(const path of ["/games","/games/cold-case","/profile","/members"]){
   const response=await adFreeMiddleware({
