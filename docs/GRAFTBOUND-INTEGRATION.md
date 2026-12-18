@@ -3,6 +3,7 @@
 Owner authorization: December 7, 2026, reiterated after the initial permission hold. Owner states permission for the real-card material; no independent review of a written grant is claimed. Scope excludes ranked activation, migrations, public score writes, shared catalog changes and other games.
 
 - Lab source: 4bc229551caf4a1d0138db3c9383bd14f2383180 (#408, 1.15.0-beta).
+- Presentation update: `src/main.js`, `src/audio/audio.js`, `styles.css` and the hashed client bundle (now `game.10a01e0ae1a2.js`) come from Lab main `ec9ae121c668707d037a2b9cf157eafbc64e5406` (#467: graft gains land one at a time). Rules files and digest unchanged.
 - Upstream rules: graftbound-rules-1.15.0-beta; real-pool-200-v10; revision 38; 51 files; SHA-256 da361312e1c1a67d66db2fd085d790add818faaa93abb095513311286190ac16.
 - Upstream exact-merge verifier run 47110856629: 864/864. Browser/source-security/release-coordination PR checks 47110258447, 47110258607, 47110258405 passed.
 - Source artifact 15723050145: all 418 included text-file hashes checked independently. Local source-only suite 854 passed, 9 failed due to omitted binary art, generated bundle and sibling Animation Lab file, 1 live Scryfall check skipped. These results are not a full local pass. Exact website candidate must pass complete CI.

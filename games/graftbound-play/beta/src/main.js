@@ -453,7 +453,7 @@ class App {
       Object.assign(flyer.style, { transform: `translate(${p.x - rect.left - rect.width / 2}px, ${p.y - rect.top - rect.height / 2}px) scale(.06) rotate(540deg)`, opacity: '0.2' });
       await waitS(650); flyer.remove();
     }
-    const col = SPELL_COL[card.color] || [1, 0.85, 0.5];
+    const col = SPELL_COL[card.color] || [1, 0.85, 0.5]; let extraMs = 0;
     this.audio.play('absorb'); v.outline = 1; sc.play(uid, 'cast');
     sc.fx.swirl(sc.centerPos(uid), () => sc.centerPos(uid), col, card.kind === 'creature' ? 150 : 70, 1.3 / Math.min(k, 3));
     sc.addRing({ pos: [v.pos[0], 0.03, v.pos[2]], r0: 1.4, r1: 0.2, life: 0.9 / Math.min(k, 3), col, width: 0.06, spokes: 8, spin: 2 });
@@ -467,14 +467,33 @@ class App {
       sc.fx.burst(sc.centerPos(uid), col, 80, { speed: 3, up: 2.5, size: 16 }); sc.fx.burst(sc.centerPos(uid), [1, 0.95, 0.7], 40, { speed: 1.6, up: 3, size: 10 });
       this.traitFx(uid, evoBefore);
       const kws = [...change.gained, ...change.raised].map(kw => keywordLabel(kw, this.run.evo.keywords[kw]));
-      this.bigText(`<div class="bt-pt">${evoBefore.power}/${evoBefore.toughness} <i>→</i> <b>${this.run.evo.power}/${this.run.evo.toughness}</b></div>${kws.length ? `<div class="bt-kw">${esc(kws.join(' · '))}</div>` : ''}${change.resonance ? `<div class="bt-res">Resonance +${change.resonance * 2} Maximum Health</div>` : ''}${change.released ? `<div class="bt-src">${esc(change.released)} was released</div>` : ''}${this.traitLine(evoBefore)}${(() => { const dp = duplicatePreview(evoBefore.absorbed, cardId); return dp ? `<div class="bt-levelup">${dp.maxed ? `${esc(dp.name)} is already at max level ${dp.from}` : `<b>Level Up!</b> ${esc(dp.name)} Lv ${dp.from} → Lv ${dp.to}<small>${esc(dp.before)} → ${esc(dp.after)}</small>`}</div>` : ''; })()}<div class="bt-src">${esc(card.name)} is grafted to you · recorded in your Journal</div><small class="bt-skip">tap to continue</small>`, COLOR[card.color].glow);
+      this.bigText(`<div class="bt-pt">${evoBefore.power}/${evoBefore.toughness} <i>→</i> <b>${this.run.evo.power}/${this.run.evo.toughness}</b></div>${kws.length ? `<div class="bt-kw">${kws.map(w => `<span class="bt-step">${esc(w)}</span>`).join('')}</div>` : ''}${change.resonance ? `<div class="bt-res bt-step">Resonance +${change.resonance * 2} max health</div>` : ''}${change.released ? `<div class="bt-src">${esc(change.released)} was released</div>` : ''}${this.traitLine(evoBefore)}${(() => { const dp = duplicatePreview(evoBefore.absorbed, cardId); return dp ? `<div class="bt-levelup">${dp.maxed ? `${esc(dp.name)} is already at max level ${dp.from}` : `<b>Level Up!</b> ${esc(dp.name)} Lv ${dp.from} → Lv ${dp.to}<small>${esc(dp.before)} → ${esc(dp.after)}</small>`}</div>` : ''; })()}<div class="bt-src bt-step">${esc(card.name)} grafted</div><small class="bt-skip">tap to continue</small>`, COLOR[card.color].glow);
+      extraMs = this.stageGraftReveal(evoBefore, this.run.evo, k);
     } else {
       v.flash = 0.6; sc.fx.burst(sc.centerPos(uid), col, 40, { speed: 2, up: 2 });
       this.bigText(`<div class="bt-kw">${esc(change.kind === 'empower' ? `${card.name} · Level ${change.level}` : card.name)}</div><div class="bt-src">${change.kind === 'empower' ? 'Spell empowered' : 'Inscribed in your spellbook'}</div><small class="bt-skip">tap to continue</small>`, COLOR[card.color].glow);
     }
-    if (!skipped) await waitS(2100);
-    $('bigtext').classList.remove('show', 'skippable'); this.skipAbsorb = null; v.outline = 0;
+    if (!skipped) await waitS(2100 + extraMs * k);
+    $('bigtext').classList.remove('show', 'skippable'); $('bigtext').style.removeProperty('--bt-dur'); this.skipAbsorb = null; v.outline = 0;
     sc.zoom = 1; sc.focusTarget = [0, 0, 0];
+  }
+  /** Presentation only: power/toughness count up, then each gain lands one at a time with a tick. Returns extra ms needed (unscaled). */
+  stageGraftReveal(before, after, k = 1) {
+    const b = $('bigtext'), steps = [...b.querySelectorAll('.bt-step')], fast = k > 1.5 || this.scene?.reduced;
+    const gap = fast ? 0 : 280, lead = fast ? 0 : 650;
+    steps.forEach((el, i) => { el.style.setProperty('--bt-delay', ((lead + i * gap) / Math.max(1, k)) + 'ms'); });
+    const extra = fast ? 0 : lead + steps.length * gap;
+    if (extra) b.style.setProperty('--bt-dur', ((2600 + extra) / 1000) + 's');
+    const nums = b.querySelector('.bt-pt b');
+    if (nums && !fast && (after.power !== before.power || after.toughness !== before.toughness)) {
+      const t0 = performance.now(), dur = 600 / Math.max(1, k);
+      const tick = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+        nums.textContent = `${Math.round(before.power + (after.power - before.power) * e)}/${Math.round(before.toughness + (after.toughness - before.toughness) * e)}`;
+        if (t < 1 && b.classList.contains('show')) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }
+    if (!fast) steps.forEach((el, i) => setTimeout(() => { if (b.classList.contains('show')) this.audio.play('gain'); }, (lead + i * gap) / Math.max(1, k)));
+    return extra;
   }
   bigText(html, glow) { const b = $('bigtext'); b.style.setProperty('--glow', glow); b.innerHTML = html; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
   async victoryThenEnd(){

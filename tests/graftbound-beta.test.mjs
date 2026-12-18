@@ -60,11 +60,11 @@ test('the actual browser bundle is pinned to all shipped source bytes',()=>{
   const h=createHash('sha256');
   for (const path of walk().filter(p=>p.endsWith('.js')).sort()) h.update(path).update('\0').update(readFileSync(new URL(path,base))).update('\0');
   const digest=h.digest('hex');
-  assert.equal(digest.slice(0,12),'62fdfdd11bc9');
+  assert.equal(digest.slice(0,12),'10a01e0ae1a2');
   const names=readdirSync(new URL('client/',base)).filter(n=>/^game\.[a-f0-9]+\.js$/.test(n));
-  assert.deepEqual(names,['game.62fdfdd11bc9.js']);
+  assert.deepEqual(names,['game.10a01e0ae1a2.js']);
   assert.match(readFileSync(new URL('client/'+names[0],base),'utf8'),new RegExp('graftbound-sources:'+digest));
-  assert.match(readFileSync(new URL('site-beta.js',base),'utf8'),/import\('\.\/client\/game\.62fdfdd11bc9\.js'\)/);
+  assert.match(readFileSync(new URL('site-beta.js',base),'utf8'),/import\('\.\/client\/game\.10a01e0ae1a2\.js'\)/);
 });
 test('200 real-card definitions, six heroes, ten Depths and six Keepsakes remain available',()=>{
   const pool=buildReferenceSet();
