@@ -40,7 +40,7 @@ test('Weekly source assertions require exact commander link and API routes',()=>
 });
 
 test('Friday 10 a.m. Central publishes once, with verified named cards and no member DB',async()=>{await withMock(async()=>{const kv=mem(),env={REPORTS:kv,...model()};let running;const event={waitUntil(x){running=x}};
- await publisher.scheduled(null,env,event);await running; // real date might not be Friday 10 a.m.: guard only
+ await publisher.scheduled({scheduledTime:Date.parse("2026-10-28T15:00:00Z")},env,event);await running; // a Wednesday: the cron guard must not publish outside the window, whatever the real clock says
  const {publish}=await import('../workers/weekly-rescue-publisher.js');
  assert.equal(typeof publish,'function');
  const r=await publish(env,new Date('2026-10-30T15:00:00Z'));
