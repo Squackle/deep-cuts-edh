@@ -140,7 +140,7 @@ export async function mountDeckShop(data){
  if(!readyTiers.length)return;
  const root=make('details','report-shop');
  root.setAttribute('aria-label','Optional deck purchasing and build tiers');
- const header=make('summary','report-shop-header','Buy this deck');
+ const header=make('summary','report-shop-header','Optional · buy this deck');
  const inner=make('div','report-shop-details-body');
  const tabs=make('div','report-shop-tabs');
  tabs.setAttribute('role','group');
