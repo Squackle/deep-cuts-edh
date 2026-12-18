@@ -10,7 +10,7 @@ test("Rescue Board is inside existing Nominations; no new nav or homepage clutte
  assert.ok(html.indexOf('src="rescue-board.js"')<html.indexOf('src="nomination.js"'));
  assert.match(html,/id="rescuePublishedList"/);
  assert.match(html,/class="rescue-board-stages"/);
- assert.match(html,/COMMUNITY MOST WANTED/);
+ assert.match(html,/Community most wanted/);
  assert.match(html,/id="nominationForm"/);
  assert.doesNotMatch(read("index.html"),/rescue-board\.css|rescue-board\.js/);
 });

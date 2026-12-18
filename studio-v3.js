@@ -92,7 +92,7 @@ function showComboList(id,records,type){
    if(remaining.length)box.append(mk("div","combo-effect","Missing: "+remaining.join(", ")));
   }
   if(variant?.easyPrerequisites)box.append(mk("p","combo-effect","Requires: "+String(variant.easyPrerequisites).slice(0,280)));
-  const link=mk("a",null,"VIEW VERIFIED COMBO ↗");
+  const link=mk("a",null,"View verified combo ↗");
   const idValue=String(variant?.id||"");
   link.href=/^[a-zA-Z0-9-]+$/.test(idValue)&&idValue?"https://commanderspellbook.com/combo/"+idValue+"/":"https://commanderspellbook.com/";
   link.target="_blank";link.rel="noopener noreferrer";box.append(link);root.append(box);
@@ -144,7 +144,7 @@ $("lookupRulings")?.addEventListener("click",async()=>{
   const url=rulingsUrl(c);
   const data=await scryfall(url,{redirect:"error"});
   root.append(mk("h3",null,c.name));
-  const official=mk("a","text-link","CARD ON SCRYFALL ↗");official.href=publicCardUrl(c.scryfall_uri);official.target="_blank";official.rel="noopener noreferrer";root.append(official);
+  const official=mk("a","text-link","Card on Scryfall ↗");official.href=publicCardUrl(c.scryfall_uri);official.target="_blank";official.rel="noopener noreferrer";root.append(official);
   const entries=(data.data||[]).slice(0,25);
   if(!entries.length)root.append(mk("p","helper-note","No card-specific rulings are listed. Consult the official Comprehensive Rules linked above."));
   for(const entry of entries){const block=mk("article","ruling-entry");block.append(mk("small",null,(entry.source||"Scryfall")+" · "+(entry.published_at||"")));

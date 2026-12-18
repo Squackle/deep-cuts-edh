@@ -72,7 +72,7 @@ function appendGameBling(host,badges,self=false,handle=""){
   grid.append(tag);
  }
  section.append(grid);
- const link=el("a","EARN MORE IN DAILY MTG GAMES ↗","game-profile-game-link");
+ const link=el("a","Play the daily games","game-profile-game-link");
  link.href="/games.html";section.append(link);host.append(section);
 }
 export async function attachProfileReputation(target,handle){

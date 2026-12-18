@@ -49,7 +49,7 @@ test("Commander Matchmaker renders five server-verified ideas with no account, a
    await page.route("**/api/supporter-ticker",route=>route.fulfill({status:200,contentType:"application/json",body:'{"supporters":[]}'}));
    await page.route(/^https:\/\//,route=>route.abort());
    await page.goto(url+"/matchmaker",{waitUntil:"domcontentloaded"});
-   await page.getByRole("button",{name:/SURPRISE ME/}).click();
+   await page.getByRole("button",{name:/Surprise me/}).click();
    await page.locator(".mm-card").first().waitFor();
    await page.waitForFunction(()=>document.querySelectorAll(".mm-card").length===5);
    assert.equal(await page.locator(".mm-card").count(),5);
@@ -60,7 +60,7 @@ test("Commander Matchmaker renders five server-verified ideas with no account, a
    const view=await page.evaluate(()=>({scrollWidth:document.documentElement.scrollWidth,width:innerWidth}));
    assert.ok(view.scrollWidth<=view.width+1,"Horizontal overflow "+width+": "+JSON.stringify(view));
    await page.locator("#mmTheme").selectOption("spells");
-   await page.getByRole("button",{name:/FIND MY COMMANDER IDEA/}).click();
+   await page.getByRole("button",{name:/Find my commander idea/}).click();
    await page.waitForFunction(()=>document.querySelectorAll(".mm-card").length===5);
    assert.equal(lookupCount,1,"New preferences reuse verified cards in memory");
    const urlState=new URL(page.url());

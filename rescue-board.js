@@ -46,11 +46,11 @@
   const body=node("div",null,"rescue-board-details");
   body.append(node("p","This commander is approved for community voting. A Rescue Report is not scheduled or published automatically."));
   const actions=node("div",null,"rescue-board-actions");
-  const submit=node("button","SHARE A BUILD IDEA ↗","rescue-board-action");
+  const submit=node("button","Share a build idea","rescue-board-action");
   submit.type="button";
   submit.addEventListener("click",()=>fillNomination(entry.name,true));
   actions.append(submit);
-  const research=link("FIND DEEP CUTS ↗","/deep-cut-finder?commander="+encodeURIComponent(entry.name),"rescue-board-action rescue-board-action-secondary");
+  const research=link("Find deep cuts","/deep-cut-finder?commander="+encodeURIComponent(entry.name),"rescue-board-action rescue-board-action-secondary");
   actions.append(research);
   body.append(actions,node("small","Sharing an idea uses the existing nomination form, including verification and vote limits. Research and brewing remain editorial decisions.","rescue-board-note"));
   shell.append(summary,body);
@@ -66,14 +66,14 @@
    const row=node("li",null,"rescue-published-item");
    row.append(link(name,root+slug,"rescue-published-link"));
    row.append(node("span","Published","rescue-published-status"));
-   row.append(link("Findings ↗","/community?case="+encodeURIComponent(slug)+"&evidence=1","rescue-published-finding-link"));
+   row.append(link("Findings","/community?case="+encodeURIComponent(slug)+"&evidence=1","rescue-published-finding-link"));
    rootElement.append(row);
   }
   updateCount(published.length);
  }
  function updateCount(total){
   const count=document.getElementById("rescuePublishedCount");
-  if(count)count.textContent=total+(total===1?" report":" reports")+" ↗";
+  if(count)count.textContent=total+(total===1?" report":" reports");
  }
  window.DeepCutsRescueBoard=Object.freeze({createNominationEntry,renderPublished,fillNomination,published:published.map(x=>({name:x[0],slug:x[1]})),isPublished:slug=>slugSet.has(slug)});
 })();

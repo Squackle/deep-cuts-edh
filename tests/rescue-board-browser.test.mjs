@@ -60,7 +60,7 @@ test("Rescue Board preserves voting, reveals useful details and reads existing p
     assert.equal(await page.locator(".rescue-published-fold").evaluate(el=>el.open),false);
     await page.locator(".rescue-board-summary").first().click();
     assert.equal(await page.locator(".rescue-board-entry").first().evaluate(el=>el.open),true);
-    await page.getByRole("button",{name:"SHARE A BUILD IDEA ↗"}).first().click();
+    await page.getByRole("button",{name:"Share a build idea"}).first().click();
     assert.equal(await page.locator("#nomCommander").inputValue(),"Reveka, Wizard Savant");
     assert.equal(await page.evaluate(()=>document.activeElement.id),"nomStrategy");
     assert.equal(submissions,0,"Viewing and prefilling must never cast a vote");
@@ -79,7 +79,7 @@ test("Rescue Board preserves voting, reveals useful details and reads existing p
     assert.equal(evidenceReads,1);
     assert.equal(await page.locator(".report-community-item img").count(),0,"Untrusted text must never become live HTML");
     assert.match(await page.locator(".report-community-item").first().textContent(),/<img src=x onerror=alert\(1\)>/);
-    assert.ok((await page.locator(".report-community-actions a").allTextContents()).some(x=>x.includes("FOLLOW")));
+    assert.ok((await page.locator(".report-community-actions a").allTextContents()).some(x=>x.includes("Discuss this deck")));
     await fold.locator("summary").click();
     await fold.locator("summary").click();
     assert.equal(evidenceReads,1,"Already loaded findings should not refetch on every toggle");

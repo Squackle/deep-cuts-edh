@@ -67,7 +67,7 @@ test('after full approval purchase options remain collapsed with safe tracked li
   assert.equal(root.tag,'details');
   assert.equal(root.className,'report-shop');
   assert.equal(root.open,false);
-  assert.match(root.children[0].textContent,/OPTIONAL/);
+  assert.match(root.children[0].textContent,/Optional/);
   const links=all(root,n=>n.className==='report-shop-buy');
   assert.equal(links.length,1);
   assert.equal(links[0].tag,'a');

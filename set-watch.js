@@ -22,7 +22,7 @@ function setButton(record,recent=false){
  else{
   const head=el("div","sw-set-top");
   head.append(el("span","",record.type.replaceAll("_"," ").toUpperCase()),el("span","sw-set-date",fmtDate(record.released_at)));
-  button.append(head,el("strong","sw-set-name",record.name),el("span","sw-set-foot","REVEALED CARDS & RELEASE DETAILS ↗"));
+  button.append(head,el("strong","sw-set-name",record.name),el("span","sw-set-foot","Revealed cards and release dates"));
  }
  button.dataset.code=record.code;
  button.addEventListener("click",()=>openSet(record.code,true));
@@ -54,9 +54,9 @@ function cardTile(card){
  if(card.commander_candidate)badges.append(el("span","sw-card-badge","LEGENDARY WATCH"));
  article.append(badges);
  const sources=el("div","sw-card-links");
- const onScryfall=el("a","","VIEW CARD ↗");onScryfall.href=safeLink(card.url);onScryfall.target="_blank";onScryfall.rel="noopener noreferrer";sources.append(onScryfall);
+ const onScryfall=el("a","","View card ↗");onScryfall.href=safeLink(card.url);onScryfall.target="_blank";onScryfall.rel="noopener noreferrer";sources.append(onScryfall);
  if(card.preview_source_uri){
-  const p=el("a","","PREVIEW SOURCE ↗");p.href=safeLink(card.preview_source_uri,safeLink(card.url),true);p.target="_blank";p.rel="noopener noreferrer";sources.append(p);
+  const p=el("a","","Preview source ↗");p.href=safeLink(card.preview_source_uri,safeLink(card.url),true);p.target="_blank";p.rel="noopener noreferrer";sources.append(p);
  }
  article.append(sources);return article;
 }

@@ -45,7 +45,7 @@ export async function loadEvidenceBoard(){
     catch(e){msg(e.message,true);endorse.disabled=false}
    });
    footer.append(endorse);
-   footer.append(linkButton("OPEN FINDING ↗","community.html?case="+encodeURIComponent(caseSlug)+"&evidence="+item.id));
+   footer.append(linkButton("Open finding","community.html?case="+encodeURIComponent(caseSlug)+"&evidence="+item.id));
    if(state.me?.handle?.toLowerCase()===item.handle.toLowerCase()){
     const withdraw=el("button","WITHDRAW","cm-btn cm-outline");withdraw.type="button";
     withdraw.addEventListener("click",async()=>{
