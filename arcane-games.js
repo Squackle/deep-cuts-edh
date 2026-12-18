@@ -445,8 +445,11 @@
   const endlessLink=$("arcaneEndless");if(endlessLink)endlessLink.hidden=endless;
   window.addEventListener("keydown",e=>{
    if(endless&&state?.finished&&e.key==="Enter"&&!/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target?.tagName||"")){e.preventDefault();nextEndless();return}
-   if(game!=="cipher"||!state||state.finished||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target?.tagName||""))return;
-   if(e.key==="Enter"){e.preventDefault();inputKey("enter")}
+   // Letters still type when a button or link has focus (say after closing a
+   // sheet); only form fields keep every key, and buttons keep Enter.
+   const tag=e.target?.tagName||"";
+   if(game!=="cipher"||!state||state.finished||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(tag)||e.target?.isContentEditable)return;
+   if(e.key==="Enter"){if(/^(BUTTON|A)$/.test(tag))return;e.preventDefault();inputKey("enter")}
    else if(e.key==="Backspace"){e.preventDefault();inputKey("backspace")}
    else if(/^[A-Za-z]$/.test(e.key)){e.preventDefault();inputKey(e.key)}
   });

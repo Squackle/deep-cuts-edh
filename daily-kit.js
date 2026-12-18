@@ -68,7 +68,9 @@
   const close=node("button","dk-close","✕");close.type="button";close.setAttribute("aria-label","Close");
   close.addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close()});
-  dialog.addEventListener("close",()=>{dialog.remove();if(open===dialog)open=null});
+  // Focus goes back to "?" or 📊 on close; drop it so the game's keys work.
+  dialog.addEventListener("close",()=>{dialog.remove();if(open===dialog)open=null;
+   setTimeout(()=>{const a=document.activeElement;if(a?.closest?.(".dk-tools,.dk-result-bar"))a.blur()},0)});
   const body=node("div","dk-body");dialog.append(close,body);
   document.body.append(dialog);
   open=dialog;
