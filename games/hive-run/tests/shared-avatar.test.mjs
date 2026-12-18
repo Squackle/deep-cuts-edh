@@ -58,7 +58,7 @@ test("game top-right avatar reuses the actual site-wide account component",async
  const button=header.children.find(el=>el.className==="header-profile-button");
  assert.ok(button,"shared component renders in arcade header");
  assert.equal(button.href,"/profile");
- assert.equal(button.title,"Open @Squackle's investigator dossier");
+ assert.equal(button.title,"Open @Squackle's profile");
  assert.ok(button.classList.contains("is-signed-in"));
  const image=button.children[0].children[1];
  assert.ok(exactPortraitUrl(image.src,profile.avatar),"avatar must have the exact HTTPS Scryfall origin, named-card route and expected query");

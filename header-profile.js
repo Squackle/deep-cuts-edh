@@ -82,7 +82,7 @@
    return;
   }
   caption.textContent="Profile";
-  button.title="Open @"+profile.handle+"'s investigator dossier";
+  button.title="Open @"+profile.handle+"'s profile";
   button.setAttribute("aria-label","Open @"+profile.handle+"'s profile");
   if(typeof profile.avatar!=="string"||!profile.avatar){
    photo.removeAttribute("src");button.classList.remove("has-portrait");
