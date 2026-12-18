@@ -5,6 +5,7 @@ import { PLAYER_ID } from './online.mjs';
 import { isCommander } from './commanders.mjs';
 import { isPlane } from './planes.mjs';
 import { validLineup } from './lineup.mjs';
+import { bargainFor } from './bargains.mjs';
 import { evolutionOffer, evolutionsAllowed, validEvolutions } from './evolutions.mjs';
 import { ECONOMY, RULES_VERSION, UNITS, capFor, cardById, poolMax } from './roster.mjs';
 
@@ -90,6 +91,9 @@ export function validSave(save) {
   if (save.endReason !== null && !['life', 'boss'].includes(save.endReason)) return false;
   // The commander each fight faced (2.17), by round; older runs have none.
   if (save.foes !== undefined && (!Array.isArray(save.foes) || save.foes.length > 99 || !save.foes.every(id => id === null || isCommander(id)))) return false;
+  // The bargain taken this round (2.19): the one this run's seed offers now.
+  if (save.bargain !== undefined && save.bargain !== null && (!plain(save.bargain) || save.bargain.round !== save.round
+    || save.bargain.id !== bargainFor(save.seed, save.round) || (save.bargain.lost !== undefined && !integer(save.bargain.lost, 1, 99)))) return false;
   if (save.mode !== 'expedition' && save.mode !== 'practice') return false;
   // A run from before planes has none; it plays by the plain rules to the end.
   if (save.plane !== undefined && save.plane !== null && !isPlane(save.plane)) return false;

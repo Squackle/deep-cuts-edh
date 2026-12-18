@@ -8,6 +8,7 @@ import { drawLineup, lineupCards } from './lineup.mjs';
 import { evolutionById, evolutionOffer, evolutionsAllowed, rivalEvolutions, validEvolutions } from './evolutions.mjs';
 import { CACHE_ROUNDS, MAX_ARTIFACTS, artifactById, cacheOffer, isEquipment, isRelic, opponentArtifacts, relicIncome, relicXp } from './artifacts.mjs';
 import { bossMoveFor } from './bosses.mjs';
+import { bargainById, bargainFor } from './bargains.mjs';
 
 function ok(state, notice = '') {
   // A legacy save may have more recruits than fit the new reserve. Bring
@@ -380,6 +381,44 @@ export function chooseElite(previous, on = true) {
   return ok(state, on ? 'Elite rival: win for +' + ELITE_REWARD + ' mana.' : '');
 }
 
+// ----- bargains (2.19) -----
+// Rounds 2 and 5 offer one bargain (bargains.mjs). state.bargain holds the one
+// taken this round, { round, id }, until the next round settles it.
+export function bargainOffered(state) {
+  return state.phase === 'shop' && !!bargainFor(state.seed, state.round);
+}
+export function bargainTaken(state) {
+  const taken = state.bargain;
+  return taken && taken.round === state.round ? bargainById(taken.id) : null;
+}
+// Take this round's bargain, or give it back while what it paid is unspent.
+export function chooseBargain(previous, on = true) {
+  if (!bargainOffered(previous)) return fail(previous, 'No bargain this round.');
+  const deal = bargainById(bargainFor(previous.seed, previous.round));
+  const held = bargainTaken(previous);
+  if (on === !!held) return ok(previous);
+  const state = structuredClone(previous);
+  if (on) {
+    if (deal.life && state.health <= deal.life) return fail(previous, 'Not enough life for that bargain.');
+    state.health -= deal.life || 0;
+    state.mana += deal.mana || 0;
+    if (deal.xp) { state.xp += deal.xp; state.level = levelRow(state.xp).level; }
+    state.bargain = { round: state.round, id: deal.id };
+    return ok(state, deal.name + ': ' + deal.text);
+  }
+  if ((deal.mana || 0) > state.mana) return fail(previous, 'You already spent the mana from that bargain.');
+  if (deal.xp) {
+    const level = levelRow(state.xp - deal.xp).level;
+    if (level < state.level && state.board.length > capFor(level)) return fail(previous, 'Bench a creature first: the XP from that bargain is in use.');
+    state.xp -= deal.xp;
+    state.level = level;
+  }
+  state.health += deal.life || 0;
+  state.mana -= deal.mana || 0;
+  state.bargain = null;
+  return ok(state, deal.name + ' given back.');
+}
+
 export function freshRun(seed) {
   const safe = (seed >>> 0) || 1;
   const state = {
@@ -418,6 +457,8 @@ export function freshRun(seed) {
     // Artifact ids held (at most three) and the Cache's open offer, if any.
     artifacts: [],
     cache: null,
+    // The bargain taken this round, if any (2.19).
+    bargain: null,
     // Commander evolutions picked so far, in tier order, and the open offer, if any.
     evolutions: [],
     evolution: null,
@@ -605,8 +646,12 @@ export function incomePreview(state, won) {
   const run = streakBonus(streak.length);
   // Beating an elite pays extra.
   const elite = won && state.opponent?.elite ? ELITE_REWARD : 0;
-  return { base, win, interest, treasure, loot, relics, plane, elite, streak: run, streakKind: run ? streak.kind : null, streakLength: run ? streak.length : 0,
-    total: base + win + interest + treasure + loot + relics + plane + elite + run };
+  // A bargain taken this round: All in pays on a win, Borrowed mana is repaid.
+  const deal = bargainTaken(state);
+  const bargain = (won && deal?.win ? deal.win : 0) - (deal?.debt || 0);
+  return { base, win, interest, treasure, loot, relics, plane, elite, bargain, bargainName: deal && bargain ? deal.name : null,
+    streak: run, streakKind: run ? streak.kind : null, streakLength: run ? streak.length : 0,
+    total: Math.max(0, base + win + interest + treasure + loot + relics + plane + elite + bargain + run) };
 }
 
 export function sell(previous, instanceId) {
@@ -749,7 +794,10 @@ export function fight(previous) {
     if (state.phase === 'victory') state.career.wins = (state.career.wins || 0) + 1;
   } else {
     state.record.losses += 1;
-    state.health = Math.max(0, state.health - result.healthLoss.A);
+    // All in: a lost bet costs more life.
+    const deal = bargainTaken(state);
+    if (deal?.loss) state.bargain.lost = deal.loss;
+    state.health = Math.max(0, state.health - result.healthLoss.A - (deal?.loss || 0));
     state.phase = state.health <= 0 || last ? 'defeat' : 'resolve';
     state.endReason = state.health <= 0 ? 'life' : last ? 'boss' : null;
   }
@@ -760,7 +808,7 @@ export function nextRound(previous) {
   if (previous.phase !== 'resolve') return fail(previous, 'The fight is not over.');
   const state = structuredClone(previous);
   const won = state.lastResult?.winner === 'A';
-  const lifeLoss = won ? 0 : state.lastResult?.healthLoss?.A || 0;
+  const lifeLoss = won ? 0 : (state.lastResult?.healthLoss?.A || 0) + (bargainTaken(state)?.loss || 0);
   state.lastLog = (state.lastResult?.log || state.lastLog || []).slice(-80);
   const pay = incomePreview(state, won);
   state.round += 1;
@@ -770,6 +818,7 @@ export function nextRound(previous) {
   state.phase = 'shop';
   state.shopRolls = 0;
   state.lastResult = null;
+  state.bargain = null;
   const keep = state.shopLocked && state.shop.some(offer => offer.cardId && !offer.sold);
   state.shopLocked = false;
   if (!keep) rollShop(state);
@@ -785,6 +834,8 @@ export function nextRound(previous) {
   if (pay.loot) parts.push(pay.loot + ' from Treasure');
   if (pay.relics) parts.push(pay.relics + ' from Sol Ring');
   if (pay.elite) parts.push(pay.elite + ' for the elite');
+  if (pay.bargain > 0) parts.push(pay.bargain + ' from ' + pay.bargainName);
+  if (pay.bargain < 0) parts.push(pay.bargain + ' repaid');
   if (pay.plane) parts.push(pay.plane + ' from ' + planeById(state.plane).name);
   if (pay.streak) parts.push(pay.streak + ' for a ' + pay.streakLength + '-' + (pay.streakKind === 'win' ? 'win' : 'loss') + ' streak');
   const notice = (won ? 'You won the fight. ' : 'You lost ' + lifeLoss + ' life. ') + '+' + pay.total + ' mana (' + parts.join(', ') + ')' + (keep ? '. Shop kept.' : '.');

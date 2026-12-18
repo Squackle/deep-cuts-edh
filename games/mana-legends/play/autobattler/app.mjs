@@ -6,10 +6,11 @@ import { cardSentence, describeCard } from './cardtext.mjs';
 import { COMMANDERS, commanderById, planStatus } from './commanders.mjs';
 import { tokenCard } from './tokens.mjs';
 import { bossMoveById } from './bosses.mjs';
+import { BARGAIN_ROUNDS, bargainById, bargainFor, bargainShort } from './bargains.mjs';
 import { installDrag } from './drag.mjs';
 import { ARTIFACTS, MAX_ARTIFACTS, artifactById, isEquipment, relicIncome } from './artifacts.mjs';
 import {
-  BOSS_ROUND, ELITE_REWARD, ELITE_ROUNDS, FAMILIAR_WEIGHT, SHOWDOWN_ROUND, applyOpponent, chooseElite, eliteOffered, buy, buyXp, chooseCommander, equip as equipGear, fight, fillBoard, incomePreview, levelCost, nextRound, pickArtifact, pickEvolution, place, recall, reroll,
+  BOSS_ROUND, ELITE_REWARD, ELITE_ROUNDS, FAMILIAR_WEIGHT, SHOWDOWN_ROUND, applyOpponent, bargainOffered, bargainTaken, chooseBargain, chooseElite, eliteOffered, buy, buyXp, chooseCommander, equip as equipGear, fight, fillBoard, incomePreview, levelCost, nextRound, pickArtifact, pickEvolution, place, recall, reroll,
   dailyKey, dailyRun, dailySeed, relicsOf, rerollCost, restart, sell, runBoard, streakSummary, toggleLock, unequip,
   useAiOpponent,
 } from './economy.mjs';
@@ -674,12 +675,12 @@ function tapBoardUnit(unit, col, row) {
 }
 
 // ----- HUD and corners -----
-// The expedition's map: elites may be fought on 4 and 6, the rematch is 7, the boss 8.
+// The expedition's map: bargains on 2 and 5, elites may be fought on 4 and 6, the rematch is 7, the boss 8.
 function roundKind(round) {
-  return round === BOSS_ROUND ? ' boss' : round === SHOWDOWN_ROUND ? ' rival' : ELITE_ROUNDS.includes(round) ? ' elite' : '';
+  return round === BOSS_ROUND ? ' boss' : round === SHOWDOWN_ROUND ? ' rival' : ELITE_ROUNDS.includes(round) ? ' elite' : BARGAIN_ROUNDS.includes(round) ? ' bargain' : '';
 }
 function roundWords(round) {
-  return round === BOSS_ROUND ? ', boss' : round === SHOWDOWN_ROUND ? ', rematch' : ELITE_ROUNDS.includes(round) ? ', elite on offer' : '';
+  return round === BOSS_ROUND ? ', boss' : round === SHOWDOWN_ROUND ? ', rematch' : ELITE_ROUNDS.includes(round) ? ', elite on offer' : BARGAIN_ROUNDS.includes(round) ? ', bargain on offer' : '';
 }
 function renderHud() {
   const kind = state.round >= BOSS_ROUND ? 'Boss · ' : state.opponent?.elite ? 'Elite · ' : state.opponent?.showdown ? 'Rematch · ' : '';
@@ -1135,6 +1136,8 @@ function doLevel() {
 }
 function doLock() { if (state.phase === 'shop' && !playing) act(() => toggleLock(state)); }
 // Rounds 4 and 6: swap in the elite rival (one more upgraded creature, +3 mana if beaten), or back.
+// Rounds 2 and 5: take this round's bargain, or give it back while it is unspent.
+function doBargain() { if (bargainOffered(state) && !playing && act(() => chooseBargain(state, !bargainTaken(state)))) sound.play(bargainTaken(state) ? 'merge' : 'reroll'); }
 function doElite() { if (eliteOffered(state) && !playing && act(() => chooseElite(state, state.opponent?.elite !== true))) sound.play(state.opponent?.elite ? 'merge' : 'reroll'); }
 
 // The tag on a shop card; the full reason is in its label and info sheet.
@@ -1197,6 +1200,7 @@ function renderShop() {
       // With only reserves, Fight fields them first (see onFight); it waits only with no creatures at all.
       : el('button', { type: 'button', class: 'primary big', disabled: empty && !state.bench.length, 'aria-keyshortcuts': 'Space', onClick: onFight }, 'Fight'),
     eliteOffered(state) && !state.cache && !state.evolution ? eliteToggle() : null,
+    bargainOffered(state) && !state.cache && !state.evolution ? bargainToggle() : null,
     // Interest as a number: "+2" earned next round, or "3→+1" mana still to bank for the next point.
     el('p', { class: 'mana-line' }, pay.interest
       ? el('span', { class: 'interest on', title: '+1 mana next round for every ' + ECONOMY.interestStep + ' you hold, up to ' + ECONOMY.interestMax }, '+' + pay.interest, wide('span', ' interest'), el('span', { class: 'sr-only' }, ' interest next round'))
@@ -1209,6 +1213,14 @@ function eliteToggle() {
   const label = on ? 'Elite rival on: win for +' + ELITE_REWARD + ' mana. Press to face the usual rival.' : 'Face the elite rival: one more upgraded creature, +' + ELITE_REWARD + ' mana if you win.';
   return el('button', { type: 'button', class: 'elite-toggle' + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': label, title: label, onClick: doElite },
     icon('flame'), el('b', { 'aria-hidden': 'true' }, '+' + ELITE_REWARD), wide('span', ' Elite'));
+}
+
+function bargainToggle() {
+  const deal = bargainById(bargainFor(state.seed, state.round));
+  const on = !!bargainTaken(state);
+  const label = deal.name + (on ? ' taken: ' : ': ') + deal.text + (on ? ' Press to give it back.' : ' Press to take it.');
+  return el('button', { type: 'button', class: 'bargain-toggle' + (on ? ' on' : ''), style: '--deal:' + deal.color, 'aria-pressed': String(on), 'aria-label': label, title: label, onClick: doBargain },
+    el('i', { 'aria-hidden': 'true' }, deal.icon), el('b', { 'aria-hidden': 'true' }, bargainShort(deal)), wide('span', ' ' + deal.name));
 }
 
 // ----- info sheet -----
@@ -1366,7 +1378,10 @@ function outcomeOf(result) {
   if (result.winner === 'A') return { tone: 'win', title: 'Victory', short: (ECONOMY.roundsToWin - state.round) + ' to go', text: 'You win this fight. ' + (ECONOMY.roundsToWin - state.round) + ' fights to go.' };
   const enemies = result.survivors?.B ?? 0;
   const why = enemies ? ' (' + enemies + (enemies === 1 ? ' enemy' : ' enemies') + ' survived, plus ' + result.round + ' for the round)' : '';
-  return { tone: 'loss', title: result.winner === 'draw' ? 'Draw' : 'Defeat', short: '−' + result.healthLoss.A + ' ♥', text: 'You lose ' + result.healthLoss.A + ' life' + why + '.' };
+  // All in: a lost bet costs more life.
+  const bet = state.bargain?.lost || 0;
+  const lost = result.healthLoss.A + bet;
+  return { tone: 'loss', title: result.winner === 'draw' ? 'Draw' : 'Defeat', short: '−' + lost + ' ♥', text: 'You lose ' + lost + ' life' + why + (bet ? ', and ' + bet + ' for the lost bet' : '') + '.' };
 }
 function logSection(lines) {
   const list = el('ol', { id: 'result-log', class: 'combat-log result-log', 'aria-label': 'Combat log' }, ...lines.map(line => el('li', {}, line)));
