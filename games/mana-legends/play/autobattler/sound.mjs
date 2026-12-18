@@ -46,6 +46,9 @@ const cues = {
   entrance: { notes: [196, 294], wave: 'triangle', len: .2, level: .03, gap: .05, noise: .18, band: 'bandpass', cutoff: 500, sweep: 2000, noiseLevel: .025, min: 200 },
   'commander-win': { notes: [523, 784, 1047], wave: 'triangle', len: .24, level: .04, gap: .08, shimmer: [2093, 2637], min: 400 },
   chain: { notes: [659, 988, 1319], wave: 'triangle', len: .16, level: .05, gap: .045, thump: { from: 140, to: 60, len: .18, level: .06 }, shimmer: [2637], min: 120 },
+  // 2.18: the boss marks the field, then strikes it.
+  'boss-warn': { notes: [110, 104, 98], wave: 'sawtooth', len: .3, level: .03, gap: .14, noise: .4, band: 'lowpass', cutoff: 300, noiseLevel: .03, min: 300 },
+  'boss-hit': { noise: .2, band: 'lowpass', cutoff: 900, noiseLevel: .1, notes: [147, 98], wave: 'sawtooth', len: .25, level: .045, gap: .05, thump: { from: 100, to: 35, len: .35, level: .12 }, min: 300 },
 };
 
 // Music: a bass note, a pad chord and an arpeggio per bar, in each track's own

@@ -7,6 +7,7 @@ import { isPlane, planeById, planeFor, planeIncome, planeLevelCost, planeRerollC
 import { drawLineup, lineupCards } from './lineup.mjs';
 import { evolutionById, evolutionOffer, evolutionsAllowed, rivalEvolutions, validEvolutions } from './evolutions.mjs';
 import { CACHE_ROUNDS, MAX_ARTIFACTS, artifactById, cacheOffer, isEquipment, isRelic, opponentArtifacts, relicIncome, relicXp } from './artifacts.mjs';
+import { bossMoveFor } from './bosses.mjs';
 
 function ok(state, notice = '') {
   // A legacy save may have more recruits than fit the new reserve. Bring
@@ -228,6 +229,7 @@ export function opponentPlan(seed, round) {
 // a careful run can win while a careless one falls behind from round 3.
 // Measured with tools/balance-sim.mjs; see docs/BALANCE-2.2.md. In 2.10 runs
 // draw from a smaller lineup and merge more, so the boss fields one more 2-star.
+// In 2.18 the boss gets a marked move (bosses.mjs) and one fewer 2-star.
 export const OPPONENT_CURVE = [
   null,
   { level: 2, mana: 3, stars: 0 },
@@ -237,7 +239,7 @@ export const OPPONENT_CURVE = [
   { level: 4, mana: 12, stars: 1 },
   { level: 4, mana: 16, stars: 1 },
   { level: 5, mana: 20, stars: 1 },
-  { level: 6, mana: 24, stars: 4 },
+  { level: 6, mana: 24, stars: 3 },
 ];
 
 // Practice is offline, unrewarded and deliberately forgiving while learning.
@@ -321,7 +323,12 @@ export function buildOpponent(seed, round, mode = 'expedition', plane = null, li
   if (evolutions.length) board.evolutions = evolutions;
   const relics = artifacts.filter(isRelic);
   if (relics.length) board.relics = relics;
-  if (boss) board.boss = true;
+  if (boss) {
+    board.boss = true;
+    // The boss's own marked move (bosses.mjs).
+    const move = bossMoveFor(commander);
+    if (move) board.bossMove = move.id;
+  }
   if (elite) board.elite = true;
   if (isCommander(options.commander)) board.showdown = true;
   // The rival fights on the same plane, so a combat twist helps both sides.

@@ -21,6 +21,7 @@ import { ARCHETYPES, activeCombo, comboAmount, comboLimit, comboOf } from './com
 import { planeById, planeRevive, planeStats } from './planes.mjs';
 import { evolutionEffects } from './evolutions.mjs';
 import { timingOf } from './timing.mjs';
+import { BOSS_TIMING, bossMoveById, inZone, pickZone } from './bosses.mjs';
 
 export const FIELD = { cols: ECONOMY.cols, rows: ECONOMY.rows * 2 };
 const RANGED_TYPES = new Set(['Wizard', 'Shaman', 'Druid', 'Cleric', 'Archer', 'Warlock']);
@@ -200,6 +201,13 @@ export function simulate(boardA, boardB, seed, options = {}) {
     A: commanders.A && units.some(unit => unit.side === 'A') ? commanderUnit('A', commanders.A, relics.A, timing.A, evoHaste('A')) : null,
     B: commanders.B && units.some(unit => unit.side === 'B') ? commanderUnit('B', commanders.B, relics.B, timing.B, evoHaste('B')) : null,
   };
+  // The boss's marked move (bosses.mjs). Only a board built as the boss carries
+  // one, so boss fights saved before 2.18 replay as they were fought.
+  const bossPlan = Object.fromEntries(['A', 'B'].map(side => {
+    const board = side === 'A' ? boardA : boardB;
+    const move = board?.boss === true ? bossMoveById(board.bossMove) : null;
+    return [side, move && casters[side] ? { move, cells: null, lands: -1 } : null];
+  }));
   const treasure = { A: 0, B: 0 };
   // Treasure made in the fight, banked or not.
   const made = { A: 0, B: 0 };
@@ -1118,6 +1126,30 @@ export function simulate(boardA, boardB, seed, options = {}) {
         commanderInfo[side].attempts.push(tick);
         castCommander(caster, tick);
         caster.nextSpell = tick + Math.max(10, caster.commander.spell.every - caster.spellHaste);
+      }
+      // The boss marks the cells where the enemy stands thickest, then strikes
+      // them. Creatures that leave the marked cells in time are spared.
+      for (const side of aFirstThisTick ? ['A', 'B'] : ['B', 'A']) {
+        const plan = bossPlan[side];
+        const foeSide = side === 'A' ? 'B' : 'A';
+        if (!plan || !living(side).length || !living(foeSide).length) continue;
+        if (plan.lands === tick && plan.cells) {
+          const { move, cells } = plan;
+          const hits = living(foeSide).filter(unit => inZone(cells, unit)).sort(compareId);
+          push(tick, { kind: 'boss-move', side, sourceId: casters[side].instanceId, sourceName: casters[side].name, move: move.id, icon: move.icon, cells, hits: hits.map(unit => unit.instanceId), text: move.name + (hits.length ? ' strikes ' + hits.length + (hits.length === 1 ? ' creature.' : ' creatures.') : ' strikes empty ground.') });
+          for (const unit of hits) if (unit.hp > 0) dealDamage(casters[side], unit, Math.max(1, Math.round(unit.maxHp * move.power)), tick, { fromAttack: false, via: 'commander' });
+          plan.cells = null;
+        } else if (tick >= BOSS_TIMING.first && (tick - BOSS_TIMING.first) % BOSS_TIMING.every === 0) {
+          // Aim inside the enemy's half only.
+          const top = foeSide === 'A' ? 0 : FIELD.rows - ECONOMY.rows;
+          const half = { cols: FIELD.cols, rows: ECONOMY.rows };
+          const local = living(foeSide).map(unit => ({ x: unit.x, y: unit.y - top }));
+          const zone = pickZone(plan.move.shape, local, half);
+          if (!zone) continue;
+          plan.cells = zone.cells.map(cell => ({ x: cell.x, y: cell.y + top }));
+          plan.lands = tick + BOSS_TIMING.warn;
+          push(tick, { kind: 'boss-warn', side, sourceId: casters[side].instanceId, sourceName: casters[side].name, move: plan.move.id, icon: plan.move.icon, cells: plan.cells, lands: plan.lands, text: casters[side].name + ' readies ' + plan.move.name + '.' });
+        }
       }
       // Korvold's Sacrificial Altar: a steady sacrifice for Treasure.
       for (const side of aFirstThisTick ? ['A', 'B'] : ['B', 'A']) {
