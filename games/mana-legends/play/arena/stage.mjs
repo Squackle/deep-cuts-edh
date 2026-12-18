@@ -2,6 +2,7 @@
 // commanders and fight playback from simulate()'s event log. Rendering only: it
 // reads boards and events and never changes a result.
 import { ECONOMY } from '../autobattler/roster.mjs';
+import { bossMoveById } from '../autobattler/bosses.mjs';
 import * as THREE from '../vendor/three.mjs';
 import { Kit, prim, blueprintFor, instantiate, disposeRig, flashRig, pose, prepareFigure, setRigOpacity, toonRamp, muzzle } from './figures.mjs';
 import { arenaById, buildArena, makeAnimated } from './environments.mjs';
@@ -975,6 +976,51 @@ export function makeArena(canvas, options = {}) {
     feelShake('kill');
   }
   // A ground marker that closes in on a spell's target before it lands.
+  // A boss move: its cells glow and pulse faster until the blow lands, then
+  // flash. All of a mark's cells are one mesh, so a mark costs one draw.
+  function cellsGeo(cells) {
+    const hx = CELL.L * .45, hz = CELL.W * .45, pos = new Float32Array(cells.length * 18);
+    cells.forEach((cell, i) => {
+      const w = cellToWorld(cell.x, cell.y), o = i * 18;
+      pos.set([w.x - hx, 0, w.z - hz, w.x - hx, 0, w.z + hz, w.x + hx, 0, w.z + hz, w.x - hx, 0, w.z - hz, w.x + hx, 0, w.z + hz, w.x + hx, 0, w.z - hz], o);
+    });
+    // Normals and uvs like a plane's, so it shares the ring's compiled shader.
+    const normal = new Float32Array(pos.length), uv = new Float32Array(cells.length * 12);
+    for (let i = 1; i < normal.length; i += 3) normal[i] = 1;
+    for (let i = 0; i < cells.length; i++) uv.set([0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0], i * 12);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    return geo;
+  }
+  function cellsMesh(cells, color, y) {
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(cellsGeo(cells), mat);
+    mesh.position.y = y;
+    return mesh;
+  }
+  function bossMark(cells, color, life) {
+    canvas.dataset.bossMarks = String((Number(canvas.dataset.bossMarks) || 0) + 1);
+    const mesh = cellsMesh(cells, color, .06);
+    addFx(mesh, life, p => {
+      const beat = motion() ? .5 + .5 * Math.sin(p * p * 26) : 1;
+      mesh.material.opacity = (.18 + p * .42) * (.6 + .4 * beat);
+    }, () => mesh.geometry.dispose());
+  }
+  function bossBlow(cells, color) {
+    canvas.dataset.bossBlows = String((Number(canvas.dataset.bossBlows) || 0) + 1);
+    const mesh = cellsMesh(cells, color, .07);
+    addFx(mesh, .5, p => { mesh.material.opacity = .95 * (1 - p); }, () => mesh.geometry.dispose());
+    if (motion()) {
+      const spots = cells.map(cell => cellToWorld(cell.x, cell.y));
+      const mid = new THREE.Vector3(spots.reduce((a, w) => a + w.x, 0) / spots.length, .1, spots.reduce((a, w) => a + w.z, 0) / spots.length);
+      const reach = Math.max(...spots.map(w => Math.hypot(w.x - mid.x, w.z - mid.z)));
+      ring(mid, color, 1.2 + reach * .9, .55);
+      for (const w of spots) sparks.burst(new THREE.Vector3(w.x, .4, w.z), color, 4, { up: 1.8, speed: 1.4, life: .5, spread: .35 });
+    }
+    feelShake('heavySpell');
+  }
   function marker(at, color, life = .45) {
     const mat = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(ringGeo, mat);
@@ -1552,6 +1598,24 @@ export function makeArena(canvas, options = {}) {
             if (event.shields?.[id] !== undefined) { actor.shieldValue = event.shields[id]; paintBar(actor); actor.bubbleAt = now(); }
           }
         }
+        break;
+      }
+      case 'boss-warn': {
+        const move = bossMoveById(event.move);
+        if (!move || !Array.isArray(event.cells)) break;
+        const caster = actorFor(event.side, event.sourceId);
+        if (caster) { caster.castAt = now(); caster.castColor.set(move.color); nameplate(caster, move.icon + ' ' + move.name, move.color); }
+        bossMark(event.cells, move.color, Math.max(.4, (event.lands - event.tick) * tickSeconds()));
+        fight.onBossMove?.(event, 'warn');
+        break;
+      }
+      case 'boss-move': {
+        const move = bossMoveById(event.move);
+        if (!move || !Array.isArray(event.cells)) break;
+        const caster = actorFor(event.side, event.sourceId);
+        if (caster) { caster.attackAt = now(); caster.attackDur = .6; }
+        bossBlow(event.cells, move.color);
+        fight.onBossMove?.(event, 'hit');
         break;
       }
       case 'spawn': {
