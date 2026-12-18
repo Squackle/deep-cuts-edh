@@ -111,7 +111,7 @@ test("all four practice UIs: clicking, refresh and session privacy (guest and si
       await page.locator(".games-clue-open").nth(1).waitFor();
       assert.equal(await page.locator(".games-clue-open").count(),2,"First click must reveal the second clue");
       assert.equal(await page.locator(".games-guess-chip").count(),1);
-      assert.match(await page.locator("#gameMessage").innerText(),/unsealed/);
+      assert.match(await page.locator("#gameMessage").innerText(),/Clue \d unlocked/);
       await page.reload({waitUntil:"domcontentloaded"});
       await page.locator(".games-clue-open").nth(1).waitFor();
       assert.equal(await page.locator(".games-guess-chip").count(),1,"Practice attempt lost on refresh");
@@ -126,7 +126,7 @@ test("all four practice UIs: clicking, refresh and session privacy (guest and si
       await page.locator(".games-ladder-row").first().waitFor();
       await page.getByRole("button",{name:/Move .* down/}).first().click();
       assert.equal(await page.locator(".games-ladder-row").count(),5);
-      await page.getByRole("button",{name:/FILE MY FINAL ORDER/}).click();
+      await page.getByRole("button",{name:"Submit",exact:true}).click();
       await page.locator(".games-reveal").waitFor();
       await page.reload({waitUntil:"domcontentloaded"});
       await page.locator(".games-ladder-row").first().waitFor();
@@ -140,10 +140,10 @@ test("all four practice UIs: clicking, refresh and session privacy (guest and si
       for(const letter of "Z".repeat(wordLength))await page.getByRole("button",{name:letter,exact:true}).click();
       await page.getByRole("button",{name:"Submit guess"}).click();
       await page.locator(".arcane-letter.correct, .arcane-letter.present, .arcane-letter.absent").first().waitFor();
-      assert.match(await page.locator("#arcaneProgress").innerText(),/GUESS 2/);
+      assert.match(await page.locator("#arcaneProgress").innerText(),/Guess 2/);
       await page.reload({waitUntil:"domcontentloaded"});
       await page.getByRole("button",{name:"Submit guess"}).waitFor();
-      assert.match(await page.locator("#arcaneProgress").innerText(),/GUESS 2/);
+      assert.match(await page.locator("#arcaneProgress").innerText(),/Guess 2/);
       assert.equal(await page.locator(".arcane-hint-button").isDisabled(),false,"Valid hint must be clickable after loading");
       await page.getByRole("button",{name:/Reveal .* correct letters, spend one guess/}).click();
       await page.waitForFunction(()=>document.querySelector(".arcane-hint-count")?.textContent?.includes("1 / 2"));
@@ -153,15 +153,15 @@ test("all four practice UIs: clicking, refresh and session privacy (guest and si
       await page.reload({waitUntil:"domcontentloaded"});
       await page.getByRole("button",{name:"Submit guess"}).waitFor();
       assert.equal(await page.locator(".arcane-hint-row").count(),1,"Hint must persist after reload");
-      assert.match(await page.locator("#arcaneProgress").innerText(),/GUESS 3/);
+      assert.match(await page.locator("#arcaneProgress").innerText(),/Guess 3/);
       const openLetters=wordLength-await page.locator(".arcane-word-row").nth(2).locator(".arcane-letter.correct").count();
       for(const letter of "Y".repeat(openLetters))await page.getByRole("button",{name:letter,exact:true}).click();
       await page.getByRole("button",{name:"Submit guess"}).click();
-      await page.waitForFunction(()=>document.querySelector("#arcaneProgress")?.textContent?.includes("GUESS 4"));
+      await page.waitForFunction(()=>document.querySelector("#arcaneProgress")?.textContent?.includes("Guess 4"));
      }else{
       await page.locator(".arcane-card button").first().waitFor();
       for(let i=0;i<4;i++)await page.locator(".arcane-card button").nth(i).click();
-      await page.getByRole("button",{name:/SUBMIT GROUP · 4\/4/}).click();
+      await page.getByRole("button",{name:/Submit · 4\/4/}).click();
       await page.waitForFunction(()=>document.querySelectorAll(".arcane-attempts .spent,.arcane-solved-group").length>0);
       const evidence=await page.locator(".arcane-attempts .spent,.arcane-solved-group").count();
       await page.reload({waitUntil:"domcontentloaded"});
