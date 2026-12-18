@@ -157,7 +157,7 @@ dialog{background:#e8d6ac;color:#322313;border:8px ridge #986c3c}
 .card-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:17px}
 .library-card{border:5px ridge #876942;background:linear-gradient(#eee0b9,#c4a573);padding:8px;display:flex;flex-direction:column;box-shadow:3px 5px #a5895d}
 .library-card img{width:100%;aspect-ratio:488/680;object-fit:contain;border:2px solid #31291e;border-radius:5px;background:#1c1b1a}
-.library-card h3{font:18px Georgia;margin:9px 0 6px;color:#392510}
+.library-card .library-card-title{font:18px Georgia;margin:9px 0 6px;color:#392510}
 .library-card .meta{font-size:12px;color:#6e5437;margin-bottom:12px;line-height:1.5}
 .library-card .card-controls{display:flex;gap:6px;margin-top:auto}
 .library-card button{border:3px ridge #b69b60;background:#efe0ae;color:#392615;padding:8px;flex:1;font-size:12px;font-weight:bold}
@@ -194,13 +194,13 @@ dialog{background:#e8d6ac;color:#322313;border:8px ridge #986c3c}
 .warning-item{color:#90412d;font-weight:bold}
 .success-item{color:#43603c;font-weight:bold}
 @media(max-width:960px){.tool-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.deck-columns{grid-template-columns:1fr}}
-@media(max-width:650px){.tool-page{padding:35px 0}.tool-controls{grid-template-columns:1fr}.tool-controls .span-two{grid-column:span 1}.card-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.library-card{padding:5px;border-width:3px}.library-card h3{font-size:14px}.library-card .card-controls{flex-direction:column}.analysis-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.analysis-stat{padding:6px}.analysis-stat strong{font-size:22px}.report-side{position:static}}
+@media(max-width:650px){.tool-page{padding:35px 0}.tool-controls{grid-template-columns:1fr}.tool-controls .span-two{grid-column:span 1}.card-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.library-card{padding:5px;border-width:3px}.library-card .library-card-title{font-size:14px}.library-card .card-controls{flex-direction:column}.analysis-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.analysis-stat{padding:6px}.analysis-stat strong{font-size:22px}.report-side{position:static}}
 
 /* Small-screen retro navigation stays usable rather than disappearing entirely. */
 @media(max-width:950px){.site-header .header-inner{display:flex;flex-wrap:wrap;justify-content:center;padding:9px 0;gap:8px}.site-header .primary-nav{display:flex;order:3;width:100%;justify-content:center;flex-wrap:wrap;gap:13px;padding:7px 0}.site-header .primary-nav a{font-size:10px;white-space:nowrap}.site-header .header-action{display:none}}
 @media(max-width:600px){.site-header .primary-nav{gap:9px}.site-header .primary-nav a{font-size:10px}.wordmark-copy{font-size:17px}}
 .library-card{position:relative;outline:1px solid #3f2d1a;outline-offset:-10px}
-.library-card h3{border:3px ridge #a38758;padding:8px;background:linear-gradient(90deg,#eee0b5,#d7c299);border-radius:8px;color:#362518}
+.library-card .library-card-title{border:3px ridge #a38758;padding:8px;background:linear-gradient(90deg,#eee0b5,#d7c299);border-radius:8px;color:#362518}
 .library-card:before,.library-card:after{content:"✦";font-size:10px;line-height:1;color:#815a2f;position:absolute;top:3px;z-index:1}
 .library-card:before{left:6px}.library-card:after{right:6px}
 .nomination-feedback{color:#3e6034}.nomination-feedback.error{color:#a13c27}
@@ -343,7 +343,7 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 .deck-row button,.cut-suggestion button,.swap-suggestion button{background:#e5ebe1;color:#2a523c;border:1px solid #bacbb9;border-radius:5px}
 .library-card{background:#fffdf6;border:1px solid #c5d2c5;border-radius:10px;box-shadow:0 4px 13px #17302416;outline:0}
 .library-card:before,.library-card:after{display:none}
-.library-card h3{background:transparent;border:0;color:#273d31;padding:0;font:650 16px Georgia,serif}
+.library-card .library-card-title{background:transparent;border:0;color:#273d31;padding:0;font:650 16px Georgia,serif}
 .library-card .meta{color:#637367}
 .library-card img{border:0;border-radius:8px}
 .library-card button{border:1px solid #c2d3c1;border-radius:6px;background:#eaf1e8;color:#2f503e}
@@ -989,6 +989,52 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 }
 @media(max-width:350px){.site-footer .footer-links{grid-template-columns:1fr}}
 
+/* Plain header and footer, Dec 2026. Sentence-case labels at reading size,
+   no pill buttons or arrows on links that stay on the site, no slogan under
+   the wordmark. Later in the cascade on purpose: it overrides the rules above. */
+.site-header .wordmark-copy small{display:none}
+.site-header .header-inner.header-profile-enabled>.site-support-action{
+ font:650 13px/1.3 ui-sans-serif,system-ui,sans-serif!important;letter-spacing:0!important;
+}
+.site-header .site-supporter-label{font:600 11px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+.site-header .site-supporter-empty{font-size:11px}
+@media(min-width:1181px){
+ .site-header .site-desktop-trigger,
+ .site-header .site-desktop-navigation>.site-desktop-link{
+  display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:9px 12px;
+  border:0;border-radius:8px;background:none;box-shadow:none;
+  color:#e8eee5;font:600 15px/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:0;
+  text-decoration:none;white-space:nowrap;
+ }
+ .site-header .site-desktop-chevron{font-size:15px;color:#b9c7b8}
+ .site-header .site-desktop-trigger:hover,
+ .site-header .site-desktop-group[open]>.site-desktop-trigger,
+ .site-header .site-desktop-navigation>.site-desktop-link:hover{background:#ffffff14;color:#fff;border:0}
+ .site-header .site-desktop-group.site-desktop-current>.site-desktop-trigger,
+ .site-header .site-desktop-navigation>.site-desktop-link[aria-current="page"]{
+  background:none;color:#f0cf8e;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
+ }
+ .site-header .site-desktop-navigation>.site-desktop-arcade{color:#f0cf8e}
+ .site-header .site-desktop-panel>.site-desktop-item{
+  font:500 15px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:0;
+ }
+ .site-header .site-desktop-panel>.site-desktop-item:after{content:none}
+ .site-header .header-profile-menu-panel a{font:500 14px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+}
+@media(max-width:1180px){
+ .site-header .site-menu-label{font:600 10px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+ .site-header .site-mobile-quick{font:600 14px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+ .site-header .site-mobile-games{animation:none}
+ .site-header .primary-nav .site-nav-heading{font:600 12px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+ .site-header .header-inner.header-profile-enabled>.primary-nav a{font:500 14px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+}
+.site-footer .footer-links{flex-wrap:wrap;justify-content:flex-end;gap:10px 22px;max-width:640px}
+.site-footer .footer-links a{font:500 14px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+@media(max-width:600px){
+ .site-footer .footer-links{justify-content:start;max-width:none}
+ .site-footer .footer-links a{font:500 14px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:0}
+}
+
 /* games.css */
 /* Deep Cuts EDH Games — restrained case-file design, keyboard-first UI. */
 .games-main{background:linear-gradient(150deg,#f4efdf,#ece5d5 42%,#f8f2e3);min-height:75vh;color:#23382c;padding:44px 0 84px}
@@ -1500,6 +1546,8 @@ dialog{background:#faf9f2;color:#24352e;border:1px solid #94b09b;border-radius:1
 .arcane-hint-row .arcane-letter:not(.arcane-separator):not(.correct){background:#f0eedf;border-color:#dfd8c7}
 .arcane-assisted{color:#69502f!important;font:850 10px ui-monospace,monospace!important;letter-spacing:.08em}
 @media(max-width:620px){.arcane-hint-button{font-size:10px;padding:10px 9px}.arcane-hint-controls{gap:8px}}
+.arcane-endless{margin-top:12px}
+.arcane-endless-stats{display:inline-block;font:800 18px ui-monospace,monospace;color:#294b39;letter-spacing:.04em;margin:0 0 10px}
 
 /* release-polish.css */
 /* Deep Cuts EDH — October quality & discoverability release */

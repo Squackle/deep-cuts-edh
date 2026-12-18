@@ -52,6 +52,11 @@ export function watchFeaturedImage(image){
  if(image.complete&&image.naturalWidth===0)failed();
  return true;
 }
+// "2026-12-04" -> "Dec 4". Dates are calendar days, so format in UTC.
+export function shortWeeklyDate(value){
+ if(!validWeeklyDate(value))return '';
+ return new Date(value+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+}
 export function newerWeeklyReport(payload,featuredDate){
  const item=payload?.report;
  if(!item||typeof item!=='object'||Array.isArray(item))return null;
@@ -73,19 +78,14 @@ export function applyWeeklyFeature(root,report,documentNode){
  const image=root.querySelector('[data-weekly-image]');
  if(!date||!name||!theme||!image)return false;
  root.setAttribute('href',report.url);
- root.setAttribute('aria-label','Read the latest weekly Commander Rescue Report: '+report.commander);
+ root.setAttribute('aria-label',"This week's rescue: "+report.commander);
  root.dataset.weeklyDate=report.date;
- date.textContent=report.date;
+ date.textContent=shortWeeklyDate(report.date);
  name.textContent=report.commander;
  theme.textContent=report.theme;
  image.alt=report.commander+' Magic card';
  watchFeaturedImage(image);
  image.src=report.image;
- const archive=documentNode.getElementById('homeLatestWeeklyText');
- if(archive){
-  archive.setAttribute('href',report.url);
-  archive.textContent='LATEST WEEKLY: '+report.commander+' ↗';
- }
  return true;
 }
 if(typeof document!=='undefined'){

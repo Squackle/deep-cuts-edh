@@ -135,4 +135,6 @@ const theme=initial.get("theme"),color=initial.get("color"),max=initial.get("max
 if(theme&&Object.hasOwn(THEMES,theme))$("mmTheme").value=theme;
 if(color&&Object.hasOwn(COLORS,color))$("mmColor").value=color;
 if(["5","15"].includes(max))$("mmBudget").value=max;
-if(seed&&/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)find(prep(),Number(seed));
+if(seed&&/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)find(prep(),Number(seed))
+// Arriving from a filter form (the homepage) shows results straight away.
+else if(theme||color||max)find(prep(),freshSeed());
