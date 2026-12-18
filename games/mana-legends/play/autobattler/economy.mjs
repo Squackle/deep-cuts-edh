@@ -243,10 +243,15 @@ export const OPPONENT_CURVE = [
 // Practice is offline, unrewarded and deliberately forgiving while learning.
 // Use the same planner, but ease in the first upgraded rival at the boss.
 // The rival recruits from the run's lineup, the same creatures the player sees.
-export function buildOpponent(seed, round, mode = 'expedition', plane = null, lineup = null) {
-  const { rng, commander } = opponentPlan(seed, round);
+// options.elite fields this round's rival with one more upgraded creature (and
+// it pays ELITE_REWARD when beaten); options.commander swaps the rival's commander (the round 7 showdown).
+export function buildOpponent(seed, round, mode = 'expedition', plane = null, lineup = null, options = {}) {
+  const plan = opponentPlan(seed, round);
+  const { rng } = plan;
+  const commander = isCommander(options.commander) ? options.commander : plan.commander;
   const boss = round >= BOSS_ROUND;
-  const difficulty = mode === 'practice' ? Math.max(1, Math.floor(round / 2)) : round;
+  const elite = options.elite === true && ELITE_ROUNDS.includes(round);
+  const difficulty = (mode === 'practice' ? Math.max(1, Math.floor(round / 2)) : round);
   const curve = OPPONENT_CURVE[Math.max(1, Math.min(difficulty, OPPONENT_CURVE.length - 1))];
   const level = Math.min(MAX_LEVEL, curve.level);
   const exalted = commanderById(commander)?.passive.kind === 'exalted';
@@ -281,7 +286,7 @@ export function buildOpponent(seed, round, mode = 'expedition', plane = null, li
   }
   // Stars come from the curve: the strongest creatures are the upgraded ones.
   // On a plane that pays more mana (Zendikar), one more rival creature is upgraded.
-  const stars = curve.stars + planeRivalStars(plane, difficulty);
+  const stars = curve.stars + planeRivalStars(plane, difficulty) + (elite ? ELITE_STARS : 0);
   const order = chosen.map((card, index) => ({ card, index })).sort((a, b) => b.card.cost - a.card.cost || a.index - b.index);
   const starOf = new Map(order.slice(0, stars).map(entry => [entry.index, 2]));
   // Formation: melee in front by toughness, ranged and support behind.
@@ -306,7 +311,7 @@ export function buildOpponent(seed, round, mode = 'expedition', plane = null, li
   // Artifacts on the same schedule as a player's Cache: equipment on its
   // strongest creatures, relics on the board.
   // Practice eases the artifacts the same way it eases the creatures.
-  const artifacts = opponentArtifacts(seed, mode === 'practice' ? difficulty : round);
+  const artifacts = opponentArtifacts(seed, difficulty);
   const wearers = units.map((unit, index) => ({ unit, index, card: cardById(unit.cardId) }))
     .sort((a, b) => b.unit.star - a.unit.star || b.card.cost - a.card.cost || a.index - b.index);
   artifacts.filter(isEquipment).forEach((id, index) => { if (wearers[index]) wearers[index].unit.gear = id; });
@@ -317,9 +322,55 @@ export function buildOpponent(seed, round, mode = 'expedition', plane = null, li
   const relics = artifacts.filter(isRelic);
   if (relics.length) board.relics = relics;
   if (boss) board.boss = true;
+  if (elite) board.elite = true;
+  if (isCommander(options.commander)) board.showdown = true;
   // The rival fights on the same plane, so a combat twist helps both sides.
   if (isPlane(plane)) board.plane = plane;
   return board;
+}
+
+// ----- elite encounters and the showdown (2.17) -----
+// On rounds 4 and 6 the player may take on an elite instead: the same rival with
+// one more upgraded creature, worth extra mana if beaten. Measured with
+// tools/balance-sim.mjs --elite: the planner wins round 4 about 70% (93% against
+// the usual rival) and round 6 about 59% (78%). Round 7 is the
+// showdown: the rival who first beat you comes back (unbeaten, round 6's rival).
+export const ELITE_ROUNDS = [4, 6];
+export const ELITE_STARS = 1;
+export const ELITE_REWARD = 3;
+export const SHOWDOWN_ROUND = 7;
+
+// The commander each fight of this run faced, by round (older saves recompute it).
+function foeAt(state, round) {
+  const saved = Array.isArray(state.foes) ? state.foes[round - 1] : null;
+  return isCommander(saved) ? saved : opponentPlan(state.seed, round).commander;
+}
+export function showdownRival(state) {
+  const path = state.record?.path || '';
+  const lost = path.slice(0, SHOWDOWN_ROUND - 1).indexOf('L');
+  const round = lost >= 0 ? lost + 1 : Math.min(SHOWDOWN_ROUND - 1, Math.max(1, path.length));
+  return foeAt(state, round);
+}
+// This round's AI rival, with the showdown and an elite when chosen.
+export function roundOpponent(state, { elite = false } = {}) {
+  const options = { elite };
+  if (state.round === SHOWDOWN_ROUND) options.commander = showdownRival(state);
+  return buildOpponent(state.seed, state.round, state.mode, state.plane, state.lineup, options);
+}
+export function opponentLabelFor(board) {
+  return board?.boss ? 'Boss' : board?.elite ? 'Elite' : board?.showdown ? 'Rival' : 'AI board';
+}
+export function eliteOffered(state) {
+  return state.phase === 'shop' && ELITE_ROUNDS.includes(state.round);
+}
+// Take on (or turn down) this round's elite. Swaps out a recorded board too.
+export function chooseElite(previous, on = true) {
+  if (!eliteOffered(previous)) return fail(previous, 'No elite this round.');
+  const state = structuredClone(previous);
+  state.opponent = roundOpponent(state, { elite: on });
+  state.opponentLabel = opponentLabelFor(state.opponent);
+  state.match = { source: 'ai', id: null, seed: null };
+  return ok(state, on ? 'Elite rival: win for +' + ELITE_REWARD + ' mana.' : '');
 }
 
 export function freshRun(seed) {
@@ -545,8 +596,10 @@ export function incomePreview(state, won) {
   const plane = planeIncome(state.plane);
   const streak = streakOf(state.record?.path);
   const run = streakBonus(streak.length);
-  return { base, win, interest, treasure, loot, relics, plane, streak: run, streakKind: run ? streak.kind : null, streakLength: run ? streak.length : 0,
-    total: base + win + interest + treasure + loot + relics + plane + run };
+  // Beating an elite pays extra.
+  const elite = won && state.opponent?.elite ? ELITE_REWARD : 0;
+  return { base, win, interest, treasure, loot, relics, plane, elite, streak: run, streakKind: run ? streak.kind : null, streakLength: run ? streak.length : 0,
+    total: base + win + interest + treasure + loot + relics + plane + elite + run };
 }
 
 export function sell(previous, instanceId) {
@@ -675,6 +728,10 @@ export function fight(previous) {
   state.career.bestRound = Math.max(state.career.bestRound || 0, state.round);
   state.record ||= { wins: 0, losses: 0, path: '' };
   state.record.path = (state.record.path || '') + (result.winner === 'A' ? 'W' : 'L');
+  const foes = Array.isArray(state.foes) ? state.foes.slice(0, state.round - 1) : [];
+  while (foes.length < state.round - 1) foes.push(null);
+  foes.push(isCommander(boardB.commander) ? boardB.commander : null);
+  state.foes = foes;
   // An expedition is exactly eight fights. Round 8 is the boss: beat it to win
   // the run. Losing it, or running out of life earlier, ends the run.
   const last = state.round >= ECONOMY.roundsToWin;
@@ -709,8 +766,8 @@ export function nextRound(previous) {
   const keep = state.shopLocked && state.shop.some(offer => offer.cardId && !offer.sold);
   state.shopLocked = false;
   if (!keep) rollShop(state);
-  state.opponent = buildOpponent(state.seed, state.round, state.mode, state.plane, state.lineup);
-  state.opponentLabel = state.opponent.boss ? 'Boss' : 'AI board';
+  state.opponent = roundOpponent(state);
+  state.opponentLabel = opponentLabelFor(state.opponent);
   state.match = { source: 'ai', id: null, seed: null };
   openCache(state);
   openEvolution(state);
@@ -720,6 +777,7 @@ export function nextRound(previous) {
   if (pay.treasure) parts.push(pay.treasure + ' from Korvold');
   if (pay.loot) parts.push(pay.loot + ' from Treasure');
   if (pay.relics) parts.push(pay.relics + ' from Sol Ring');
+  if (pay.elite) parts.push(pay.elite + ' for the elite');
   if (pay.plane) parts.push(pay.plane + ' from ' + planeById(state.plane).name);
   if (pay.streak) parts.push(pay.streak + ' for a ' + pay.streakLength + '-' + (pay.streakKind === 'win' ? 'win' : 'loss') + ' streak');
   const notice = (won ? 'You won the fight. ' : 'You lost ' + lifeLoss + ' life. ') + '+' + pay.total + ' mana (' + parts.join(', ') + ')' + (keep ? '. Shop kept.' : '.');
@@ -742,8 +800,8 @@ export function applyOpponent(previous, offer) {
 // Swap a recorded opponent for this round's AI board (used when a recorded board cannot be fought).
 export function useAiOpponent(previous) {
   const state = structuredClone(previous);
-  state.opponent = buildOpponent(state.seed, state.round, state.mode, state.plane, state.lineup);
-  state.opponentLabel = state.opponent.boss ? 'Boss' : 'AI board';
+  state.opponent = roundOpponent(state);
+  state.opponentLabel = opponentLabelFor(state.opponent);
   state.match = { source: 'ai', id: null, seed: null };
   return state;
 }

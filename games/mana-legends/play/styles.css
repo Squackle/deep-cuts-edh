@@ -103,6 +103,10 @@ main { position: fixed; inset: 0; outline: none; }
 .round-pips i.loss { background: var(--red); }
 .round-pips i.now { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
 .round-pips i.boss { width: 16px; }
+/* Round map: an elite may be fought (4, 6); the rematch (7). */
+.round-pips i.elite { box-shadow: inset 0 0 0 1px #ff9a3c; }
+.round-pips i.rival { box-shadow: inset 0 0 0 1px #c9a7ff; }
+.round-pips i.now.elite, .round-pips i.now.rival { box-shadow: 0 0 6px var(--gold); }
 .hud-stat { padding: 6px 12px; border-radius: 12px; background: #0b141cd0; border: 1px solid #fff2; font-weight: 800; white-space: nowrap; font-size: 15px; }
 .hud-stat.life { color: #ffd6cc; margin-left: auto; }
 .hud-stat.life::before { content: '♥ '; color: #ff6a6a; }
@@ -199,6 +203,12 @@ body.dragging .shop-row .sell-hint { display: block; }
 .role-icon { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 13px; background: #0b141ce0; border: 1px solid #fff4; color: var(--gold); }
 .fight-box { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 150px; }
 .fight-box .primary { flex: 1; font-size: 1.3rem; }
+/* Elite toggle (rounds 4 and 6): flame and the extra mana; lit when chosen. */
+.elite-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-height: 30px; padding: 2px 8px; border-radius: 10px; border: 2px solid #ff9a3c80; background: #2a1608d0; color: #ffcf9a; font-weight: 800; cursor: pointer; }
+.elite-toggle .icon { width: 16px; height: 16px; }
+.elite-toggle.on { border-color: #ffd27a; background: linear-gradient(#ff9a3c, #c2461a); color: #fff; box-shadow: 0 0 10px #ff9a3c90; }
+.board-label.tag-elite { color: #ffcf9a; border-color: #ff9a3c; }
+.board-label.tag-rematch { color: #e2d2ff; border-color: #9d7ae0; }
 .fight-hint { font-size: 11px; color: var(--muted); text-align: center; }
 .mana-line { font-size: 12px; text-align: center; color: var(--muted); }
 .mana-line b { color: #cfe9ff; }
@@ -436,6 +446,7 @@ body.after .tray { display: none; }
   .offer .hint { top: 5px; left: 25px; right: 23px; font-size: 8px; padding: 2px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; }
   .offer-about { width: 22px; height: 22px; font-size: 11px; }
   .fight-box { width: 100px; gap: 3px; }
+  .elite-toggle { min-height: 24px; padding: 1px 6px; }
   .fight-box .primary { font-size: 1rem; min-height: 0; padding: 4px 8px; }
   .fight-hint, .mana-line { font-size: 10px; }
   .results-card { padding: 10px 12px; gap: 6px; width: min(700px, 100%); }
