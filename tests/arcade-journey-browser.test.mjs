@@ -73,7 +73,7 @@ test("Arcade keeps compact resume navigation and truthful device-only progress o
     const util=page.locator(".arcade-hero-utility");
     assert.match(await util.innerText(),/Fresh puzzles daily/);
     assert.match(await util.innerText(),/How it works/);
-    assert.match(await page.locator(".arcade-hero-deck").innerText(),/Pick your next case/);
+    assert.match(await page.locator(".arcade-hero-deck").innerText(),/Four daily puzzles and six longer games/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Hero overflow at "+width);
     assert.equal(await back.getAttribute("href"),"/games/cold-case?practice="+seed);
     await back.click();
