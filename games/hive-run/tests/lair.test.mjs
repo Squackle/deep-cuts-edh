@@ -94,7 +94,7 @@ test("Lair flash draws pixel telegraphs and honors reduced motion",()=>{
  assert.ok(count>8);
 });
 test("Dominion public page offers five accessible boss buttons and clear unranked status",()=>{
- const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
  const js=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
  const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
  assert.match(html,/value="practice"/);
@@ -106,5 +106,5 @@ test("Dominion public page offers five accessible boss buttons and clear unranke
  assert.match(js,/showBossBriefing\(\)/);
  assert.match(js,/RETRY BOSS/);
  assert.match(css,/\.lair-choices/);
- assert.match(html,/2\.0 · DOMINION/);
+ assert.match(readFileSync(new URL("../index.html",import.meta.url),"utf8"),/2\.0 · DOMINION/);
 });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {onRequestGet} from "../functions/api/hive-profile.js";
 const css=readFileSync(new URL("../games/hive-run/styles.css",import.meta.url),"utf8");
-const html=readFileSync(new URL("../games/hive-run/index.html",import.meta.url),"utf8");
+const html=readFileSync(new URL("../games/hive-run/play/index.html",import.meta.url),"utf8");
 const game=readFileSync(new URL("../games/hive-run/src/main.js",import.meta.url),"utf8");
 const wf=readFileSync(new URL("../.github/workflows/site-quality.yml",import.meta.url),"utf8");
 test("Game Only hides page instructions but retains return-home link and boss overlay",()=>{

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="robots" content="noindex, nofollow">
+ <meta name="theme-color" content="#101e17">
+ <meta name="description" content="Hive Run 2.0 — Dominion. Play free Predator Hunt with five bosses and seven-segment trapping, or grow your swarm in Brood Trail. Earn two epic endings and compete on verified arcade leaderboards.">
+ <title>HIVE RUN 2.0 — Dominion | Deep Cuts EDH</title>
+ <link rel="canonical" href="https://deep-cuts-edh.pages.dev/games/hive-run/">
+ <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="../styles.css">
+ <script type="module" src="../src/main.js"></script>
+</head>
+<body>
+ <a class="skip-link" href="#game">Skip to game</a>
+ <main>
+  <div class="game-layout">
+   <section class="arcade-frame" id="game" aria-label="Playable arcade game">
+    <div class="cabinet-top"><span id="biomeLabel">◈ THE HATCHERY</span><div class="cabinet-top-right"><a class="arcade-home-link" href="/games" target="_top" aria-label="Back to the Arcade">← ARCADE</a><span id="soundStatus">AUDIO OFF</span><button id="fullscreenButton" class="game-only-button" type="button" aria-pressed="false" aria-label="Expand to Game Only fullscreen mode" title="Play without page scrolling">⛶ GAME ONLY</button></div></div>
+    <div class="hud" aria-label="Game scores">
+     <div><span class="hud-label">SCORE</span><strong id="score" aria-live="off">000000</strong></div>
+     <div><span class="hud-label">SESSION BEST</span><strong class="gold" id="best">000000</strong></div>
+     <div><span class="hud-label">EVOLUTION</span><strong id="stage">01</strong></div>
+    </div>
+    <div id="encounterHud" class="encounter-hud" aria-live="off" hidden>
+      <div id="encounterBanner" class="encounter-banner" hidden></div>
+      <div id="encounterBadge" class="encounter-badge"><span id="encounterName"></span><small id="encounterPhase"></small></div>
+      <div id="abilityPanel" class="ability-panel" role="status" aria-live="off" aria-label="Miniboss ability charge" hidden>
+       <canvas id="abilityIcon" width="64" height="64" aria-hidden="true"></canvas>
+       <small id="abilityStatus">CHARGING</small>
+      </div>
+     </div>
+    <div class="arena" id="arena">
+     <canvas id="gameCanvas" width="360" height="440" tabindex="0" aria-label="Hive Run game board. Swipe to turn on mobile, or use arrow keys or WASD on a keyboard."></canvas>
+     <div id="gameOverlay" class="game-overlay">
+       <div class="overlay-content">
+        <div class="pixel-symbol" aria-hidden="true">◆ ◈ ◆</div>
+        <h2 id="overlayTitle">READY TO SWARM?</h2>
+        <p id="overlayDescription">Trap wandering Skitters and predictable Runners first. You get one free dodge against ordinary prey, but bosses remain dangerous. Captures unlock evolutions.</p>
+        <div id="modeMenu" class="mode-menu">
+         <label for="gameMode">CHOOSE YOUR PATH</label>
+         <select id="gameMode"><option value="hunt">PREDATOR HUNT</option><option value="classic">BROOD TRAIL · CLASSIC SNAKE</option></select>
+         <label for="gameChallenge" id="gameChallengeLabel">EXPEDITION</label>
+         <select id="gameChallenge"><option value="arcade">ARCADE · NEW SEED EACH RUN</option><option value="practice">THE LAIR · BOSS PRACTICE</option></select>
+<div class="lair-picker" id="lairPicker" hidden aria-label="Choose a boss to practice">
+  <strong class="lair-label">◈ SELECT YOUR PREY</strong>
+  <div class="lair-choices" role="group" aria-label="Boss selection">
+   <button type="button" class="lair-choice" data-lair-boss="stalker" aria-pressed="true"><strong>BURROW STALKER</strong><small>DASH · 2 CAPTURES</small></button>
+   <button type="button" class="lair-choice" data-lair-boss="warden" aria-pressed="false"><strong>HATCHERY WARDEN</strong><small>SEAL · 3 CAPTURES</small></button>
+   <button type="button" class="lair-choice" data-lair-boss="weaver" aria-pressed="false"><strong>TUNNEL WEAVER</strong><small>WEBS · 2 CAPTURES</small></button>
+   <button type="button" class="lair-choice" data-lair-boss="guardian" aria-pressed="false"><strong>RIFT GUARDIAN</strong><small>RIFTS · 3 CAPTURES</small></button>
+   <button type="button" class="lair-choice" data-lair-boss="broodmother" aria-pressed="false"><strong>BROODMOTHER</strong><small>EGG BLOOM · 3 CAPTURES</small></button>
+  </div>
+  <p class="lair-selection-info" id="lairTip" aria-live="polite">Watch the marked exit. Two captures to win.</p>
+  <p class="lair-disclaimer">UNRANKED · REPEATABLE PRACTICE · INSTANT RETRY · NO PUBLIC SCORES</p>
+ </div>
+        </div>
+        <button id="primaryButton" class="primary-button" type="button">START HUNT ▶</button>
+        <a id="submitShortcut" class="submit-shortcut" href="#submissionPanel" hidden>↓ SUBMIT YOUR SCORE TO THE LEADERBOARD</a>
+       </div>
+     </div>
+     <div id="bossBriefing" class="boss-briefing" role="dialog" aria-modal="true" aria-labelledby="bossBriefingName" aria-describedby="bossBriefingTips" hidden>
+      <article class="boss-dossier">
+       <div class="boss-dossier-eyebrow"><span>◈ FIELD DOSSIER / ENCOUNTER DETECTED</span><span id="bossBriefingRank">MINIBOSS</span></div>
+       <div class="boss-dossier-heading">
+        <canvas id="bossBriefingIcon" width="64" height="64" aria-hidden="true"></canvas>
+        <div class="boss-dossier-nameplate">
+         <p id="bossBriefingTag">SUBTERRANEAN PREDATOR</p>
+         <h2 id="bossBriefingName">BURROW STALKER</h2>
+         <strong id="bossBriefingTitle">THE AMBUSH BELOW</strong>
+        </div>
+       </div>
+       <p id="bossBriefingPhases" class="boss-dossier-phases">2 CAPTURES TO DEFEAT</p>
+       <section class="boss-dossier-section" aria-label="Boss mechanics">
+        <h3><span class="boss-dossier-diamond" aria-hidden="true">◆</span> THREAT PROFILE</h3>
+        <ul id="bossBriefingMechanics"></ul>
+       </section>
+       <section class="boss-dossier-survival" aria-label="Survival tip">
+        <h3><span class="boss-dossier-diamond" aria-hidden="true">◇</span> SURVIVAL NOTES</h3>
+        <p id="bossBriefingTips"></p>
+       </section>
+       <button id="bossBriefingResume" type="button">BEGIN ENCOUNTER <span aria-hidden="true">▶</span></button>
+       <p class="boss-dossier-footer">THE HIVE IS PAUSED · 3-SECOND REGROUP AFTER RESUME</p>
+      </article>
+     </div>
+     <div id="bossCountdown" class="boss-countdown" role="status" aria-live="polite" aria-label="Encounter countdown" tabindex="-1" hidden>
+      <div class="boss-countdown-inner">
+       <p class="boss-countdown-kicker">◈ THE HIVE STIRS ◈</p>
+       <span id="bossCountdownNumber" aria-label="Seconds until movement resumes">3</span>
+       <p>PREPARE YOUR SWARM</p>
+      </div>
+     </div>
+     <div id="mutationResume" class="mutation-resume" role="status" aria-live="polite" hidden><div class="mutation-resume-inner"><strong>INSTINCT READY</strong><span>SWIPE OR PRESS A MOVEMENT KEY TO RESUME</span><small>SWIPE ON THE ARENA · ARROWS OR WASD</small></div></div>
+     <div id="mutationOverlay" class="mutation-overlay" role="dialog" aria-modal="true" aria-labelledby="mutationTitle" aria-describedby="mutationIntro" hidden>
+       <div class="mutation-modal">
+         <div class="mutation-eyebrow">◈ THE HIVE IS EVOLVING ◈</div>
+         <h2 id="mutationTitle">CHOOSE A MUTATION</h2>
+         <p id="mutationIntro">Select one of three adaptations. Your choice changes how the entire swarm survives.</p>
+         <div id="mutationChoices" class="mutation-choices"></div>
+         <p class="mutation-hint">TAP TO SELECT · KEYBOARD 1 / 2 / 3 · MOVEMENT KEYS IGNORE THIS MENU</p>
+       </div>
+     </div>
+    </div>
+    <div class="dev-diagnostics" id="devDiagnostics" hidden><details><summary>DEVELOPER DIAGNOSTICS</summary>
+<div class="evolution-hud" aria-label="Mutation status">
+      <div class="evolution-summary"><span>EVOLUTION PROGRESS <strong id="evoCountdown">0 / 5 EV</strong></span><span id="evoCount">0 EVOLUTIONS</span></div>
+      <div id="mutationInventory" class="mutation-inventory" aria-label="Owned mutations and active effects"><span class="mutation-none">NO MUTATIONS YET</span></div>
+      <p id="lastEvolution" class="last-evolution">FIVE COLORS · FIVE POWERS</p>
+    </div>
+    <div class="hunt-hud"><span><span id="collectionLabel">CAPTURES</span> <strong id="killCount">00</strong></span><span><span id="populationLabel">PREY ON BOARD</span> <strong id="enemyCount">01</strong></span></div>
+    <div class="player-aids" id="playerAids" aria-label="Predator Hunt beginner assistance"><span id="mercyStatus">◆ INSTINCT READY · 1 FREE PREY DODGE</span><span id="trapHelp">◇ AMBER = LIMITED ESCAPES</span></div>
+    <div class="cabinet-bottom"><span id="progress">NEXT MUTATION IN 5 ENERGY</span><span id="stateLabel">AWAITING PLAYER</span></div>
+    <p id="rankedNotice" class="ranked-notice">START A HUNT TO GET A RANKED SEED</p>
+    </details></div>
+     <div class="game-actions">
+     <button id="wardButton" type="button" hidden aria-label="Place Hatchling Ward at your current position; cost one White shield and one Green bonus-energy charge">Q · PLACE HATCHLING WARD</button>
+     <button id="pauseButton" type="button" disabled>Ⅱ PAUSE</button>
+     <button id="restartButton" type="button">↺ RESTART</button>
+     <button id="soundButton" type="button" aria-pressed="false" aria-label="Toggle game sound effects">♪ SOUND OFF</button>
+     <button id="musicButton" type="button" aria-pressed="false" aria-label="Toggle Hatchery chiptune music">♫ MUSIC OFF</button>
+    </div>
+    <p class="cabinet-help">SWIPE TO TURN · KEYBOARD: ↑ ↓ ← → / WASD <span aria-hidden="true">·</span> TURN HIGHLIGHTS APPEAR INSTANTLY</p>
+    <p class="sr-only" id="gameAnnouncement" role="status" aria-live="polite"></p>
+   </section>
+   <aside class="mission" aria-label="Hive Run leaderboard and field guide">
+     <section class="lair-practice-aside" id="lairPracticeInfo" hidden aria-labelledby="lairPracticeTitle"><span>◈ HIVE RUN / UNRANKED</span><h3 id="lairPracticeTitle">THE LAIR</h3><p>Challenge one boss at a time with your starting Brood Instinct rescue. Your first boss or hatchling contact is forgiven; the next is deadly. Train your traps, learn ability warnings, and retry as often as you like.</p><p>Practice cannot submit or modify public high scores.</p></section>
+      <section class="leaderboard-panel" id="leaderboard" aria-labelledby="leaderboardTitle">
+     <div class="board-heading"><span>FIELD NETWORK / HIVE RUN</span><button type="button" id="leaderboardRefresh">↻ REFRESH</button></div>
+     <div class="personal-record" id="personalRecord" aria-label="Your personal best score" aria-live="polite">
+      <span class="personal-record-label" id="personalRecordContext">YOUR PERSONAL BEST</span>
+      <div class="personal-record-line"><strong id="personalRecordScore">000000</strong><span id="personalRecordRank">NOT RANKED</span></div>
+      <div class="personal-record-identity" id="personalRecordIdentity">Your personal best for this expedition will appear here.</div>
+     </div>
+     <h3 id="leaderboardTitle">HIVE <em>HIGH SCORES.</em></h3>
+     <div class="field-network-bridge" id="gameProfileBridge" aria-live="polite" hidden>
+      <div><strong id="gameProfileTitle">LINK YOUR FIELD NETWORK PROFILE</strong><p id="gameProfileExplanation">To display verified Hive Run records on your profile, sign in and remember this device before starting a ranked run.</p></div>
+      <a id="gameSignInLink" href="/community.html#account" target="_top">SIGN IN / CREATE PROFILE ↗</a>
+     </div>
+     <p id="leaderboardStatus" class="board-caption">LOADING TOP TEN...</p>
+     <div class="board-table" role="group" aria-label="Hive Run top ten high scores">
+      <div class="board-column-headings" aria-hidden="true"><span>RANK</span><span>INITIALS</span><span>SCORE</span></div>
+      <div id="leaderboardEntries" class="board-entries" aria-live="polite"></div>
+     </div>
+     <div id="submissionPanel" class="submission-panel" hidden>
+      <strong>ENTER THE HIGH-SCORE BOARD</strong>
+      <p id="finalRunSummary"></p>
+      <p class="submit-explanation"></p>
+      <form id="leaderboardForm">
+       <label for="playerAlias">ENTER YOUR INITIALS · 3 CHARACTERS</label>
+       <input id="playerAlias" class="arcade-initials-input" name="alias" type="text" inputmode="text" minlength="3" maxlength="3" pattern="[A-Za-z0-9]{3}" placeholder="AAA" autocapitalize="characters" autocomplete="off" spellcheck="false" required aria-describedby="arcadeInitialsTip profileNotice">
+       <small id="arcadeInitialsTip">Exactly three letters or numbers, like an old-school arcade high-score screen.</small>
+       <small id="profileNotice">Signed-in scores automatically link to your verified Field Network profile. Guests can enter initials without a profile link.</small>
+       <button type="submit" id="submitScoreButton">FILE HIGH SCORE ↗</button>
+      </form>
+      <p id="scoreSubmitStatus" role="status" aria-live="polite"></p>
+     </div>
+     <p class="board-integrity">Permanent Arcade standings retain verified records from older rule versions, marked OLD. Three-character initials identify each arcade entry. Only a signed-in Field Network session can attach a verified profile link; guest entries remain unlinked. The server replays every submitted score.</p>
+    </section>
+    <details class="mutation-guide" id="fieldGuide"><summary>FIELD GUIDE · HOW TO PLAY &amp; ENCOUNTERS</summary>
+<p><strong>PREDATOR HUNT:</strong> Start with seven swarm segments and trap prey to earn score and evolution energy without permanently growing longer. Your first ordinary-prey collision is forgiven; early enemies move more slowly. Defeat all five bosses, ending with the Broodmother at evolution 12. A genuine third Broodmother capture ends your run in victory.</p>
+<p><strong>BROOD TRAIL:</strong> Classic Snake. Swipe or use arrow keys / WASD, collect brood orbs and grow until you truly fill the playable arena to earn HIVE COMPLETE! There are no enemies or bosses. A 6,000-step expedition limit is not a perfect-clear victory.</p>
+<p><strong>EVOLUTIONS:</strong> Ordinary captures earn 3 energy and Brood Trail orbs earn 1. At 5 energy, choose with 1 / 2 / 3 or tap a card. Movement keys never choose a mutation. White gives shields, Blue slows movement, Black temporarily molts, Red increases speed and points, and Green gives extra growth in Brood Trail or bonus evolution energy in Predator Hunt. White + Green can place a Hatchling Ward with Q or the on-screen button.</p>
+<p><strong>ENCOUNTERS:</strong> Evolution 2: Burrow Stalker dashes after a warning. Evolution 4: Hatchery Warden seals tiles. Evolution 6: Tunnel Weaver lays stunning webs. Evolution 8: Rift Guardian creates ruptures. Evolution 12: Broodmother lays eggs that hatch into pursuing spiders. Bosses have distinct cooldowns shown by the ochre charge ring. Lair lets you practice each boss without affecting the leaderboard.</p>
+<p><strong>ENVIRONMENTS:</strong> The background changes after evolutions 4, 8 and 12. Dashed tiles warn before hazards become solid. Boss briefings pause the game, then begin with a three-second countdown.</p>
+<p><strong>EXPEDITIONS:</strong> Arcade is the permanent ranked competition with a fresh seed each run. Predator Hunt also offers unranked boss practice. Signed-in Field Network profiles can submit server-verified Arcade scores.</p>
+</details>
+    </aside>
+  </div>
+ </main>
+<!-- Real earned victories only: these visuals have NO link to unranked Director Mode. -->
+<section id="victoryOverlay" class="dominion-victory" role="dialog" aria-modal="true"
+ aria-labelledby="victoryHeading" aria-describedby="victoryStory" hidden>
+ <div class="dominion-victory-art dominion-victory-hunt-art" aria-hidden="true">
+  <img id="victoryHuntDesktop" class="dominion-desktop-poster" alt="">
+  <img id="victoryHuntMobile" class="dominion-mobile-poster" alt="">
+ </div>
+ <div class="dominion-victory-art dominion-victory-trail-art" aria-hidden="true">
+  <canvas id="victoryTrailCanvas" width="360" height="640"></canvas>
+ </div>
+ <div class="dominion-victory-narrative">
+  <p class="dominion-victory-eyebrow" id="victoryEyebrow">◈ VICTORY ◈</p>
+  <h2 id="victoryHeading">HIVE COMPLETE!</h2>
+  <p id="victoryStory">Every last tile belongs to your brood.</p>
+ </div>
+ <div class="dominion-victory-panel">
+  <div class="dominion-victory-scoreboard" aria-label="Final run summary">
+   <div><span>SCORE</span><strong id="victoryScore">000000</strong></div>
+   <div><span id="victoryCountLabel">CAPTURES</span><strong id="victoryCount">00</strong></div>
+   <div><span>EVOLUTIONS</span><strong id="victoryEvolutions">00</strong></div>
+  </div>
+  <div class="dominion-victory-actions">
+   <button id="victorySubmitScore" type="button" hidden>★ FILE VERIFIED SCORE</button>
+   <button id="victoryPlayAgain" type="button">↻ PLAY AGAIN</button>
+   <button id="victoryReturn" type="button">↩ RETURN TO ARCADE</button>
+  </div>
+  <button class="dominion-victory-rewatch" id="victoryRewatch" type="button">✦ WATCH CELEBRATION AGAIN</button>
+ </div>
+</section>
+
+</body>
+</html>

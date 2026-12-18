@@ -6,7 +6,7 @@ test("Hive Run imports its startup dependencies, including Game Only, before ini
  assert.match(main,/import\s*\{\s*createGameOnlyMode\s*\}\s*from\s*["']\.\/game-only\.js["']/);
  assert.match(main,/const gameOnly=createGameOnlyMode\(/);
  for(const id of ["primaryButton","gameMode","gameChallenge","restartButton","pauseButton","bossBriefingResume"]){
-  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+  const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
   assert.ok(html.includes('id="'+id+'"'),"Missing interactive element: "+id);
  }
 });

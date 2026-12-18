@@ -7,16 +7,19 @@ import {RULES_VERSION} from "../games/hive-run/src/engine.js";
 import {API_URL,profileLink} from "../games/hive-run/src/integration.js";
 
 test("main-site game route and all first-party assets are present",()=>{
- const html=readFileSync(new URL("../games/hive-run/index.html",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../games/hive-run/play/index.html",import.meta.url),"utf8");
  const hub=readFileSync(new URL("../games.html",import.meta.url),"utf8");
  const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  const atlas=new URL("../games/hive-run/assets/backgrounds/hive-run-atlas.webp",import.meta.url);
  assert.ok(existsSync(atlas));
- assert.match(html,/id="gameSignInLink" href="\/community\.html#account"/);
+ assert.match(html,/id="gameSignInLink" href="\/community\.html#account" target="_top"/);
  assert.match(html,/id="gameProfileBridge"[^>]*hidden/);
- assert.match(html,/<header class="lab-header" data-profile-header>/);
- assert.match(html,/href="\/header-profile\.css"/);
- assert.match(html,/src="\/header-profile\.js"/);
+ const shell=readFileSync(new URL("../games/hive-run/index.html",import.meta.url),"utf8");
+ assert.match(shell,/<header class="site-header">/);
+ assert.match(shell,/href="\/header-profile\.css"/);
+ assert.match(shell,/src="\/header-profile\.js"/);
+ assert.match(shell,/<iframe title="Hive Run game" src="\/games\/hive-run\/play\/" allow="fullscreen; autoplay" allowfullscreen/);
+ assert.doesNotMatch(html,/lab-header/);
  assert.doesNotMatch(html,/id="gameProfileLink"/);
  const headerJs=readFileSync(new URL("../header-profile.js",import.meta.url),"utf8");
  assert.match(headerJs,/\.lab-header\[data-profile-header\]/);

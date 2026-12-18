@@ -198,6 +198,35 @@
   Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
   X-Robots-Tag: noindex, nofollow
 
+# Internal Hive Run play document only; public Arcade wrapper remains unframeable.
+/games/hive-run/play/
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/games/hive-run/play/index.html
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/games/hive-run/play
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/games/hive-run/play/index
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex, nofollow
+
 # Internal Mana Legends play document only; public Arcade wrapper remains unframeable.
 /games/mana-legends/play/
   ! X-Frame-Options

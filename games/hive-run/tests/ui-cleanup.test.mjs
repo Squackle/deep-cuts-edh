@@ -1,9 +1,9 @@
 import test from "node:test";import assert from "node:assert/strict";import{readFileSync}from"node:fs";
-const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
 const css=readFileSync(new URL("../styles.css",import.meta.url),"utf8");
 const main=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
 test("main arcade has clear home navigation even in Game Only",()=>{
- assert.match(html,/class="arcade-home-link" href="\/" aria-label="Return to Deep Cuts EDH home page"/);
+ assert.match(html,/class="arcade-home-link" href="\/games" target="_top" aria-label="Back to the Arcade"/);
  assert.match(css,/body\.game-only \.arcade-home-link/);
  assert.match(html,/id="leaderboardEntries"/);
  assert.match(html,/id="submissionPanel"/);
