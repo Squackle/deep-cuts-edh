@@ -40,6 +40,11 @@ const cues = {
   // (the app raises the pitch each step); a kill chain rings louder each kill.
   crit: { notes: [1568, 2093], wave: 'square', len: .06, level: .028, gap: .025, noise: .06, band: 'highpass', cutoff: 4000, noiseLevel: .04, thump: { from: 220, to: 90, len: .09, level: .05 }, min: 70 },
   combo: { notes: [1047], wave: 'triangle', len: .12, level: .03, shimmer: [2093], min: 55 },
+  // 2.15: a shield shatters, a creature comes back, a commander enters or takes a win.
+  'shield-break': { noise: .1, band: 'highpass', cutoff: 3200, noiseLevel: .06, notes: [1760, 1175], wave: 'triangle', len: .08, level: .025, gap: .03, shimmer: [2637, 3520], min: 90 },
+  revive: { notes: [392, 523, 784], wave: 'sine', len: .22, level: .035, gap: .07, slide: 1.05, shimmer: [1568], min: 150 },
+  entrance: { notes: [196, 294], wave: 'triangle', len: .2, level: .03, gap: .05, noise: .18, band: 'bandpass', cutoff: 500, sweep: 2000, noiseLevel: .025, min: 200 },
+  'commander-win': { notes: [523, 784, 1047], wave: 'triangle', len: .24, level: .04, gap: .08, shimmer: [2093, 2637], min: 400 },
   chain: { notes: [659, 988, 1319], wave: 'triangle', len: .16, level: .05, gap: .045, thump: { from: 140, to: 60, len: .18, level: .06 }, shimmer: [2637], min: 120 },
 };
 

@@ -1661,6 +1661,7 @@ function play(result, fresh) {
     speed: () => state.settings.speed || 1,
     onTick: updateMeters,
     onSpell: event => { spellBanner(event); sound.play('spell'); },
+    onCue: key => { if (!skipping) sound.play(key); },
     onStrike(strike) {
       if (strike.phase === 'cast') sound.play('spell');
       else { sound.play(strike.to === 'A' ? 'defeat-hit' : 'shot'); if (strike.to === 'A' && lifeShown !== null) lifeStruck(strike.amount); }
