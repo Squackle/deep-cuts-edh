@@ -5,6 +5,7 @@ import { ECONOMY } from '../autobattler/roster.mjs';
 import * as THREE from '../vendor/three.mjs';
 import { Kit, prim, blueprintFor, instantiate, disposeRig, flashRig, pose, prepareFigure, setRigOpacity, toonRamp, muzzle } from './figures.mjs';
 import { arenaById, buildArena, makeAnimated } from './environments.mjs';
+import { AMBIENT, ambientAt } from './arena-list.mjs';
 import { makeGate } from './gate.mjs';
 import { ARTIFACT_LOOK, artifactBlueprint } from './artifact-models.mjs';
 import { STAR_METAL, abilityCue, placeCastLabel } from './cues.mjs';
@@ -12,6 +13,7 @@ import { paintMaterial } from './paint.mjs';
 import { installBoardMergeBadgeHider, pairedUnitIds } from './board-badge.mjs';
 import { makeBatch, makeSpriteBatch } from './batch.mjs';
 import { LITE_STEPS, frameAction, makeFrameGovernor, makeLru, makeSampleRing, shadowDue } from './perf.mjs';
+import { entranceTimes, flourishFor, lungeOffset, riseOffset, shieldStage } from './flourish.mjs';
 import { FEEL, deathSquash, flashOn, hitStopFor, numberBoost, numberPop, particles, shakeAmount, shardColors } from '../autobattler/feel.mjs';
 
 // Figure portraits outlive one stage (a new stage is built when settings change).
@@ -395,8 +397,9 @@ export function makeArena(canvas, options = {}) {
     scene.add(group);
     const live = makeAnimated(scene, built.animated, toon, high);
     // Ambient life: pollen, wisps or rising motes.
-    const ambient = new Particles(scene, 60, def.ambient === 'pollen' ? .12 : .2, dot);
-    const seeds = Array.from({ length: def.ambient === 'pollen' ? 40 : 28 }, (_, i) => ({ x: (Math.random() * 2 - 1) * (HALF.x + 3), y: .3 + Math.random() * 3, z: (Math.random() * 2 - 1) * (HALF.z + 2.5), p: i * 1.7 }));
+    const look = AMBIENT[def.ambient] || AMBIENT.pollen;
+    const ambient = new Particles(scene, 60, look.size, dot);
+    const seeds = Array.from({ length: look.count }, (_, i) => ({ x: (Math.random() * 2 - 1) * (HALF.x + 3), y: .3 + Math.random() * 3, z: (Math.random() * 2 - 1) * (HALF.z + 2.5), p: i * 1.7 }));
     lightFor(showcase ? 'studio' : def);
     scene.fog = new THREE.Fog(def.fog, def.fogNear + 14, def.fogFar + 14);
     fogFor(def);
@@ -460,20 +463,20 @@ export function makeArena(canvas, options = {}) {
       dirty = true;
     }
   }
-  const AMBIENT_COLOR = { pollen: '#fff4c0', wisps: '#b8ffb0', motes: '#ffd88a' };
+  const ambientSpot = [0, 0, 0, 0];
   // Each seed keeps one particle object, refilled in place every frame.
   function ambientUpdate(t) {
     if (!env) return;
     const p = env.ambient;
     p.items.length = 0;
     if (!lowFx()) {
-      const c = burstColor(AMBIENT_COLOR[env.def.ambient]);
+      const kind = env.def.ambient;
+      const c = burstColor((AMBIENT[kind] || AMBIENT.pollen).color);
       for (const s of env.seeds) {
-        const blink = env.def.ambient === 'wisps' ? Math.max(0, Math.sin(t * 1.3 + s.p)) : .7;
-        const rise = env.def.ambient === 'motes' ? (t * .25 + s.p) % 3.5 : 0;
+        const [x, y, z, glow] = ambientAt(kind, s, t, ambientSpot);
         const mote = s.mote ||= { vx: 0, vy: 0, vz: 0, life: 2, g: 0 };
-        mote.x = s.x + Math.sin(t * .4 + s.p) * .8; mote.y = s.y + Math.sin(t * .7 + s.p) * .3 + rise; mote.z = s.z + Math.cos(t * .3 + s.p) * .6;
-        mote.age = 2 - 2 * blink * .9; mote.c = c;
+        mote.x = x; mote.y = y; mote.z = z;
+        mote.age = 2 - 2 * glow * .9; mote.c = c;
         p.items.push(mote);
       }
     }
@@ -559,6 +562,8 @@ export function makeArena(canvas, options = {}) {
     // 2.12). Opaque, so it is scaled to nothing below instead of faded.
     Object.assign(new THREE.Mesh(warmGeo, new THREE.MeshBasicMaterial()), { name: 'warm-opaque' }),
     new THREE.Mesh(warmGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })),
+    // A textured basic mesh: shield bubbles carry their crack pattern (2.15).
+    new THREE.Mesh(warmGeo, new THREE.MeshBasicMaterial({ map: crackMap(0), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })),
   ];
   for (const object of warm) {
     if (object.name === 'warm-opaque') object.scale.setScalar(0);
@@ -696,7 +701,7 @@ export function makeArena(canvas, options = {}) {
     const height = rig.dims.height * scale + .18;
     bar.position.y = height;
     holder.add(bar);
-    const bubble = new THREE.Mesh(bubbleGeo, new THREE.MeshBasicMaterial({ color: '#cfe8ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const bubble = new THREE.Mesh(bubbleGeo, new THREE.MeshBasicMaterial({ color: '#cfe8ff', map: crackMap(0), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     bubble.position.y = rig.dims.height * scale * .5;
     bubble.scale.set(scale * 1.1, scale * 1.2, scale * 1.1);
     bubble.visible = false;
@@ -731,7 +736,7 @@ export function makeArena(canvas, options = {}) {
       hp: unit.hp, maxHp: unit.maxHp || unit.hp || 1, shown: 1, ratio: 1, shieldValue: unit.shield || 0,
       from: holder.position.clone(), to: holder.position.clone(), moveAt: -9, moveDur: 0,
       attack: 1, attackAt: -9, attackDur: .5, hit: 0, hitAt: -9, castAt: -9, walking: 0, phase: Math.random() * 6,
-      yaw, yawTarget: yaw, knock: new THREE.Vector3(), knockAt: -9, dead: false, deadAt: -9, cheerUntil: -9, popAt: -9, stunUntil: -9, flashAt: -9, bubbleAt: -9,
+      yaw, yawTarget: yaw, knock: new THREE.Vector3(), knockAt: -9, dead: false, deadAt: -9, cheerUntil: -9, popAt: -9, stunUntil: -9, flashAt: -9, bubbleAt: -9, riseAt: -9, shieldPeak: unit.shield || 0, crack: 0,
       cardId: unit.card.id, star: rank, rim: unit.rim || null, colors: unit.card.colors || [], gear: unit.gearIcon || null,
       pair: !!unit.pair, castColor: new THREE.Color('#ffe7a8'),
     };
@@ -798,10 +803,19 @@ export function makeArena(canvas, options = {}) {
     paintBar(actor);
     actor.shown = actor.ratio;
     setBar(actor.lag, actor.width || 1, actor.ratio);
+    // A creature that comes back (not a token) climbs out of the ground in a pale light.
+    const back = live && unit.token === false;
+    if (back) { canvas.dataset.revives = String((Number(canvas.dataset.revives) || 0) + 1); fight.onCue?.('revive'); }
     if (live && motion()) {
       actor.popAt = now();
       ring(actor.holder.position, unit.token ? '#ffe7a8' : '#9dffb8', 1.1, .6);
       puffs.burst(actor.holder.position.clone().setY(.2), '#fff4d8', 8, { up: .8, speed: .9, life: .6, spread: .6 });
+      if (back) {
+        actor.riseAt = now();
+        if (flashOn(feelNow())) beam(actor.holder.position.clone().setY(5), actor.holder.position.clone().setY(.2), '#cfe8ff');
+        sparks.burst(chestOf(actor), '#cfe8ff', particles(16, feelNow()) || 6, { inward: true, life: .5, spread: 1.1 });
+        after(.45, () => ring(actor.holder.position, '#e8f4ff', 1.4, .5));
+      }
     }
     return actor;
   }
@@ -864,7 +878,7 @@ export function makeArena(canvas, options = {}) {
       actor.moveAt = -9;
       actor.hp = unit.hp; actor.maxHp = unit.maxHp || unit.hp || 1; actor.shieldValue = unit.shield || 0; actor.shown = 1;
       actor.dead = unit.hp <= 0;
-      actor.stunUntil = -9; actor.cheerUntil = -9; actor.knockAt = -9;
+      actor.stunUntil = -9; actor.cheerUntil = -9; actor.knockAt = -9; actor.riseAt = -9; actor.shieldPeak = actor.shieldValue; actor.crack = 0;
       actor.yawTarget = actor.yaw = unit.side === 'A' ? Math.PI / 2 : -Math.PI / 2;
       actor.holder.rotation.set(0, actor.yaw, 0);
       actor.lift.rotation.set(0, 0, 0); actor.lift.position.set(0, 0, 0);
@@ -901,6 +915,123 @@ export function makeArena(canvas, options = {}) {
       if (shards) for (const color of shardColors(actor.colors)) sparks.burst(at, color, shards, { up: 2, speed: 2.4, life: .7, gravity: -2.4, spread: .5 });
       feelShake(top ? 'upgrade' : 'merge');
     });
+  }
+
+
+  // ----- 2.15 presentation: shield wear, telegraphs, commander flourishes -----
+  // Crack patterns painted once per stage and shared by every bubble. White
+  // keeps the bubble's glow; the dark lines read as cracks in it.
+  function crackMap(stage) {
+    const cache = crackMap.cache || (crackMap.cache = []);
+    if (cache[stage]) return cache[stage];
+    const size = 64, c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, size, size);
+    if (stage) {
+      // A fixed pattern (no Math.random), so every bubble cracks the same way.
+      let seed = 7 + stage * 31;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      g.strokeStyle = '#1a1a22'; g.lineCap = 'round';
+      const lines = stage === 1 ? 2 : stage === 2 ? 5 : 9;
+      for (let i = 0; i < lines; i++) {
+        let x = size * (.2 + rnd() * .6), y = size * (.15 + rnd() * .7);
+        g.lineWidth = stage === 3 ? 2.4 : 1.8;
+        g.beginPath(); g.moveTo(x, y);
+        for (let k = 0; k < 4; k++) { x += (rnd() - .5) * size * .4; y += (rnd() - .5) * size * .4; g.lineTo(x, y); }
+        g.stroke();
+      }
+    }
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    cache[stage] = texture;
+    return texture;
+  }
+  const SHIELD_TINT = [null, new THREE.Color('#cfe8ff'), new THREE.Color('#e6dcff'), new THREE.Color('#ffd2b0')];
+  function wearShield(actor) {
+    if (actor.shieldValue > actor.shieldPeak) actor.shieldPeak = actor.shieldValue;
+    const stage = shieldStage(actor.shieldValue, actor.shieldPeak);
+    if (stage === actor.crack) return;
+    const worse = stage > actor.crack && actor.crack > 0;
+    actor.crack = stage;
+    actor.bubble.material.map = crackMap(stage - 1);
+    actor.bubble.material.color.copy(SHIELD_TINT[stage] || SHIELD_TINT[1]);
+    if (worse && motion()) sparks.burst(chestOf(actor), '#e8f4ff', stage === 3 ? 8 : 5, { speed: 1.4, life: .4, spread: .6, gravity: -2 });
+  }
+  // The shield shatters: glass shards, a white pop and a short ring.
+  function shieldBreak(actor) {
+    actor.shieldPeak = 0; actor.crack = 0;
+    actor.bubble.material.map = crackMap(0);
+    actor.bubble.material.color.copy(SHIELD_TINT[1]);
+    canvas.dataset.shieldBreaks = String((Number(canvas.dataset.shieldBreaks) || 0) + 1);
+    fight?.onCue?.('shield-break');
+    const at = chestOf(actor);
+    if (!motion()) { ring(actor.holder.position, '#cfe8ff', .9, .35); return; }
+    const feel = feelNow(), shards = particles(18, feel);
+    sparks.burst(at, '#e8f4ff', shards || 6, { speed: 2.6, up: 1.2, life: .55, gravity: -3, spread: .5 });
+    sparks.burst(at, '#9fd8ff', Math.max(3, Math.round((shards || 6) / 2)), { speed: 1.8, up: .6, life: .45, gravity: -2.4, spread: .4 });
+    if (flashOn(feel)) flashStar(at, '#f4fbff', 1);
+    ring(actor.holder.position, '#cfe8ff', 1.2, .4);
+    feelShake('kill');
+  }
+  // A ground marker that closes in on a spell's target before it lands.
+  function marker(at, color, life = .45) {
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(ringGeo, mat);
+    mesh.position.set(at.x, .13, at.z);
+    canvas.dataset.markers = String((Number(canvas.dataset.markers) || 0) + 1);
+    addFx(mesh, life, p => { mesh.scale.setScalar(1.7 - ease(p) * 1.05); mat.opacity = p < .2 ? p * 4 : .8 * (1 - (p - .2) / .8); });
+  }
+  // A commander's own entrance (kind 'enter') or win (kind 'win').
+  function commanderFlourish(side, kind = 'enter') {
+    const actor = commanderOf(side);
+    if (!actor || !actor.holder.visible) return false;
+    const look = flourishFor(actor.cardId), [c0, c1, c2] = look.colors;
+    const base = actor.holder.position, head = headOf(actor), chest = chestOf(actor);
+    const win = kind === 'win', big = win ? 1.35 : 1;
+    canvas.dataset.flourishes = String((Number(canvas.dataset.flourishes) || 0) + 1);
+    fight?.onCue?.(win ? 'commander-win' : 'entrance');
+    actor.castAt = now(); actor.castColor.set(c0);
+    if (win) actor.cheerUntil = now() + 2.2;
+    if (!motion()) { ring(base, c0, 1.6, .5); return true; }
+    const feel = feelNow(), flash = flashOn(feel), n = count => Math.max(2, particles(count, feel) || Math.round(count * .3));
+    switch (look.style) {
+      case 'prism':
+        look.colors.forEach((color, i) => after(i * .08, () => {
+          ring(base, color, (1.4 + i * .22) * big, .55);
+          sparks.burst(head.clone().setY(head.y * (.4 + i * .15)), color, n(6), { up: 1.6, speed: 1.2, life: .7, spread: .7, gravity: .2 });
+        }));
+        break;
+      case 'blood':
+        puffs.burst(base.clone().setY(.25), c2, n(8), { up: 1, speed: .7, life: .9, spread: 1.1, gravity: .3 });
+        sparks.burst(chest, c0, n(22) * big, { inward: true, life: .5, spread: 1.5 });
+        after(.35, () => { ring(base, c1, 1.7 * big, .5); sparks.burst(head, c1, n(10), { up: 1.4, speed: 1.6, life: .6, spread: .5 }); });
+        break;
+      case 'ward':
+        ring(base, c0, 1.9 * big, .7);
+        sparks.burst(head.clone().add(new THREE.Vector3(0, 1.4, 0)), c0, n(16), { up: -.2, speed: .5, life: 1.3, spread: 1.4, gravity: .5 });
+        after(.2, () => { actor.bubbleAt = now(); ring(base, c2, 1.3 * big, .6); });
+        break;
+      case 'storm':
+        if (flash) {
+          lightning(head.clone().add(new THREE.Vector3(.3, 4.2, 0)), head, c0);
+          after(.16, () => lightning(head.clone().add(new THREE.Vector3(-.3, 4.2, 0)), chest, c1));
+        } else ring(base, c0, 1.6, .5);
+        after(.2, () => ring(base, c1, 1.7 * big, .5));
+        break;
+      case 'hoard':
+        sparks.burst(chest, c0, n(24) * big, { up: 2.6, speed: 2, life: .9, spread: 1, gravity: -2.4 });
+        ring(base, c1, 1.9 * big, .6);
+        after(.12, () => puffs.burst(base.clone().setY(.3), c1, n(6), { up: .9, speed: .8, life: .6, spread: 1, gravity: .3 }));
+        break;
+      default: // 'champion'
+        if (flash) beam(base.clone().setY(6), base.clone().setY(.3), c0);
+        flashStar(head, c1, 1.3 * big);
+        ring(base, c0, 1.8 * big, .6);
+    }
+    if (win) feelShake('merge');
+    dirty = true;
+    return true;
   }
 
   // ----- effects -----
@@ -1271,7 +1402,7 @@ export function makeArena(canvas, options = {}) {
       if (Number.isFinite(event.hp)) target.hp = event.hp;
       const hadShield = target.shieldValue > 0;
       if (Number.isFinite(event.shield)) target.shieldValue = event.shield;
-      if (hadShield && target.shieldValue <= 0) sparks.burst(chestOf(target), '#e8f4ff', 18, { speed: 2, life: .5 });
+      if (hadShield && target.shieldValue <= 0) shieldBreak(target);
       else if (target.shieldValue > 0) target.bubbleAt = now();
       paintBar(target);
       knockback(target, source, event.amount);
@@ -1367,7 +1498,7 @@ export function makeArena(canvas, options = {}) {
           if (ally) { ring(ally.holder.position, '#ff9a5a', .9, .5); sparks.burst(chestOf(ally), '#ff9a5a', 10, { up: 1.5, gravity: .3, life: .7, spread: .35 }); }
         } else if (Number.isFinite(event.shield) && event.targetId) {
           const target = actorFor(other(event.side), event.targetId);
-          if (target) { target.shieldValue = event.shield; paintBar(target); sparks.burst(chestOf(target), '#e8f4ff', 18, { speed: 2, life: .5 }); }
+          if (target) { const had = target.shieldValue > 0; target.shieldValue = event.shield; paintBar(target); if (had && target.shieldValue <= 0) shieldBreak(target); else sparks.burst(chestOf(target), '#e8f4ff', 18, { speed: 2, life: .5 }); }
         } else if (event.icon === '☠' && source) {
           puffs.burst(chestOf(source), '#7a3ac0', 4, { speed: .4, up: .5, life: .6, spread: .4, gravity: .2 });
         }
@@ -1392,6 +1523,8 @@ export function makeArena(canvas, options = {}) {
           ring(caster.holder.position, spell.color, 1.8, .9);
           sparks.burst(headOf(caster), spell.color, 26, { up: 2, gravity: .3, life: 1, spread: .8 });
         }
+        if (target) marker(target.holder.position, '#ff6a5a');
+        else if (ally) marker(ally.holder.position, '#ffe08a');
         if (spell.slow) { slowmo(.5, .4); if (target || ally) lookAt((target || ally).holder.position, .9); }
         if (event.spellKind === 'breath' && caster && target) {
           after(.25, () => breath(caster, target, 'prism', .6));
@@ -1459,6 +1592,11 @@ export function makeArena(canvas, options = {}) {
         // life is struck by the other commander (both, after a draw).
         const loss = fight.result.healthLoss || {};
         const strikes = [['B', 'A', loss.A || 0], ['A', 'B', loss.B || 0]].filter(([, , amount]) => amount > 0);
+        // The winner's commander takes its bow once the strikes have landed.
+        if (winner === 'A' || winner === 'B') {
+          after(strikes.length ? 2.3 + (strikes.length - 1) * .8 : .8, () => commanderFlourish(winner, 'win'));
+          if (!strikes.length) fight.end = Math.max(fight.end, fight.t + 2 / tickSeconds());
+        }
         if (strikes.length) {
           strikes.forEach(([from, to, amount], i) => after(.9 + i * .8, () => commanderStrike(from, to, amount)));
           // Hold the fight open (in ticks) until the last strike has landed and read.
@@ -1477,7 +1615,7 @@ export function makeArena(canvas, options = {}) {
     setScene({ units, commanders: hooks.commanders || [], shop: false, selected: null, hover: null });
     fight = {
       result, events: result.events, index: 0, t: -4, end: (result.events.at(-1)?.tick || 0) + 8,
-      speed: hooks.speed, onEvent: hooks.onEvent, onDone: hooks.onDone, onTick: hooks.onTick, onSpell: hooks.onSpell, onStrike: hooks.onStrike, lastTick: -1,
+      speed: hooks.speed, onEvent: hooks.onEvent, onCue: hooks.onCue, onDone: hooks.onDone, onTick: hooks.onTick, onSpell: hooks.onSpell, onStrike: hooks.onStrike, lastTick: -1,
       cardFor: hooks.cardFor, rimFor: hooks.rimFor,
       // Who wears which equipment, and each side's spell casts so far (for the artifacts' glow).
       gear: new Map(result.opening.filter(unit => unit.gear).map(unit => [unit.side + ':' + unit.instanceId, unit.gear])), casts: { A: 0, B: 0 },
@@ -1496,6 +1634,10 @@ export function makeArena(canvas, options = {}) {
     // Lightning Greaves: the creature wearing them charges in at once.
     let greaves = 0;
     for (const [key, id] of fight.gear) if (id === 'lightning-greaves') { const at = .45 + greaves++ * .3; after(at, () => useRelic(key[0], id, actors.get(key), { force: true })); }
+    // Each commander makes its entrance while the banner reads.
+    const enter = entranceTimes(hooks.speed?.() || 1);
+    after(enter.A, () => commanderFlourish('A', 'enter'));
+    after(enter.B, () => commanderFlourish('B', 'enter'));
     // Reduced motion still plays the fight, without shake or particle storms,
     // so attack lines, target rings and cast names stay readable.
     timeScale = motion() ? 1 : 1.45;
@@ -2089,8 +2231,8 @@ export function makeArena(canvas, options = {}) {
     const kp = k > 0 ? pulse(1 - k, 0, 1) : 0;
     const kx = actor.knock.x * kp, kz = actor.knock.z * kp;
     const c = Math.cos(actor.yaw), s = Math.sin(actor.yaw);
-    const lunge = actor.rig.spec.attack === 'cast' || actor.commander ? 0 : pulse(actor.attack, .35, .75) * .38;
-    actor.lift.position.set(kx * c - kz * s, 0, kx * s + kz * c + lunge);
+    const lunge = actor.rig.spec.attack === 'cast' || actor.commander ? 0 : lungeOffset(actor.attack);
+    actor.lift.position.set(kx * c - kz * s, actor.riseAt > 0 ? riseOffset(t - actor.riseAt, motion()) : 0, kx * s + kz * c + lunge);
     if (actor.dead) {
       const age = Math.min(1, (t - actor.deadAt) / 1.0);
       const squash = t - actor.deadAt < .5 ? deathSquash(t - actor.deadAt, feelNow()) : 0; // feel: a quick squash as it falls
@@ -2133,6 +2275,7 @@ export function makeArena(canvas, options = {}) {
     const shieldOn = actor.shieldValue > 0 && !actor.commander && (!view.shop || !!fight);
     actor.bubble.visible = shieldOn || flashAge < .4;
     actor.bubble.material.opacity = (shieldOn ? .16 + Math.sin(t * 3 + actor.phase) * .04 : 0) + Math.max(0, .4 - flashAge);
+    if (shieldOn) wearShield(actor);
     const stunned = t < actor.stunUntil;
     actor.stunRing.visible = stunned;
     if (stunned) for (const s2 of actor.stunRing.children) { const a = s2.userData.a + t * 4; s2.position.set(Math.cos(a) * .28, Math.sin(t * 6) * .03, Math.sin(a) * .28); }
@@ -2401,6 +2544,7 @@ export function makeArena(canvas, options = {}) {
       if (batches) for (const batch of Object.values(batches)) batch.dispose();
       for (const batch of gemBatches.values()) batch.dispose();
       rimBatchMat.dispose(); teamBatchMat.dispose();
+      for (const texture of crackMap.cache || []) texture?.dispose();
       renderer.dispose();
     },
   };

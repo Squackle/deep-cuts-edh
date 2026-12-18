@@ -26,6 +26,9 @@ export const COSMETICS = [
   { id: 'title-gravekeeper', kind: 'title', name: 'Title: Gravekeeper', rarity: 'common' },
   { id: 'arena-innistrad', kind: 'arena', name: 'Innistrad: Moonlit Graveyard', rarity: 'rare', arena: 'innistrad' },
   { id: 'arena-zendikar', kind: 'arena', name: 'Zendikar: Hedron Fields', rarity: 'rare', arena: 'zendikar' },
+  { id: 'arena-ravnica', kind: 'arena', name: 'Ravnica: City Rooftops', rarity: 'rare', arena: 'ravnica' },
+  { id: 'arena-kamigawa', kind: 'arena', name: 'Kamigawa: Neon Streets', rarity: 'rare', arena: 'kamigawa' },
+  { id: 'arena-theros', kind: 'arena', name: 'Theros: Marble Temple', rarity: 'rare', arena: 'theros' },
   { id: 'rim-sunfire', kind: 'rim', name: 'Sunfire rim', rarity: 'rare', color: '#ffb02e' },
   { id: 'rim-frost', kind: 'rim', name: 'Frost rim', rarity: 'rare', color: '#9fe8ff' },
   { id: 'title-dragonlord', kind: 'title', name: 'Title: Dragonlord', rarity: 'rare' },
@@ -96,7 +99,7 @@ export function playerLevel(xp) {
   return { level, prev: 100 * (level - 1) * level / 2, next: 100 * level * (level + 1) / 2, xp };
 }
 // Arenas unlock by player level, or earlier from the Planar Gate.
-export const ARENA_UNLOCKS = { dominaria: 1, innistrad: 3, zendikar: 5 };
+export const ARENA_UNLOCKS = { dominaria: 1, innistrad: 3, zendikar: 5, ravnica: 7, kamigawa: 9, theros: 12 };
 
 // Mastery rewards are cosmetic.
 export const MASTERY_REWARDS = { 3: 'A title for this commander', 5: 'Pearl figure rims whenever you lead with this commander' };

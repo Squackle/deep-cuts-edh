@@ -130,6 +130,9 @@ function islandBuild(arena) {
       dominaria: { top: '#6aa84f', soil: '#7a5a3a', rock: '#8a7a62' },
       innistrad: { top: '#4d5c4a', soil: '#3e3530', rock: '#6a6470' },
       zendikar: { top: '#86a45a', soil: '#8a6a44', rock: '#a08a6a' },
+      ravnica: { top: '#6a6a72', soil: '#5a4a48', rock: '#7a7484' },
+      kamigawa: { top: '#4a4a62', soil: '#3a3040', rock: '#5a5a74' },
+      theros: { top: '#8aa060', soil: '#c8a878', rock: '#d8d4cc' },
     }[arena] || { top: '#6aa84f', soil: '#7a5a3a', rock: '#8a7a62' };
     k.add('root', P.cyl(.62, .58, .12, 7), look.top, { p: [0, .5, 0] });
     k.add('root', P.cyl(.58, .48, .14, 7), look.soil, { p: [0, .38, 0] });
@@ -144,6 +147,22 @@ function islandBuild(arena) {
       k.add('root', P.cyl(.02, .025, .26, 4), '#3a2e2a', { p: [.18, 1.02, -.28], r: [0, 0, -.9] });
       k.add('root', P.box(.08, .1, .08), '#ffcf6a', { p: [-.4, .64, -.2], glow: true });
       k.add('root', P.sphere(.06), '#e8f0ff', { p: [.3, 1.18, -.2], glow: true });
+    } else if (arena === 'ravnica') {
+      for (const [x, z, h] of [[-.22, -.1, .34], [.06, -.22, .46], [.3, .02, .28]]) {
+        k.add('root', P.box(.16, h, .14), '#9a8a80', { p: [x, .56 + h / 2, z] });
+        k.add('root', P.cone(.13, .1, 4), '#4a5a78', { p: [x, .61 + h, z], r: [0, Math.PI / 4, 0] });
+        k.add('root', P.box(.04, .05, .01), '#ffd27a', { p: [x, .6 + h * .6, z + .075], glow: true });
+      }
+    } else if (arena === 'kamigawa') {
+      k.add('root', P.box(.18, .5, .16), '#2a2844', { p: [.22, .81, -.1] });
+      k.add('root', P.box(.03, .26, .06), '#ff4fae', { p: [.32, .86, -.04], glow: true });
+      k.add('root', P.cyl(.03, .04, .3, 5), '#4a3036', { p: [-.2, .71, .06] });
+      k.add('root', P.sphere(.16), '#ff9ac8', { p: [-.2, .93, .06] });
+      k.add('root', P.sphere(.1), '#ffc0dc', { p: [-.08, .98, .12] });
+    } else if (arena === 'theros') {
+      for (const x of [-.24, -.08, .08, .24]) k.add('root', P.cyl(.035, .04, .34, 6), '#ece6dc', { p: [x, .73, -.08] });
+      k.add('root', P.box(.62, .06, .2), '#ece6dc', { p: [0, .93, -.08] });
+      k.add('root', P.box(.5, .03, .01), '#e8b84a', { p: [0, .93, .025], glow: true });
     } else if (arena === 'zendikar') {
       for (const [x, y, z, s] of [[-.22, .9, 0, 1], [.24, 1.05, -.1, .8], [0, 1.3, .1, .6]]) {
         k.add('root', P.gem(.14 * s), '#c9b48a', { p: [x, y, z], s: [.7, 1.8, .7], r: [0, .5, .2] });
