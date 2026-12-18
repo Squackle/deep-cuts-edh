@@ -34,7 +34,7 @@ function showComboList(id,records,type){
    if(remaining.length)box.append(mk("div","combo-effect","Missing: "+remaining.join(", ")));
   }
   if(variant?.easyPrerequisites)box.append(mk("p","combo-effect","Requires: "+String(variant.easyPrerequisites).slice(0,280)));
-  const link=mk("a",null,"VIEW VERIFIED COMBO ↗");
+  const link=mk("a",null,"View verified combo ↗");
   const idValue=String(variant?.id||"");
   link.href=/^[a-zA-Z0-9-]+$/.test(idValue)&&idValue?"https://commanderspellbook.com/combo/"+idValue+"/":"https://commanderspellbook.com/";
   link.target="_blank";link.rel="noopener noreferrer";box.append(link);root.append(box);

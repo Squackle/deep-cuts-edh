@@ -20,7 +20,7 @@ test('every roster entry explains play, popularity and pitfalls, and links to a 
  let previous=Infinity;
  for(const [,id,body] of cards){
   for(const part of ['How it plays:','Why it\'s overlooked:','Watch out for:'])assert.ok(body.includes(part),id+' missing '+part);
-  const rank=Number(body.match(/EDHREC RANK ([\d,]+)/)[1].replace(/,/g,''));
+  const rank=Number(body.match(/EDHREC rank ([\d,]+)/)[1].replace(/,/g,''));
   assert.ok(rank<=previous,id+' is out of least-played-first order');previous=rank;
   const href=body.match(/class="budget-read" href="([^"]+)"/)[1];
   if(href.startsWith('/reports/'))assert.ok(existsSync(href.slice(1)+'.html'),href+' report file missing');

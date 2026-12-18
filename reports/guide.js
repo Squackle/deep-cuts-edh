@@ -19,7 +19,7 @@
   link.href="https://www.moxgate.com/";
   link.target="_blank";
   link.rel="noopener noreferrer";
-  link.textContent="PLAY FREE ON MOXGATE ↗";
+  link.textContent="Play free on Moxgate ↗";
   link.setAttribute("aria-label","Open Moxgate for free deckbuilding and play (new tab)");
   const caption=document.createElement("p");
   const preview=!!document.querySelector(".report-availability")||/"preview"\s*:\s*true/.test(document.getElementById("rescue-data")?.textContent||"");
@@ -56,8 +56,8 @@
    const notice=document.createElement("p");notice.textContent="Open to see what other investigators have found.";
    const results=document.createElement("div");results.className="report-community-results";results.setAttribute("aria-live","polite");
    const actions=document.createElement("div");actions.className="report-community-actions";
-   const all=document.createElement("a");all.href="../community?case="+encodeURIComponent(slug)+"&evidence=1";all.textContent="VIEW ALL FINDINGS ↗";
-   const follow=document.createElement("a");follow.href="../community?case="+encodeURIComponent(slug);follow.textContent="FOLLOW / DISCUSS THIS CASE ↗";
+   const all=document.createElement("a");all.href="../community?case="+encodeURIComponent(slug)+"&evidence=1";all.textContent="All findings";
+   const follow=document.createElement("a");follow.href="../community?case="+encodeURIComponent(slug);follow.textContent="Discuss this deck";
    actions.append(all,follow);
    content.append(notice,results,actions);fold.append(title,content);
    if(anchor)anchor.before(fold);else container.append(fold);
@@ -81,7 +81,7 @@
       const h=document.createElement("strong");h.textContent=item.title.slice(0,100);
       const body=document.createElement("p");body.textContent=item.body.slice(0,180)+(item.body.length>180?"…":"");
       const meta=document.createElement("span");meta.textContent="Filed by @"+String(item.handle||"investigator").slice(0,30)+(item.status==="featured"?" · Editor featured":"");
-      const read=document.createElement("a");read.href="../community?case="+encodeURIComponent(slug)+"&evidence="+item.id;read.textContent="OPEN FINDING ↗";
+      const read=document.createElement("a");read.href="../community?case="+encodeURIComponent(slug)+"&evidence="+item.id;read.textContent="Open finding";
       row.append(h,body,meta,read);results.append(row);
      }
     }catch{notice.textContent="The Evidence Board is temporarily unavailable. You can still open Community to contribute."}

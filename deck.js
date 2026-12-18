@@ -30,7 +30,7 @@ function renderRows(){
   const role=el("span",card.card?(isLand(card.card)?"LAND":Math.round(card.card.cmc||0)+" MV"):"?","role");
   const minus=el("button","−");minus.title="Remove one copy of "+card.name;
   minus.addEventListener("click",()=>{card.qty--;if(card.qty<=0)deck.cards=deck.cards.filter(x=>x!==card);store();hasAnalyzed=false;refreshSummary("Deck edited — analyze again for current diagnostics.")});
-  const buy=el("a","BUY ↗");buy.href="https://www.tcgplayer.com/search/magic/product?productLineName=magic&q="+encodeURIComponent(card.name)+"&view=grid";buy.target="_blank";buy.rel="noopener noreferrer";buy.title="Find "+card.name+" on TCGplayer";buy.className="mini-buy";row.append(qty,name,role,buy,minus);container.append(row);
+  const buy=el("a","Buy ↗");buy.href="https://www.tcgplayer.com/search/magic/product?productLineName=magic&q="+encodeURIComponent(card.name)+"&view=grid";buy.target="_blank";buy.rel="noopener noreferrer";buy.title="Find "+card.name+" on TCGplayer";buy.className="mini-buy";row.append(qty,name,role,buy,minus);container.append(row);
  }
 }
 const gc=c=>GAME_CHANGERS.has(normalizedName(String(c.name||"").split(" // ")[0]));
@@ -170,7 +170,7 @@ function mana(s,root){
  }
  if(s.availableColors.length){
   const query="t:land f:commander id<="+s.availableColors.join("").toLowerCase()+" usd<=3";
-  const a=el("a","BROWSE BUDGET LANDS ↗","text-link");a.href="library.html?q="+encodeURIComponent(query);root.append(a);
+  const a=el("a","Browse budget lands","text-link");a.href="library.html?q="+encodeURIComponent(query);root.append(a);
  }
 }
 function cutSuggestions(s){
@@ -269,7 +269,7 @@ function bracket(s,root){
   }else root.append(p("Game Changer: "+n,"cut-suggestion"));
  }
  if(!s.changers.length)root.append(p("No listed Game Changers found. For higher brackets, speed and interaction matter more than only adding powerful staples.","helper-note"));
- const link=el("a","CHECK OFFICIAL COMMANDER BRACKETS ↗","text-link");link.href="https://magic.wizards.com/en/formats/commander";link.target="_blank";link.rel="noopener noreferrer";root.append(link);
+ const link=el("a","Official Commander brackets ↗","text-link");link.href="https://magic.wizards.com/en/formats/commander";link.target="_blank";link.rel="noopener noreferrer";root.append(link);
 }
 function display(){
  const root=$("analysisPanel");root.replaceChildren();

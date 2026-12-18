@@ -26,10 +26,10 @@ function mockRoute(raw){
  }catch{return null}
 }
 async function withMock(fn){globalThis.fetch=async(url,options)=>{const route=mockRoute(url);if(route==='search'&&(!options?.method||options.method==='GET'))return {ok:true,json:async()=>({data:candidates})};if(route==='collection'&&options?.method==='POST')return {ok:true,json:async()=>({data:evidence.map(name=>paper(name,'Create a 1/1 artifact creature token.'))})};throw Error('Unexpected fixture request '+String(url))};try{await fn()}finally{globalThis.fetch=sourceFetch}}
-const commanderLink=(html,uri)=>html.includes('<a href="'+uri+'" target="_blank" rel="noopener noreferrer">VIEW COMMANDER ORACLE ↗</a>');
+const commanderLink=(html,uri)=>html.includes('<a href="'+uri+'" target="_blank" rel="noopener noreferrer">View commander oracle ↗</a>');
 test('Weekly source assertions require exact commander link and API routes',()=>{
  const uri='https://scryfall.com/card/set/1/Three%20One';
- const link=u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">VIEW COMMANDER ORACLE ↗</a>';
+ const link=u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">View commander oracle ↗</a>';
  assert.equal(commanderLink(link(uri),uri),true);
  for(const bad of ['https://evil.example/?next='+uri,uri+'/extra','https://scryfall.com.evil.example/card/set/1/Three%20One','https://scryfall.com@evil.example/card/set/1/Three%20One'])assert.equal(commanderLink(link(bad),uri),false);
  const search='https://api.scryfall.com/cards/search?q=is%3Acommander+legal%3Acommander+game%3Apaper&order=edhrec&dir=asc&unique=cards&page=3';
@@ -72,17 +72,17 @@ test('Weekly case pages omit evidence and editorial disclosure sections while re
   methodology:'Backfilled from independent public card records while Scryfall API was rate limited.'
  };
  const html=reportHtml(sample);
- assert.match(html,/EDITORIAL BACKFILL/);
+ assert.match(html,/Editorial backfill/);
  assert.match(html,/November 4, 2026/);
  assert.match(html,/not published on its original scheduled date/);
  assert.doesNotMatch(html,/04 \/ Evidence cards|Editorial disclosure &amp; evidence|class="weekly-disclosure"|class="weekly-evidence"/);
  assert.doesNotMatch(html,/Backfilled from independent public card records|Card lookup:|source-checked using the method described in the editorial disclosure/);
  assert.match(html,/04 \/ What could go wrong/);
  assert.match(html,/05 \/ Our provisional verdict/);
- assert.match(html,/VIEW COMMANDER ORACLE/);
+ assert.match(html,/View commander oracle/);
  assert.match(html,/source-checked card research/);
  const regular=reportHtml({...sample,status:'AI-assisted and source-checked; not independently playtested'});
- assert.doesNotMatch(regular,/EDITORIAL BACKFILL/);
+ assert.doesNotMatch(regular,/Editorial backfill/);
 });
 
 test('Every weekly report has a full Commander card alongside the headline, including the Oct 30 legacy backfill',()=>{
@@ -101,7 +101,7 @@ test('Every weekly report has a full Commander card alongside the headline, incl
  assert.ok(html.includes('<img data-weekly-card-img src="https://cards.scryfall.io/normal/front/a/8/a8564611-b678-4336-87e0-5a00a930de48.jpg?1783938448"'));
  assert.match(html,/alt="Full Magic: The Gathering Commander card: Vhati il-Dal"/);
  assert.match(html,/width="220" height="307"/);
- assert.match(html,/VIEW FULL CARD ON SCRYFALL/);
+ assert.match(html,/View full card on Scryfall/);
  assert.match(html,/weekly-card-art\.mjs/);
  assert.equal(commanderArt(old),'https://cards.scryfall.io/normal/front/a/8/a8564611-b678-4336-87e0-5a00a930de48.jpg?1783938448');
  const css=fs.readFileSync('weekly-rescues.css','utf8');
@@ -118,7 +118,7 @@ test('Untrusted or absent card art cannot inject images; fallback keeps a source
  assert.match(html,/data-weekly-art-state="unavailable"/);
  assert.match(html,/Card artwork is unavailable here/);
  assert.doesNotMatch(html,/evil\.test/);
- assert.match(html,/VIEW FULL CARD ON SCRYFALL/);
+ assert.match(html,/View full card on Scryfall/);
  assert.equal(safeCardImage(bad.commander.imageUrl),null);
  assert.equal(safeCardImage('javascript:alert(1)'),null);
  assert.equal(safeCardImage('https://cards.scryfall.io/normal/front/a/8/not-a-uuid.jpg'),null);

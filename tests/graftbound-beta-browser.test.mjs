@@ -9,7 +9,7 @@ const path='/games/graftbound-play/beta/';
 async function open(page,origin){
   await page.route(origin+path,route=>route.fulfill({status:302,headers:{location:path+'?gfx=performance&live=0&anim=instant'}}));
   await page.goto(origin+'/games/graftbound');
-  await page.getByRole('link',{name:'PLAY GRAFTBOUND ↓'}).click();
+  await page.getByRole('link',{name:'Play GRAFTBOUND ↓'}).click();
   await page.waitForFunction(()=>document.getElementById('frameStatus')?.hidden,null,{timeout:90000});
   const frame=page.frames().find(f=>new URL(f.url()).pathname===path);
   assert.ok(frame,'same-origin beta frame must exist');
@@ -48,7 +48,7 @@ test('public unranked beta: desktop adventure and reload, mobile Daily Graft, ze
         await frame.waitForFunction(()=>window.__LC?.mode==='map');
         assert.ok(await frame.evaluate(()=>localStorage.getItem('deepcutsedh.livingcard.run')));
         await page.reload();
-        await page.getByRole('link',{name:'PLAY GRAFTBOUND ↓'}).click();
+        await page.getByRole('link',{name:'Play GRAFTBOUND ↓'}).click();
         await page.waitForFunction(()=>document.getElementById('frameStatus')?.hidden,null,{timeout:90000});
         const current=page.frames().find(f=>new URL(f.url()).pathname===path);
         assert.equal(await current.locator('button[data-a="continue"]').count(),1);

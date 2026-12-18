@@ -106,7 +106,7 @@
   const item=options[0];if(!item)return;
   const g=GAMES[item.game],context=item.mode==="practice"?"Practice round":"Today's puzzle";
   const wrap=make("div",undefined,"arcade-continue-wrap");
-  const a=make("a","Continue last game ↗","arcade-continue arcade-continue-button");
+  const a=make("a","Continue last game","arcade-continue arcade-continue-button");
   a.href=pathFor(item.game,item.mode,item.seed);
   a.setAttribute("aria-label","Continue last game: "+g.name+", "+context.toLowerCase());
   a.title="Return to "+g.name+" · "+context+(item.progress?" · "+item.progress+" recorded actions":"");

@@ -62,7 +62,7 @@ export async function loadShopConfig(){
  }catch{return {};}
 }
 function sourceLink(target){
- const link=make('a','report-shop-source','View starter core ↗');
+ const link=make('a','report-shop-source','View starter core');
  link.href='#guideCoreRows';
  link.addEventListener('click',()=>{
   const rows=document.getElementById('guideCoreRows');
@@ -140,7 +140,7 @@ export async function mountDeckShop(data){
  if(!readyTiers.length)return;
  const root=make('details','report-shop');
  root.setAttribute('aria-label','Optional deck purchasing and build tiers');
- const header=make('summary','report-shop-header','OPTIONAL · BUY A DECK ↗');
+ const header=make('summary','report-shop-header','Buy this deck');
  const inner=make('div','report-shop-details-body');
  const tabs=make('div','report-shop-tabs');
  tabs.setAttribute('role','group');

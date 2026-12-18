@@ -185,7 +185,7 @@ function updateIdentity(){
  if(overviewIn)overviewIn.hidden=!state.me;
  if(state.me&&loggedIn){
   const own=$("ownProfile"),card=portrait(state.me),actions=el("div",null,"profile-identity-actions");
-  actions.append(button("EDIT PROFILE",()=>setTab("account"),true),link("VIEW PUBLIC PROFILE ↗","/community?profile="+encodeURIComponent(state.me.handle)));
+  actions.append(button("Edit profile",()=>setTab("account"),true),link("View public profile","/community?profile="+encodeURIComponent(state.me.handle)));
   actions.lastChild.className="cm-btn cm-outline";
   card.querySelector(".cm-portrait-details")?.append(actions);
   own.replaceChildren(card);
@@ -305,7 +305,7 @@ async function loadNetwork(){
  if(f){clear($("watchlist"));if(!f.follows.length)empty($("watchlist"),"No follows yet.");
   f.follows.forEach(i=>{const n=card(i.target_type==="commander"?"Case file":"Investigator",i.target,i.target_type);n.append(button("UNFOLLOW",async()=>{const r=await attempt(()=>write({action:"follow",type:i.target_type,target:i.target}));if(r)loadNetwork()},true));$("watchlist").append(n)})}
  if(x){clear($("activityFeed"));if(!x.activity.length)empty($("activityFeed"),"No new activity from followed investigations.");
- x.activity.forEach(i=>{const n=card("@"+i.handle,i.body,i.created_at);n.append(link("OPEN DISCUSSION ↗",i.topic.startsWith("case:")?"community.html?case="+encodeURIComponent(i.topic.slice(5)):"community.html?deck="+i.topic.slice(5)));$("activityFeed").append(n)})}
+ x.activity.forEach(i=>{const n=card("@"+i.handle,i.body,i.created_at);n.append(link("Open discussion",i.topic.startsWith("case:")?"community.html?case="+encodeURIComponent(i.topic.slice(5)):"community.html?deck="+i.topic.slice(5)));$("activityFeed").append(n)})}
 }
 async function showProfile(handle){
  const n=$("publicProfile");if(!n||n.closest("[data-panel]")?.hidden)return;
@@ -334,7 +334,7 @@ async function showProfile(handle){
   if(x.decks.length){
    const decks=el("section",null,"cm-profile-decks");decks.append(el("h4","Published decks"));
    const list=el("div",null,"cm-deck-chips");
-   x.decks.forEach(d=>{const a=link(d.title+" ↗","/community?deck="+encodeURIComponent(d.id));a.className="cm-deck-chip";list.append(a)});
+   x.decks.forEach(d=>{const a=link(d.title,"/community?deck="+encodeURIComponent(d.id));a.className="cm-deck-chip";list.append(a)});
    decks.append(list);n.append(decks);
   }
  }catch{

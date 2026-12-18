@@ -23,27 +23,26 @@
 </div></header>
 <main id="main" class="mm-page">
 <div class="wrap">
-<section class="mm-intro"><div class="mm-eyebrow">DEEP CUTS / THE COMMANDER MATCHMAKER</div>
-<h1>Find a commander <em>idea.</em></h1>
+<section class="mm-intro"><h1>Find a commander <em>idea.</em></h1>
 <p>Don't know what to build next? Discover unusual legends and take one from an idea to a real deck. Start with no preferences—or give the archive a little direction.</p>
-<div class="mm-start"><button id="mmSurprise" class="mm-button mm-button-accent" type="button">SURPRISE ME ↗</button><a href="#preferences" class="mm-button mm-button-outline">MATCH MY PLAYSTYLE ↓</a></div>
+<div class="mm-start"><button id="mmSurprise" class="mm-button mm-button-accent" type="button">Surprise me</button><a href="#preferences" class="mm-button mm-button-outline">Match my playstyle ↓</a></div>
 </section>
 <section class="mm-workbench" id="preferences" aria-labelledby="mmFormHeading">
-<div class="mm-section-head"><span class="mm-eyebrow">01 / YOUR INVESTIGATION</span><h2 id="mmFormHeading">Give us a <em>clue.</em></h2><p>Everything here is optional. Want a completely fresh idea? Leave all three on “Any.”</p></div>
+<div class="mm-section-head"><h2 id="mmFormHeading">Give us a <em>clue.</em></h2><p>Everything here is optional. Want a completely fresh idea? Leave all three on “Any.”</p></div>
 <form id="mmForm">
 <div class="mm-filters">
-<label for="mmTheme">PLAYSTYLE <select id="mmTheme" name="theme"><option value="any">Surprise me with any strategy</option><option value="spells">Spellslinger</option><option value="copy">Copies and tricks</option><option value="artifacts">Artifacts</option><option value="enchantments">Enchantments</option><option value="graveyard">Graveyards</option><option value="politics">Politics and table talk</option><option value="ramp">Ramp and big mana</option><option value="tokens">Creature tokens</option><option value="sacrifice">Sacrifice</option><option value="control">Control</option><option value="combat">Combat</option></select></label>
-<label for="mmColor">COLORS I'M OPEN TO <select id="mmColor" name="color"><option value="any">Any color identity</option><option value="W">Contains white</option><option value="U">Contains blue</option><option value="B">Contains black</option><option value="R">Contains red</option><option value="G">Contains green</option><option value="mono">Mono-color only</option><option value="multi">Multicolor only</option></select></label>
-<label for="mmBudget">COMMANDER CARD PRICE <select id="mmBudget" name="max"><option value="any">Any price</option><option value="5">Up to $5</option><option value="15">Up to $15</option></select></label>
+<label for="mmTheme">Playstyle <select id="mmTheme" name="theme"><option value="any">Surprise me with any strategy</option><option value="spells">Spellslinger</option><option value="copy">Copies and tricks</option><option value="artifacts">Artifacts</option><option value="enchantments">Enchantments</option><option value="graveyard">Graveyards</option><option value="politics">Politics and table talk</option><option value="ramp">Ramp and big mana</option><option value="tokens">Creature tokens</option><option value="sacrifice">Sacrifice</option><option value="control">Control</option><option value="combat">Combat</option></select></label>
+<label for="mmColor">Colors I'm open to <select id="mmColor" name="color"><option value="any">Any color identity</option><option value="W">Contains white</option><option value="U">Contains blue</option><option value="B">Contains black</option><option value="R">Contains red</option><option value="G">Contains green</option><option value="mono">Mono-color only</option><option value="multi">Multicolor only</option></select></label>
+<label for="mmBudget">Commander card price <select id="mmBudget" name="max"><option value="any">Any price</option><option value="5">Up to $5</option><option value="15">Up to $15</option></select></label>
 </div>
 <p class="mm-small-note">Price is for the Commander card itself, <strong>not an entire deck</strong>. Color choices match cards containing that color, not just single-color commanders.</p>
-<div class="mm-form-actions"><button class="mm-button mm-button-accent" type="submit" id="mmMatch">FIND MY COMMANDER IDEA ↗</button><button class="mm-button mm-button-outline" type="button" id="mmReset">CLEAR FILTERS</button></div>
+<div class="mm-form-actions"><button class="mm-button mm-button-accent" type="submit" id="mmMatch">Find my commander idea</button><button class="mm-button mm-button-outline" type="button" id="mmReset">Clear filters</button></div>
 </form>
 </section>
 <section class="mm-output" aria-labelledby="mmResultsHeading">
-<div class="mm-section-head"><span class="mm-eyebrow">02 / POSSIBLE SUSPECTS</span><h2 id="mmResultsHeading">Your next <em>legend.</em></h2></div>
+<div class="mm-section-head"><h2 id="mmResultsHeading">Your next <em>legend.</em></h2></div>
 <div id="mmStatus" class="mm-status" role="status" aria-live="polite">Choose Surprise Me or match your playstyle to begin.</div>
-<div class="mm-result-actions" id="mmResultActions" hidden><button id="mmShuffle" type="button" class="mm-button mm-button-outline">DEAL FIVE MORE ↻</button><button id="mmCopy" type="button" class="mm-button mm-button-outline">COPY THIS DISCOVERY ↗</button></div>
+<div class="mm-result-actions" id="mmResultActions" hidden><button id="mmShuffle" type="button" class="mm-button mm-button-outline">Deal five more ↻</button><button id="mmCopy" type="button" class="mm-button mm-button-outline">Copy this discovery</button></div>
 <div id="mmResults" class="mm-results" aria-live="polite"></div>
 <p class="mm-disclaimer">This is an editorial discovery tool, not a live popularity ranking, full rules engine, or deck power assessment. Card names, Commander legality, color identity, and listed single-card prices are checked against Scryfall when you search. Always check the current <a href="https://magic.wizards.com/en/formats/commander" target="_blank" rel="noopener noreferrer">official Commander format rules</a> and card rulings before building.</p>
 </section>
