@@ -158,5 +158,5 @@ test("Deck Check page uses the site template, is listed and avoids unsafe HTML",
  for(const id of ["dcForm","dcInput","dcCheck","dcStatus","dcResults","dcBracket","dcHealth","dcSwaps"])assert.ok(html.includes('id="'+id+'"'),id);
  assert.doesNotMatch(js,/innerHTML|insertAdjacentHTML|document\.write/);
  assert.match(fs.readFileSync("sitemap.xml","utf8"),/\/deck-check<\/loc>/);
- assert.match(fs.readFileSync("header-profile.js","utf8"),/"DECK CHECK","\/deck-check"/);
+ assert.match(fs.readFileSync("header-profile.js","utf8"),/\["Deck Check","\/deck-check"\]/);
 });
