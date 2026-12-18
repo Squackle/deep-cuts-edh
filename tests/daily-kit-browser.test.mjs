@@ -61,7 +61,13 @@ test("Daily how-to sheet shows once, results sheet opens at the end",{timeout:90
  for(const letter of guesses[5])await page.keyboard.press(letter);
  await page.keyboard.press("Enter");
  const results=page.locator("dialog.dk-results");
- await results.waitFor({state:"visible"});
+ const where=()=>page.evaluate(()=>({progress:document.getElementById("arcaneProgress")?.textContent,
+  message:document.getElementById("arcaneMessage")?.textContent,active:document.activeElement?.tagName,
+  dialogs:[...document.querySelectorAll("dialog")].map(d=>d.className+(d.open?" open":""))}));
+ try{await page.locator("#arcaneProgress",{hasText:"Done"}).waitFor({timeout:10000})}
+ catch(e){throw Error("Last guess didn't finish the daily: "+JSON.stringify({...await where(),errors}))}
+ try{await results.waitFor({state:"visible",timeout:10000})}
+ catch(e){throw Error("Results sheet didn't open: "+JSON.stringify({...await where(),errors}))}
  const text=await results.innerText();
  assert.match(text,/Out of guesses/);
  assert.match(text,new RegExp(puzzle.word,"i"));
