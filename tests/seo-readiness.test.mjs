@@ -126,7 +126,7 @@ test("Every sitemap URL resolves without authentication in local clean-URL stati
 test("Robots allows indexing public pages, references exactly this sitemap and excludes private tools",()=>{
  assert.match(robot,/^User-agent:\s*\*$/m);
  assert.match(robot,/^Allow:\s*\/$/m);
- assert.match(robot,new RegExp("^Sitemap: "+origin.replaceAll(".","\\.")+"/sitemap\\.xml$","m"));
+ assert.ok(robot.split(/\r?\n/).includes("Sitemap: "+origin+"/sitemap.xml"));
  for(const path of ["/api/","/diagnostics","/member-operations","/members"])
   assert.ok(robot.includes("Disallow: "+path),"Missing robots restriction "+path);
  assert.equal(noIndex(read("profile.html")),true);

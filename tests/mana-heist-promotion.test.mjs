@@ -23,7 +23,7 @@ test('game shell uses production navigation and assets with truthful unranked me
  assert.match(html,/<title>Mana Heist.*Deep Cuts EDH<\/title>/);
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
  assert.equal((html.match(/rel="canonical"/g)||[]).length,1);
- assert.match(html,/https:\/\/deepcutsedh.com\/games\/mana-heist\//);
+ assert.ok(html.includes('https://deepcutsedh.com/games/mana-heist/'));
  assert.match(html,/<script async src="\/site-analytics\.js"><\/script>/);
  assert.match(html,/href="\/games"/);assert.match(html,/\/assets\/favicon.svg/);
  assert.match(html,/SOLO · UNRANKED BETA/);assert.match(html,/does not submit profile scores/);

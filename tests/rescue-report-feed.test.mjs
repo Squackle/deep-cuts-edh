@@ -48,8 +48,12 @@ test('published entries come from actual public report assets',()=>{
  assert.ok(weeklies.length>=5);
  const rss=renderRescueReportFeed(publicHomepage);
  for(const entry of weeklies){
-  const url=(origin+entry.path).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  assert.match(rss,new RegExp('<link>'+url+'</link>\\s*<guid isPermaLink="true">'+url+'</guid>\\s*<pubDate>[^<]+</pubDate>'));
+  const url=origin+entry.path;
+  const at=rss.indexOf('<link>'+url+'</link>');
+  assert.ok(at>=0,url+' missing from feed');
+  const rest=rss.slice(at+('<link>'+url+'</link>').length).trimStart();
+  assert.ok(rest.startsWith('<guid isPermaLink="true">'+url+'</guid>'),url+' guid');
+  assert.match(rest.slice(('<guid isPermaLink="true">'+url+'</guid>').length).trimStart(),/^<pubDate>[^<]+<\/pubDate>/);
  }
  for(const entry of entries){
   if(weeklies.includes(entry))continue;
