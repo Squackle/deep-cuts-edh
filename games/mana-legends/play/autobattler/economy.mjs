@@ -354,7 +354,7 @@ export function freshRun(seed) {
     // players; 'practice' is offline against the AI and earns nothing.
     mode: 'expedition',
     career: { wins: 0, bestRound: 0 },
-    settings: { sound: false, motion: true },
+    settings: { sound: true, motion: true },
     coachSeen: false,
     ledger: { reported: false, buys: {}, sells: {}, stars: {} },
     // Artifact ids held (at most three) and the Cache's open offer, if any.
@@ -782,7 +782,9 @@ export function restart(previous, seed, mode = previous?.mode) {
     bestRound: previous?.career?.bestRound || 0,
   };
   next.settings = {
-    sound: previous?.settings?.sound === true,
+    // 2.14: sound starts on for a new player (browsers still wait for the first
+    // tap before any audio plays); a player who turned it off keeps it off.
+    sound: previous?.settings?.sound !== false,
     motion: previous?.settings?.motion !== false,
   };
   // Volume and fight speed are preferences, not run state, so they carry over.
@@ -791,6 +793,7 @@ export function restart(previous, seed, mode = previous?.mode) {
   if (['high', 'balanced', 'low'].includes(previous?.settings?.quality)) next.settings.quality = previous.settings.quality;
   if (Number.isFinite(previous?.settings?.music)) next.settings.music = Math.min(100, Math.max(0, previous.settings.music));
   if (previous?.settings?.effects === 'low') next.settings.effects = 'low';
+  if (previous?.settings?.vibrate === false) next.settings.vibrate = false;
   next.coachSeen = previous?.coachSeen === true;
   return next;
 }

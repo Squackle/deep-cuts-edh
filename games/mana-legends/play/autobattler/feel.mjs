@@ -34,6 +34,21 @@ export const FEEL = Object.freeze({
   // Fight banners, in milliseconds.
   banner: Object.freeze({ round: 520, fight: 640, result: 1400, victory: 2600 }),
   flip: Object.freeze({ ms: 420, stagger: 45 }),
+  // Kill chains: your kills that land within `ticks` fight ticks of the last
+  // one (about a second at 1×) build a chain; 2+ gets a callout.
+  chain: Object.freeze({ ticks: 5, calloutMs: 1100 }),
+  // Combo triggers on one fight tick step up in pitch, two semitones a step.
+  combo: Object.freeze({ semitones: 2, maxSteps: 7 }),
+  // Results card: numbers count up and rows come in one after another.
+  results: Object.freeze({ countMs: 650, stagger: 70 }),
+});
+
+// Phone vibration patterns in milliseconds (navigator.vibrate). Short taps for
+// routine actions, longer for the big moments; nothing for every hit.
+export const HAPTICS = Object.freeze({
+  buy: 10, sell: 8, merge: [16, 40, 24], upgrade: [22, 45, 22, 45, 60], levelup: [14, 30, 22],
+  fight: 14, chain: [18, 28, 30], crit: 12, life: [50, 40, 50], win: [24, 50, 36], loss: 70,
+  victory: [30, 60, 30, 60, 120], defeat: [90, 60, 90],
 });
 
 // Shard colors for a creature's colors (W U B R G); colorless creatures shed steel.
@@ -135,6 +150,41 @@ export function resultStep({ winner, path, phase } = {}) {
   return { text: 'Draw', sub: '', tone: '', ms: FEEL.banner.result };
 }
 
+// Your kill chain after one more death. `chain` is { count, tick } or null;
+// only deaths on side B (your kills) count, others leave the chain as it was.
+export function killChain(chain, event) {
+  if (event?.kind !== 'death' || event.side !== 'B') return chain || null;
+  const tick = Number(event.tick) || 0;
+  const live = chain && tick - chain.tick <= FEEL.chain.ticks;
+  return { count: live ? chain.count + 1 : 1, tick };
+}
+
+// The callout for a chain of this many kills, or null under two.
+export function chainCall(count) {
+  if (!(count >= 2)) return null;
+  if (count === 2) return { text: 'Double', level: 2 };
+  if (count === 3) return { text: 'Triple', level: 3 };
+  return { text: 'Rampage', level: 4 };
+}
+
+// Pitch multiplier for the n-th step of a run (0 = base): a rising scale, capped.
+export function stepPitch(step) {
+  const n = Math.max(0, Math.min(FEEL.combo.maxSteps, Math.floor(Number(step) || 0)));
+  return Math.pow(2, n * FEEL.combo.semitones / 12);
+}
+
+// A vibration pattern for a moment, or 0 when vibration is off.
+export function hapticFor(kind, enabled = true) {
+  if (!enabled) return 0;
+  return HAPTICS[kind] ?? 0;
+}
+
+// A number partway through its count-up (ease-out), whole numbers only.
+export function countAt(target, p) {
+  const t = clamp01(p);
+  return Math.round((Number(target) || 0) * (1 - Math.pow(1 - t, 3)));
+}
+
 // ----- browser helpers (no effect when imported by Node tests) -----
 
 // Shows banner steps one after another on a node; returns a cancel function.
@@ -202,6 +252,43 @@ export function flyCard(fromRect, toNode, { art = '', feel } = {}) {
   ], { duration: FEEL.fly.ms, easing: 'cubic-bezier(.3, .1, .3, 1)' });
   anim.onfinish = done;
   anim.oncancel = done;
+}
+
+// Vibrates the phone for a moment, where the browser can. Never throws.
+export function buzz(kind, enabled = true) {
+  const pattern = hapticFor(kind, enabled);
+  if (!pattern) return false;
+  try { return !!globalThis.navigator?.vibrate?.(pattern); } catch { return false; }
+}
+
+// Counts every [data-count] number inside a node up from 0, and staggers its
+// [data-enter] rows in. Reduced motion: numbers and rows show as they are.
+export function countUp(root, feel) {
+  if (!root || !on(feel) || typeof requestAnimationFrame !== 'function') return;
+  root.querySelectorAll('[data-enter]').forEach((node, i) => { node.style.setProperty('--enter-delay', i * FEEL.results.stagger + 'ms'); node.classList.add('feel-enter'); });
+  const nodes = [...root.querySelectorAll('[data-count]')];
+  if (!nodes.length) return;
+  const targets = nodes.map(node => Number(node.dataset.count) || 0);
+  const start = performance.now();
+  const step = time => {
+    const p = (time - start) / FEEL.results.countMs;
+    nodes.forEach((node, i) => { if (node.isConnected && node.firstChild) node.firstChild.nodeValue = (node.dataset.prefix || '') + countAt(targets[i], p); });
+    if (p < 1) requestAnimationFrame(step);
+  };
+  nodes.forEach(node => { if (node.firstChild) node.firstChild.nodeValue = (node.dataset.prefix || '') + '0'; });
+  requestAnimationFrame(step);
+}
+
+// A callout over the fight ("Double", "Triple", "Rampage"), restarted on each.
+let calloutTimer = 0;
+export function showCallout(node, call, feel) {
+  if (!node || !call) return;
+  node.textContent = call.text;
+  node.className = 'kill-callout level-' + call.level + (low(feel) ? ' low' : '');
+  node.hidden = false;
+  node.style.animation = 'none'; void node.offsetWidth; node.style.animation = '';
+  clearTimeout(calloutTimer);
+  calloutTimer = setTimeout(() => { node.hidden = true; }, FEEL.chain.calloutMs);
 }
 
 // A rerolled shop flips its cards in, one after another.

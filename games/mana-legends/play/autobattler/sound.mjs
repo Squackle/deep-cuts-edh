@@ -36,6 +36,11 @@ const cues = {
   'round-win': { notes: [523, 659, 784, 1047], wave: 'triangle', len: .2, level: .05, gap: .07, shimmer: [2093] },
   'round-loss': { notes: [392, 349, 294], wave: 'triangle', len: .24, level: .04, gap: .11 },
   reward: { notes: [784, 988, 1175, 1568], wave: 'triangle', len: .25, level: .05, gap: .08 },
+  // 2.14: escalation. A critical hit cracks; combo triggers chime up a scale
+  // (the app raises the pitch each step); a kill chain rings louder each kill.
+  crit: { notes: [1568, 2093], wave: 'square', len: .06, level: .028, gap: .025, noise: .06, band: 'highpass', cutoff: 4000, noiseLevel: .04, thump: { from: 220, to: 90, len: .09, level: .05 }, min: 70 },
+  combo: { notes: [1047], wave: 'triangle', len: .12, level: .03, shimmer: [2093], min: 55 },
+  chain: { notes: [659, 988, 1319], wave: 'triangle', len: .16, level: .05, gap: .045, thump: { from: 140, to: 60, len: .18, level: .06 }, shimmer: [2637], min: 120 },
 };
 
 // Music: a bass note, a pad chord and an arpeggio per bar, in each track's own
@@ -158,7 +163,8 @@ export function makeSound() {
     },
     get track() { return track; },
     unlock() { if (enabled) { init(); if (wanted && !timer) { const name = wanted; track = null; startTrack(name); } } },
-    play(key) {
+    // options.pitch multiplies every note (1 = as written), for rising runs.
+    play(key, options) {
       const cue = cues[key];
       if (!enabled || !cue || !init() || context.state !== 'running') return;
       // Don't stack the same cue (a busy fight plays many hits a second).
@@ -166,13 +172,14 @@ export function makeSound() {
       if (stamp - (lastPlayed[key] ?? -1e9) < (cue.min ?? 30)) return;
       lastPlayed[key] = stamp;
       const at = context.currentTime + .02;
-      const detune = cue.vary ? 1 + (Math.random() * 2 - 1) * cue.vary : 1;
+      const pitch = Math.min(4, Math.max(.25, Number(options?.pitch) || 1));
+      const detune = (cue.vary ? 1 + (Math.random() * 2 - 1) * cue.vary : 1) * pitch;
       if (cue.noise) noise(at, cue.noise, cue.noiseLevel ?? .05, cue);
       cue.notes.forEach((freq, index) => tone(sfxBus, freq * detune, at + index * (cue.gap ?? .05), cue.len, cue.level, cue.wave, .015, cue.slide || 0));
       if (cue.thump) tone(sfxBus, cue.thump.from, at, cue.thump.len, cue.thump.level, 'sine', .005, cue.thump.to / cue.thump.from);
       if (cue.shimmer) {
         const tail = at + (cue.notes.length - 1) * (cue.gap ?? .05);
-        cue.shimmer.forEach((freq, index) => tone(sfxBus, freq, tail + index * .045, .18, cue.level * .35, 'sine', .005));
+        cue.shimmer.forEach((freq, index) => tone(sfxBus, freq * pitch, tail + index * .045, .18, cue.level * .35, 'sine', .005));
       }
     },
   };
