@@ -32,7 +32,7 @@ test('dated price snapshot matches the page and keeps every deck under $100',()=
  }
 });
 test('budget hub is static, honest about prices and linked from related pages',()=>{
- assert.ok(!/<script(?![^>]*header-profile\.js)/.test(html));
+ assert.ok(!/<script(?![^>]*(?:header-profile\.js|pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js))/.test(html));
  assert.match(html,/not a checkout quote/);
  assert.match(html,/exclude tax and shipping/);
  assert.match(readFileSync('sitemap.xml','utf8'),/\/budget-commanders<\/loc>/);
