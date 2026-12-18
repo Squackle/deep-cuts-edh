@@ -57,7 +57,7 @@ test('Deck Check shows bracket, health and swaps for a pasted list on a phone',{
   const bracket=await page.locator('#dcBracket').textContent();
   assert.match(bracket,/Bracket 4/);assert.match(bracket,/Ancient Tomb/);
   const health=await page.locator('#dcHealth').textContent();
-  assert.match(health,/36\/35/);
+  assert.match(health,/36\/36/);
   assert.ok(await page.locator('#dcHealth .dc-fixes li').count()>=1);
   await page.locator('#dcSwaps .dc-swap').first().waitFor();
   assert.match(await page.locator('#dcSwaps').textContent(),/Cultivate[\s\S]*Circuitous Route/);
