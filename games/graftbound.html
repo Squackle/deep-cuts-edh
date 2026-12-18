@@ -18,10 +18,11 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/retro.css"><link rel="stylesheet" href="/theme-v2.css">
 <link rel="stylesheet" href="/header-profile.css"><link rel="stylesheet" href="/games.css">
-<link rel="stylesheet" href="/release-polish.css"><link rel="stylesheet" href="/games/graftbound.css">
+<link rel="stylesheet" href="/release-polish.css"><link rel="stylesheet" href="/games/graftbound.css"><link rel="stylesheet" href="/games/game-fullscreen.css">
 <script defer src="/header-profile.js"></script>
 <script defer src="/arcade-journey.js"></script>
 <script type="module" src="/games/graftbound-beta.js"></script>
+<script type="module" src="/games/game-fullscreen.js"></script>
 </head><body class="gb-canonical-page">
 <a class="skip-link" href="#main">Skip to GRAFTBOUND</a>
 <header class="site-header"><div class="wrap header-inner"><a class="wordmark" href="/" aria-label="Deep Cuts EDH home"><span class="wordmark-symbol" aria-hidden="true"><img src="/assets/deep-cuts-mark.svg" width="46" height="56" alt=""></span><span class="wordmark-copy">DEEP CUTS <em>EDH</em><small>BEGIN AS NOTHING.</small></span></a><nav class="primary-nav" aria-label="Main navigation"><a href="/#latest">RESCUE REPORT</a><a href="/underplayed-commanders">COMMANDERS</a><a href="/library">CARD LIBRARY</a><a href="/deck">TOOLS & RESOURCES</a><a class="workshop-link daily-games-nav-link" href="/games" aria-current="page">ARCADE</a><a href="/nominations">NOMINATIONS</a><a href="/community">COMMUNITY</a><a class="member-nav-link" href="/members">MEMBERS' LOUNGE</a></nav></div></header>
@@ -41,7 +42,8 @@
    <p>Play free without an account. Adventures, achievements and Daily Graft records stay in this browser. No scores are submitted.</p>
   </div>
  </section>
- <section class="gb-canonical-play gb-beta-play" id="gb-play" aria-label="Play GRAFTBOUND">
+ <section class="gb-canonical-play gb-beta-play" id="gb-play" aria-label="Play GRAFTBOUND" data-game-fullscreen>
+  <div class="game-fs-bar"><a class="game-fs-home" href="/games" hidden>← ARCADE</a><button class="game-fs-button" type="button" aria-label="Full screen" title="Full screen"></button></div>
   <iframe id="graftboundGame" title="GRAFTBOUND — first-party game"
     src="/games/graftbound-play/beta/"
     loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe>
