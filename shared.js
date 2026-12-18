@@ -1,8 +1,9 @@
+import {GAME_CHANGER_NAMES} from "./game-changers.js";
 
 export const KEY="deepcuts-deck-v1";
 export const formats=["commander","standard","pioneer","modern","legacy","vintage","pauper","historic","brawl","timeless","alchemy"];
-// Official 53 Game Changers snapshot, October 2026. See Scryfall is:gamechanger for updates.
-export const GAME_CHANGERS=new Set(("Ad Nauseam|Ancient Tomb|Aura Shards|Biorhythm|Bolas's Citadel|Braids, Cabal Minion|Chrome Mox|Coalition Victory|Consecrated Sphinx|Crop Rotation|Cyclonic Rift|Demonic Tutor|Drannith Magistrate|Enlightened Tutor|Farewell|Field of the Dead|Fierce Guardianship|Force of Will|Gaea's Cradle|Gamble|Gifts Ungiven|Glacial Chasm|Grand Arbiter Augustin IV|Grim Monolith|Humility|Imperial Seal|Intuition|Jeska's Will|Lion's Eye Diamond|Mana Vault|Mishra's Workshop|Mox Diamond|Mystical Tutor|Narset, Parter of Veils|Natural Order|Necropotence|Notion Thief|Opposition Agent|Orcish Bowmasters|Panoptic Mirror|Rhystic Study|Seedborn Muse|Serra's Sanctum|Smothering Tithe|Survival of the Fittest|Teferi's Protection|Tergrid, God of Fright|Thassa's Oracle|The One Ring|The Tabernacle at Pendrell Vale|Underworld Breach|Vampiric Tutor|Worldly Tutor").split("|").map(normalizedName));
+// Official Game Changers: see game-changers.js (Wizards, December 14, 2026).
+export const GAME_CHANGERS=new Set(GAME_CHANGER_NAMES.map(normalizedName));
 export const manaLetters=["W","U","B","R","G"];
 export const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export function readDeck(){
