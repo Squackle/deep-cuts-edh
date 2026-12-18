@@ -280,7 +280,7 @@ test('Brand-search copy describes the actual Commander site without losing its i
  assert.match(html,/<h1 id="hubTitle">Find a commander nobody at your table has seen<\/h1>/);
  assert.match(html,/<option value="5">Up to \$5<\/option>/);
  const matchmaker=readFileSync('matchmaker.html','utf8');
- assert.match(matchmaker,/COMMANDER CARD PRICE/);
+ assert.match(matchmaker,/Commander card price/);
  assert.match(matchmaker,/not an entire deck/,'Never imply the Matchmaker prices complete decklists');
  const inputs=[title,desc,ogTitle,ogDesc];
  for(const input of inputs)assert.ok((input.toLowerCase().match(/deep cuts edh/g)||[]).length<=1,'No brand keyword stuffing');

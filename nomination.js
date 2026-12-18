@@ -59,7 +59,7 @@
       title.target="_blank";title.rel="noopener noreferrer";title.title="View "+idea.full+" on Scryfall";
       const detail=document.createElement("span");detail.textContent=idea.kind+(idea.status==="upcoming"?" · upcoming":"");
       const button=document.createElement("button");button.type="button";button.className="nomination-suggestion-action";
-      button.textContent="NOMINATE ↗";button.setAttribute("aria-label","Nominate "+idea.full);
+      button.textContent="Nominate";button.setAttribute("aria-label","Nominate "+idea.full);
       button.addEventListener("click",()=>{
         document.getElementById("nomCommander").value=idea.full;
         document.getElementById("nomReason").focus();

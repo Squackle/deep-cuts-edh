@@ -21,7 +21,7 @@ test("Published-rescue count and list are derived from the homepage archive",()=
  const home=read("index.html"),expected=archive(home);
  assert.ok(expected.length>4,"homepage archive should include Weekly Rescues");
  const out=fold(applyPublishedRescues(read("nominations.html"),home));
- assert.ok(out.includes('<span id="rescuePublishedCount">'+expected.length+' reports ↗</span>'));
+ assert.ok(out.includes('<span id="rescuePublishedCount">'+expected.length+' reports</span>'));
  const listed=[...out.matchAll(/<a class="rescue-published-link" href="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(listed,expected);
  // Only original case files link to Community findings.
@@ -46,7 +46,7 @@ test("Pages Function renders the archive into /nominations and fails open",async
  const html=()=>new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8"}});
  const ok=await onRequestGet({request:new Request("https://deepcutsedh.com/nominations"),next:async()=>html(),
   env:{ASSETS:{fetch:async()=>new Response(home,{headers:{"Content-Type":"text/html"}})}}});
- assert.ok((await ok.text()).includes(archive(home).length+" reports ↗"));
+ assert.ok((await ok.text()).includes(archive(home).length+" reports"));
  const missing=await onRequestGet({request:new Request("https://deepcutsedh.com/nominations"),next:async()=>html(),
   env:{ASSETS:{fetch:async()=>new Response("nope",{status:404})}}});
  assert.equal(await missing.text(),page);

@@ -21,7 +21,7 @@ function buildTile(c){
  cardLink.title="View "+c.full+" on Scryfall";title.append(cardLink);
  data.append(title,node("p",c.headline));
  const bottom=node("div",null,"card-bottom");
- const report=link("READ REPORT ↗",reportUrls[c.id],"archive-read");report.setAttribute("aria-label","Read "+c.name+" Rescue Report");
+ const report=link("Read report",reportUrls[c.id],"archive-read");report.setAttribute("aria-label","Read "+c.name+" Rescue Report");
  bottom.append(node("span","DEEP CUT"),report);
  article.append(top,mark,data,bottom);
  return article;
@@ -51,10 +51,10 @@ function openCase(id){
  const ul=node("ul");for(const card of c.tech)ul.append(node("li",card));tech.append(ul);
  const footer=node("div",null,"modal-footer");
  footer.append(node("span",c.status==="upcoming"?"UPCOMING CARD · CHECK LEGALITY AT RELEASE":"FULL REPORT COMING LATER"));
- footer.append(external("SCRYFALL ↗","https://scryfall.com/search?q="+encodeURIComponent('!"'+c.full+'"')));
- footer.append(external("TCGPLAYER ↗","https://www.tcgplayer.com/search/magic/product?productLineName=magic&q="+encodeURIComponent(c.name)+"&view=grid"));
- footer.append(external("MOXFIELD ↗","https://www.moxfield.com/"));
- footer.append(external("MTGGOLDFISH ↗","https://www.mtggoldfish.com/deck_searches/new"));
+ footer.append(external("Scryfall ↗","https://scryfall.com/search?q="+encodeURIComponent('!"'+c.full+'"')));
+ footer.append(external("TCGplayer ↗","https://www.tcgplayer.com/search/magic/product?productLineName=magic&q="+encodeURIComponent(c.name)+"&view=grid"));
+ footer.append(external("Moxfield ↗","https://www.moxfield.com/"));
+ footer.append(external("MTGGoldfish ↗","https://www.mtggoldfish.com/deck_searches/new"));
  modalBody.append(node("div",c.badge.toUpperCase()+" · DEEP CUT","modal-eyebrow"),titleRow,node("p",c.headline,"modal-tagline"),diagnosis,two,tech,footer);
  dialog.showModal();
 }

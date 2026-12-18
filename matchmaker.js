@@ -38,7 +38,7 @@ async function fetchVerifiedCards(){
  return cardsPromise;
 }
 function profileLink(name){
- const a=node("a","RESEARCH THIS COMMANDER ↗","mm-link");
+ const a=node("a","Find deep cuts for this commander","mm-link");
  a.href="/deep-cut-finder?commander="+encodeURIComponent(name);
  return a;
 }
@@ -78,12 +78,12 @@ function resultCard(pick,index){
  info.append(footer);
  const buttons=node("div",undefined,"mm-card-links");
  buttons.append(profileLink(card.name));
- const share=node("a","MAKE A SHAREABLE CASE FILE ↗","mm-link mm-muted");
+ const share=node("a","Make a share card","mm-link mm-muted");
  share.href="/case-file?commander="+encodeURIComponent(card.name);buttons.append(share);
- const library=node("a","FIND IN CARD LIBRARY ↗","mm-link mm-muted");
+ const library=node("a","Find in card library","mm-link mm-muted");
  library.href="/library?q="+encodeURIComponent(card.name);buttons.append(library);
  const scryfall=outbound(card.scryfall_uri);
- if(scryfall){const a=node("a","CHECK CARD ↗","mm-link mm-muted");a.href=scryfall;a.target="_blank";a.rel="noopener noreferrer";buttons.append(a)}
+ if(scryfall){const a=node("a","Card on Scryfall ↗","mm-link mm-muted");a.href=scryfall;a.target="_blank";a.rel="noopener noreferrer";buttons.append(a)}
  info.append(buttons);item.append(art,info);return item;
 }
 function resultURL(prefs,seed){

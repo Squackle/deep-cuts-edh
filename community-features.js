@@ -50,7 +50,7 @@ function importWorkshop(){
   if(!raw)throw Error("No local Workshop deck found. Open the Workshop and save a deck first.");
   const d=JSON.parse(raw);
   if(!Array.isArray(d.commanders)||!Array.isArray(d.cards)||!d.cards.length)throw Error("The Workshop deck is empty. Add cards first.");
-  fillForm(d,d.commanders[0]+" — Field Build");state.editing="";$("saveDeck").textContent="PUBLISH NEW DECK ↗";
+  fillForm(d,d.commanders[0]+" — Field Build");state.editing="";$("saveDeck").textContent="Publish new deck";
   msg("Local Workshop list imported into the editor. Nothing was published yet.");$("deckForm").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(e){msg(e.message,true)}
 }
@@ -68,11 +68,11 @@ export async function openDeck(id){
  n.append(el("h3",r.deck.title),appendProfileMentions(el("p"),r.deck.commander+" · @"+r.deck.handle+" · version "+r.deck.version));
  const raw=r.deck.content,pre=el("pre","COMMANDER\n"+raw.commanders.map(s=>"1 "+s).join("\n")+"\n\nMAINBOARD\n"+raw.cards.map(c=>c.qty+" "+c.name).join("\n"),"cm-decklist");n.append(pre);
  const source=normalizeDeckSourceUrl(raw.sourceUrl);
- if(source){const a=link("VIEW ORIGINAL DECK SOURCE ↗",source);a.target="_blank";a.rel="noopener noreferrer";n.append(a)}
+ if(source){const a=link("View original deck source ↗",source);a.target="_blank";a.rel="noopener noreferrer";n.append(a)}
  n.append(button("EXPORT DECK SNAPSHOT ↧",()=>exportDeckSnapshot(r.deck),true));
  n.append(sharePanel("deck",r.deck.id,r.deck.title+": a "+r.deck.commander+" brew by @"+r.deck.handle+" on Deep Cuts EDH"));
  if(state.me?.id===r.deck.owner_id){
-  n.append(button("EDIT NEW VERSION",()=>{state.editing=r.deck.id;fillForm(raw,r.deck.title);$("saveDeck").textContent="SAVE NEW VERSION ↗";$("deckForm").elements.title.disabled=true;$("deckForm").scrollIntoView({block:"start",behavior:"smooth"})}));
+  n.append(button("Edit new version",()=>{state.editing=r.deck.id;fillForm(raw,r.deck.title);$("saveDeck").textContent="Save new version";$("deckForm").elements.title.disabled=true;$("deckForm").scrollIntoView({block:"start",behavior:"smooth"})}));
   n.append(button("DELETE PUBLIC DECK",async()=>{if(!confirm("Permanently delete this public deck, its history and discussion?"))return;const x=await attempt(()=>write({action:"delete_deck",id:r.deck.id}));if(x){section.hidden=true;state.deck=null;loadGallery()}},true));
  }
  const ver=$("deckVersions");clear(ver);ver.append(el("h3","EVOLUTION HISTORY"));
@@ -96,7 +96,7 @@ async function loadGallery(){
  if(!x.decks.length)empty(dest,"No public decks yet. Publish the first field build.");
  for(const d of x.decks){
   const n=card(d.title,d.commander,"@"+d.handle+" · v"+d.version+" · "+d.comments+" comments");
-  n.append(button("OPEN DECK / DECK DOCTOR ↗",()=>openDeck(d.id)));dest.append(n);
+  n.append(button("Open deck",()=>openDeck(d.id)));dest.append(n);
  }
  await loadMyDecks();
 }
@@ -172,7 +172,7 @@ async function loadChallengeDetail(){
   const n=card(entry.title,entry.commander+(preview?" · PRE-RELEASE: showcase entry, not Commander-legal":""),
    "@"+entry.handle+" · "+entry.votes+" community votes");
   if(topVoted===entry.deck_id){n.classList.add("cm-challenge-winner");n.prepend(el("span","🏆 MOST-VOTED BUILD","cm-top-vote-label"))}
-  n.append(button("SEE BUILD ↗",()=>openDeck(entry.deck_id),true));
+  n.append(button("See build",()=>openDeck(entry.deck_id),true));
   if(open)n.append(button("VOTE FOR THIS BUILD",async()=>{
    const r=await attempt(()=>write({action:"vote",challenge_id:ch.id,deck_id:entry.deck_id}),"Vote saved for this challenge.");
    if(r)loadChallengeDetail();
@@ -208,7 +208,7 @@ async function scanGems(){
   const seen=(data.data||[]).slice(0,8);
   if(!seen.length)return empty(dest,"No matching cards.");
   for(const c of seen){const n=card(c.name,c.type_line||"","Scryfall exploratory result");
-   n.append(link("VIEW CARD ON SCRYFALL ↗",c.scryfall_uri));dest.append(n)}
+   n.append(link("View card on Scryfall ↗",c.scryfall_uri));dest.append(n)}
   msg("Scanner results are leads for manual review, not proof of synergy or low play rate.");
  }catch(e){empty(dest,"Card search unavailable: "+e.message)}
 }
@@ -220,7 +220,7 @@ export async function refreshFeatures(tab){
 export function setupFeatures(){
  $("fromWorkshop").addEventListener("click",importWorkshop);
  $("resetDeckEditor").addEventListener("click",()=>{
-  state.editing="";const f=$("deckForm");f.reset();f.elements.title.disabled=false;$("saveDeck").textContent="PUBLISH NEW DECK ↗";msg("Ready for a new deck.");
+  state.editing="";const f=$("deckForm");f.reset();f.elements.title.disabled=false;$("saveDeck").textContent="Publish new deck";msg("Ready for a new deck.");
  });
  $("deckForm").addEventListener("submit",async e=>{
   e.preventDefault();const f=e.currentTarget;
@@ -229,7 +229,7 @@ export function setupFeatures(){
    const req=state.editing?{action:"version",id:state.editing,deck,note:f.elements.note.value}:{action:"publish_deck",title:f.elements.title.value,deck};
    const res=await attempt(()=>write(req),state.editing?"New deck version saved.":"Deck published to the gallery.");
    if(!res)return;
-   const id=state.editing||res.id;state.editing="";f.elements.title.disabled=false;$("saveDeck").textContent="PUBLISH NEW DECK ↗";
+   const id=state.editing||res.id;state.editing="";f.elements.title.disabled=false;$("saveDeck").textContent="Publish new deck";
    await loadGallery();await openDeck(id);
   }catch(err){msg(err.message,true)}
  });

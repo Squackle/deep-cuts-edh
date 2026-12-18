@@ -28,7 +28,7 @@ export async function loadDispatches(){
    if(!d.read_at)heading.append(el("span","NEW","field-unread"));
    article.append(heading,el("p",dateLabel(d.created_at)+" · "+d.kind.replaceAll("_"," "),"cm-note"));
    const controls=el("div",null,"cm-actions");
-   const open=el("a","OPEN DISPATCH ↗","cm-btn cm-outline");open.href=safeTarget(d.target);
+   const open=el("a","Open","cm-btn cm-outline");open.href=safeTarget(d.target);
    open.addEventListener("click",async event=>{
     if(d.read_at)return;
     event.preventDefault();

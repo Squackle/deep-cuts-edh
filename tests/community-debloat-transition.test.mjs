@@ -13,7 +13,7 @@ test("Legacy Community deck publishing stays accessible while Rescue Challenges 
   assert.match(community,/Rescue Challenges now also accept a pasted decklist directly/);
   for(const id of ["challengeSubmitForm","submitChallengeDeck"])assert.ok(community.includes('id="'+id+'"'));
   assert.match(community,/The Legacy Deck Archive/);
-  assert.match(community,/IMPORT LEGACY LOCAL DECK/);
+  assert.match(community,/Import legacy local deck/);
   assert.doesNotMatch(community,/Publish a deck from your Workshop/);
 });
 

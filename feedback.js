@@ -28,7 +28,7 @@
   const sub=el("p","dc-feedback-helper","No account or email required. Reports are stored privately for site review.");
   widgetRoot=el("div","dc-feedback-turnstile");
   const status=el("p","dc-feedback-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
-  const send=el("button","dc-feedback-send","SEND FEEDBACK ↗");send.type="submit";
+  const send=el("button","dc-feedback-send","Send feedback");send.type="submit";
   form.append(label1,label2,sub,widgetRoot,status,send);dlg.append(close,heading,lead,form);
   document.body.append(open,dlg);
   async function present(kind){

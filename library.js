@@ -111,10 +111,10 @@ function showDetail(c){
  const legal=create("p","","Legality: "+Object.entries(c.legalities||{}).filter(([k,v])=>v==="legal").slice(0,12).map(([k])=>label(k)).join(", "));
  const price=create("p","","USD price: "+(c.prices?.usd?"$"+c.prices.usd:"Unavailable"));
  const add=create("button","retro-button","COPY CARD NAME");add.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(c.name);add.textContent="✓ COPIED"}catch{add.textContent="SELECT CARD NAME ABOVE"}});
- const outbound=create("a","text-link","VIEW ON SCRYFALL ↗");outbound.href=c.scryfall_uri||"https://scryfall.com";outbound.target="_blank";outbound.rel="noopener noreferrer";outbound.style.marginLeft="15px";
+ const outbound=create("a","text-link","View on Scryfall ↗");outbound.href=c.scryfall_uri||"https://scryfall.com";outbound.target="_blank";outbound.rel="noopener noreferrer";outbound.style.marginLeft="15px";
  const shop=create("a","text-link","TCGplayer ↗");shop.href="https://www.tcgplayer.com/search/magic/product?productLineName=magic&q="+encodeURIComponent(c.name)+"&view=grid";shop.target="_blank";shop.rel="noopener noreferrer";shop.style.marginLeft="12px";root.append(h,img,p,oracle,legal,price,add,outbound,shop);
  if(c.set&&c.collector_number){
-  const tagger=create("a","text-link","SCRYFALL TAGGER ↗");
+  const tagger=create("a","text-link","Scryfall Tagger ↗");
   tagger.href="https://tagger.scryfall.com/card/"+encodeURIComponent(c.set)+"/"+encodeURIComponent(c.collector_number);
   tagger.target="_blank";tagger.rel="noopener noreferrer";tagger.style.marginLeft="12px";
   root.append(tagger);

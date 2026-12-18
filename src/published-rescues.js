@@ -6,7 +6,7 @@ import {extractPublishedRescueReports} from './rescue-report-feed.js';
 
 export const COUNT_PLACEHOLDER='<span id="rescuePublishedCount"></span>';
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-const reportCount=n=>n+(n===1?' report':' reports')+' ↗';
+const reportCount=n=>n+(n===1?' report':' reports');
 
 // Original case files have a Community Evidence Board ("Findings"); weeklies do not.
 const findingsSlug=path=>/^\/reports\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path)?.[1]||null;
@@ -16,7 +16,7 @@ export function publishedListHtml(reports){
   const slug=findingsSlug(path);
   return '<li class="rescue-published-item"><a class="rescue-published-link" href="'+escapeHtml(path)+'">'+escapeHtml(title)+'</a>'+
    '<span class="rescue-published-status">Published</span>'+
-   (slug?'<a class="rescue-published-finding-link" href="/community?case='+encodeURIComponent(slug)+'&amp;evidence=1">Findings ↗</a>':'')+
+   (slug?'<a class="rescue-published-finding-link" href="/community?case='+encodeURIComponent(slug)+'&amp;evidence=1">Findings</a>':'')+
    '</li>';
  }).join('');
 }

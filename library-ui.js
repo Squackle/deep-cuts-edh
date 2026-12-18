@@ -26,7 +26,7 @@
   if(element?.tagName==="INPUT")element.addEventListener("input",update);
  });
  document.getElementById("libraryReset")?.addEventListener("click",()=>setTimeout(update,0));
- const submit=form.querySelector('button[type="submit"]');if(submit)submit.textContent="SEARCH CARDS ↗";
+ const submit=form.querySelector('button[type="submit"]');if(submit)submit.textContent="Search cards";
  const box=query.closest(".span-two");if(box)box.style.gridColumn="span 2";
  if(location.search)details.open=true;
  update();

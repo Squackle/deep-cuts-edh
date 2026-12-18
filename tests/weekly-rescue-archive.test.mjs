@@ -65,11 +65,11 @@ test('Every repository edition is complete, Scryfall-sourced and clears the edit
   assert.ok((html.match(/class="weekly-card-link"/g)||[]).length>=3,e.date+' links key cards in the prose');
   assert.doesNotMatch(html,/utm_source/);
  }
- assert.match(reportHtml(editionFor('2026-11-20')),/EDITOR'S REVISION:<\/strong> Updated November 21, 2026/);
- assert.match(reportHtml(editionFor('2026-11-27')),/EDITOR'S REVISION:<\/strong> Updated November 27, 2026/);
+ assert.match(reportHtml(editionFor('2026-11-20')),/Editor's revision:<\/strong> Updated November 21, 2026/);
+ assert.match(reportHtml(editionFor('2026-11-27')),/Editor's revision:<\/strong> Updated November 27, 2026/);
  assert.ok(!editionFor('2026-11-27').synergies.some(x=>x.name==='Steel Golem'),'anti-synergy pick removed');
- assert.match(reportHtml(editionFor('2026-11-13')),/EDITORIAL BACKFILL/);
- assert.match(reportHtml(editionFor('2026-11-06')),/EDITORIAL BACKFILL/);
+ assert.match(reportHtml(editionFor('2026-11-13')),/Editorial backfill/);
+ assert.match(reportHtml(editionFor('2026-11-06')),/Editorial backfill/);
 });
 
 test('Card links are escaped, linked once, and never nest',()=>{

@@ -65,7 +65,7 @@ test("Arcade keeps compact resume navigation and truthful device-only progress o
     await page.goto(origin+"/games",{waitUntil:"domcontentloaded"});
     const back=page.locator(".arcade-continue");
     await back.waitFor();
-    assert.equal((await back.innerText()).trim(),"Continue last game ↗");
+    assert.equal((await back.innerText()).trim(),"Continue last game");
     assert.equal(await page.locator(".arcade-continue-note").innerText(),"Cold Case · Practice round");
     assert.match(await back.getAttribute("aria-label"),/Cold Case, practice round/);
     assert.equal(await back.evaluate(el=>getComputedStyle(el).animationName),"arcade-continue-halo");
@@ -88,7 +88,7 @@ test("Arcade keeps compact resume navigation and truthful device-only progress o
     await page.locator(".games-clue-open").nth(1).waitFor();
     await page.goto(origin+"/games",{waitUntil:"domcontentloaded"});
     await page.locator(".arcade-continue").waitFor();
-    assert.equal((await page.locator(".arcade-continue").innerText()).trim(),"Continue last game ↗");
+    assert.equal((await page.locator(".arcade-continue").innerText()).trim(),"Continue last game");
     assert.equal(await page.locator(".arcade-continue-note").innerText(),"Cold Case · Practice round");
     await page.locator(".arcade-continue").click();
     await page.locator(".games-guess-chip").first().waitFor();

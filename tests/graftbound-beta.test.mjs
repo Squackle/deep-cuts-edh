@@ -121,7 +121,7 @@ test('public shell loads only the new unranked game, with no ranked bridge or sc
   const html=read('games/graftbound.html'),inner=read('games/graftbound-play/beta/index.html');
   assert.match(html,/class="site-header"/);assert.match(html,/class="site-footer"/);
   assert.match(html,/src="\/games\/graftbound-play\/beta\/"/);
-  assert.match(html,/UNRANKED BETA/);assert.doesNotMatch(html,/rankedRun|siteRanked|src="\/games\/graftbound\.js"|name="robots" content="noindex/);
+  assert.match(html,/unranked beta/i);assert.doesNotMatch(html,/rankedRun|siteRanked|src="\/games\/graftbound\.js"|name="robots" content="noindex/);
   assert.match(inner,/noindex,nofollow/);assert.doesNotMatch(inner,/site-ranked|document\.write|game-lab\.pages\.dev/);
   for(const path of ['games/graftbound-beta.js','games/graftbound-play/beta/site-beta.js'])
     assert.doesNotMatch(read(path),/\/api\/graftbound|dc-gb-decision|dc-gb-state|sendBeacon|\bfetch\(/);
