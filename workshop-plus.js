@@ -1,3 +1,4 @@
+import {GAME_CHANGER_NAMES} from "./game-changers.js";
 
 import {readDeck,parseLines,normalizedName,toText} from "./shared.js";
 const $=id=>document.getElementById(id);
@@ -34,7 +35,7 @@ function roleTags(card){
 function metrics(deck){
  const counts=new Map(),roles=new Map(),curve=Array(8).fill(0),colors={W:0,U:0,B:0,R:0,G:0};
  let lands=0,known=0,tapped=0,pips=0,gamechangers=0,fastMana=0,denial=0,extraTurns=0,totalPrice=0,priceMissing=0;
- const changers=new Set("Ad Nauseam|Ancient Tomb|Aura Shards|Biorhythm|Bolas's Citadel|Braids, Cabal Minion|Chrome Mox|Coalition Victory|Consecrated Sphinx|Crop Rotation|Cyclonic Rift|Demonic Tutor|Drannith Magistrate|Enlightened Tutor|Farewell|Field of the Dead|Fierce Guardianship|Force of Will|Gaea's Cradle|Gamble|Gifts Ungiven|Glacial Chasm|Grand Arbiter Augustin IV|Grim Monolith|Humility|Imperial Seal|Intuition|Jeska's Will|Lion's Eye Diamond|Mana Vault|Mishra's Workshop|Mox Diamond|Mystical Tutor|Narset, Parter of Veils|Natural Order|Necropotence|Notion Thief|Opposition Agent|Orcish Bowmasters|Panoptic Mirror|Rhystic Study|Seedborn Muse|Serra's Sanctum|Smothering Tithe|Survival of the Fittest|Teferi's Protection|Tergrid, God of Fright|Thassa's Oracle|The One Ring|The Tabernacle at Pendrell Vale|Underworld Breach|Vampiric Tutor|Worldly Tutor".split("|").map(normalizedName));
+ const changers=new Set(GAME_CHANGER_NAMES.map(normalizedName));
  const fast=new Set(["solring","manacrypt","manavault","chromemox","moxdiamond","moxopal","lionseyediamond","lotuspetal","darkritual","jewelledlotus","jeweledlotus"]);
  for(const item of deck.cards||[]){
   const q=Number(item.qty)||0,c=item.card;if(!c||!q)continue;known+=q;
