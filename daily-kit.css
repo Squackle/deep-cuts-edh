@@ -1,0 +1,73 @@
+/* Daily puzzle sheets (how-to, results) and shared daily touches. Loaded only
+   by the four daily puzzle pages. */
+.games-puzzle-status{position:relative}
+.dk-tools{display:inline-flex;gap:6px;margin-left:auto}
+.dk-icon-button{width:34px;height:34px;border-radius:50%;border:1px solid #bba882;background:#fffbf1;color:#254a3a;font:800 16px/1 ui-sans-serif,system-ui,sans-serif;display:inline-grid;place-items:center;cursor:pointer}
+.dk-icon-button:hover{background:#f0e5ce}
+.dk-icon-button:focus-visible,.dk-primary:focus-visible,.dk-close:focus-visible{outline:3px solid #ac7533;outline-offset:2px}
+dialog.dk-sheet{width:min(420px,calc(100% - 24px));max-height:min(88vh,720px);border:0;border-radius:14px;background:#fffbf1;color:#26342f;padding:0;box-shadow:0 24px 70px #0007;overflow:auto;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+dialog.dk-sheet::backdrop{background:#0b0f0dcc}
+.dk-sheet[open]{animation:dk-in .2s ease-out}
+@keyframes dk-in{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.dk-close{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#52635d;font-size:18px;cursor:pointer}
+.dk-close:hover{background:#efe6d2}
+.dk-body{padding:26px 22px 22px;display:grid;gap:16px}
+.dk-title{font:700 24px Georgia,serif;color:#213a30;margin:0;padding-right:36px}
+.dk-lines{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px;line-height:1.4}
+.dk-lines li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.dk-icon{font-size:18px;text-align:center;line-height:1.2}
+.dk-example{border-top:1px solid #e2d6bd;border-bottom:1px solid #e2d6bd;padding:14px 0;display:grid;gap:8px;font-size:14px;color:#52635d}
+.dk-tiles{display:flex;gap:5px}
+.dk-tile{width:38px;height:38px;display:grid;place-items:center;border:2px solid #c7b896;border-radius:4px;font:850 18px ui-sans-serif,system-ui;color:#304c3b;background:#fffdf6}
+.dk-tile.correct{background:#315d47;border-color:#315d47;color:#fff}
+.dk-tile.present{background:#af8945;border-color:#af8945;color:#fff}
+.dk-row{font-size:26px;letter-spacing:2px;line-height:1.2}
+.dk-tile.absent{background:#7d8580;border-color:#7d8580;color:#fff}
+.dk-chiprow{display:flex;flex-wrap:wrap;gap:6px}
+.dk-chip{padding:7px 10px;border-radius:6px;font-size:13px;font-weight:700;background:#efe6d2;color:#2c3a34}
+.dk-chip.on{background:#2f4f40;color:#fff}
+.dk-primary{min-height:48px;border:0;border-radius:24px;background:#294d3d;color:#fff6e5;font:800 16px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.dk-primary:hover{background:#346850}
+.dk-score{display:grid;gap:2px;text-align:center;padding-right:0}
+.dk-headline{font:700 15px ui-sans-serif,system-ui;color:#52635d}
+.dk-points{font:700 44px/1.1 Georgia,serif;color:#213a30}
+.dk-won .dk-points{color:#315d47}
+.dk-answer{text-align:center;margin:-6px 0 0;font:700 18px Georgia,serif;color:#213a30}
+.dk-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.dk-stat strong{display:block;font:700 24px Georgia,serif;color:#213a30}
+.dk-stat span{font-size:11px;color:#6b7470}
+.dk-dist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:700 13px ui-sans-serif,system-ui}
+.dk-dist li{display:grid;grid-template-columns:24px 1fr;gap:6px;align-items:center}
+.dk-bar-label{text-align:center;color:#52635d}
+.dk-bar{display:block;min-width:22px;padding:3px 7px;text-align:right;background:#9aa39d;color:#fff;border-radius:3px;transition:width .4s ease-out}
+.dk-today .dk-bar{background:#315d47}
+.dk-nudge{margin:0;text-align:center;font-size:14px}
+.dk-nudge a{color:#254a3a;font-weight:800;text-decoration:underline}
+.dk-said{margin:-8px 0 0;min-height:1em;text-align:center;font-size:13px;color:#52635d}
+.dk-next{margin:0;text-align:center;font-size:14px;color:#52635d}
+.dk-countdown{font:800 18px ui-monospace,SFMono-Regular,Menlo,monospace;color:#213a30;margin-left:4px}
+.dk-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:14px;font-weight:700}
+.dk-links a{color:#254a3a;text-decoration:underline;text-underline-offset:3px}
+.dk-next-game{margin-left:auto}
+.dk-copy{width:100%;font:13px ui-monospace,monospace}
+.dk-result-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.dk-result-bar .games-button,.dk-result-bar .arcane-action,.dk-result-bar .arcane-copy{text-transform:none;letter-spacing:0;font-size:15px}
+/* About this puzzle: the old disclosure, folded away. */
+details.games-disclosure>summary{cursor:pointer;font-weight:800;color:#26342f;font-size:14px;list-style-position:inside}
+details.games-disclosure[open]>summary{margin-bottom:12px}
+details.games-disclosure h2{font-size:16px}
+/* Plain-case controls on the daily pages. */
+.dk-daily .games-button,.dk-daily .arcane-action,.dk-daily .arcane-copy,.dk-daily .arcane-hint-button,.dk-daily .games-suspect,.dk-daily .games-puzzle-status,.dk-daily .arcane-case-header,.dk-daily .arcane-bottom-actions a{text-transform:none;letter-spacing:.01em}
+/* Conspiracy Board: one color per group, matching the share squares. */
+.arcane-solved-group.dk-g0{background:#f3e2a6;border-color:#c9a944}
+.arcane-solved-group.dk-g1{background:#cfe3c6;border-color:#6f9a63}
+.arcane-solved-group.dk-g2{background:#cfdff0;border-color:#5c88b2}
+.arcane-solved-group.dk-g3{background:#e2d3ec;border-color:#8a64a2}
+.arcane-solved-group.dk-missed{opacity:.75}
+/* Cipher: each new row flips in tile by tile. */
+.arcane-word-row.dk-flip .arcane-letter{animation:dk-flip .42s ease-out both}
+.arcane-word-row.dk-shake{animation:dk-shake .32s}
+@keyframes dk-flip{0%{transform:rotateX(90deg)}100%{transform:none}}
+@keyframes dk-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.dk-sheet[open],.arcane-word-row.dk-flip .arcane-letter,.arcane-word-row.dk-shake{animation:none}.dk-bar{transition:none}}
+@media(max-width:500px){.dk-body{padding:24px 16px 18px}.dk-points{font-size:38px}}
