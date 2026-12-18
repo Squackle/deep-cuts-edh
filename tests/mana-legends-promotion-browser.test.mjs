@@ -74,6 +74,15 @@ test('Mana Legends in the Arcade: site template, a full round inside the frame, 
    assert.equal(await frame.locator('a.home-back').getAttribute('target'),'_top');
    assert.equal(await frame.locator('[name=display-name]').isVisible(),false);
    assert.ok(await page.evaluate(k=>!!localStorage.getItem(k),PROFILE_KEY));
+   // Full screen toggle, last: headless Chromium's viewport emulation can misreport click points after a native full screen exit.
+   // Native where the browser allows it, otherwise the stage covers the window.
+   const fsButton=page.locator('#mana-legends-play .game-fs-button');
+   const fsLabel=label=>page.waitForFunction(l=>document.querySelector('#mana-legends-play .game-fs-button').getAttribute('aria-label')===l,label);
+   await fsButton.click();await fsLabel('Exit full screen');
+   const full=await page.locator('#mana-legends-play iframe').boundingBox();
+   assert.ok(full.y<=40&&full.y+full.height>=viewport.height-1,'full screen frame fills the window: '+JSON.stringify(full));
+   await fsButton.click();await fsLabel('Full screen');
+   assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('game-fs-lock')),false);
    assert.deepEqual(api,[],'no Game Lab API calls from the site copy');
    assert.equal(errors.length,0,errors.join('; '));
    await page.close();

@@ -1,0 +1,19 @@
+/* Full screen toggle for embedded Arcade games (games/game-fullscreen.js). */
+[data-game-fullscreen]{--game-fs-bar:36px}
+.game-fs-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:var(--game-fs-bar);padding:0 6px;box-sizing:border-box}
+.game-fs-button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #eed29b55;border-radius:6px;background:#0006;color:#eed29b;cursor:pointer}
+.game-fs-button:hover{background:#eed29b22}
+.game-fs-button:focus-visible{outline:3px solid #eed29b;outline-offset:1px}
+.game-fs-button svg{width:18px;height:18px}
+.game-fs-home{margin-right:auto;color:#eed29b;font-size:12px;letter-spacing:.06em;text-decoration:none}
+.game-fs-home:hover,.game-fs-home:focus-visible{text-decoration:underline}
+.game-fs-home[hidden]{display:none!important}
+[data-game-fullscreen]:fullscreen{display:flex;flex-direction:column;padding:0;border:0}
+[data-game-fullscreen]:-webkit-full-screen{display:flex;flex-direction:column;padding:0;border:0}
+[data-game-fullscreen].game-fs-cover{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;width:auto;max-width:none;height:100vh;height:100dvh;margin:0;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border:0;box-sizing:border-box}
+[data-game-fullscreen].game-fs-cover>.game-fs-bar{padding-top:env(safe-area-inset-top);height:calc(var(--game-fs-bar) + env(safe-area-inset-top))}
+[data-game-fullscreen]:fullscreen>iframe{flex:1 1 auto;height:auto!important;min-height:0!important}
+[data-game-fullscreen]:-webkit-full-screen>iframe{flex:1 1 auto;height:auto!important;min-height:0!important}
+[data-game-fullscreen].game-fs-cover>iframe{flex:1 1 auto;height:auto!important;min-height:0!important}
+html.game-fs-lock,html.game-fs-lock body{overflow:hidden}
+html.game-fs-lock .gb-wide-stage{transform:none;left:auto}
