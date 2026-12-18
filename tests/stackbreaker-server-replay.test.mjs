@@ -70,12 +70,12 @@ test('Server independently checks accepted actions; fabricated wins never accept
  assert.throws(()=>replayServerMoves(s,Array(141).fill({type:'pass'})),/Too many moves/);
 });
 test('Authenticated Stackbreaker API defaults disabled and does not touch DB',async()=>{
- const req=new Request('https://deep-cuts-edh.pages.dev/api/stackbreaker');
+ const req=new Request('https://deepcutsedh.com/api/stackbreaker');
  const out=await onRequestGet({request:req,env:{}});
  assert.equal(out.status,503);
  const value=await out.json();
  assert.match(value.error,/not yet enabled/);
- const post=await onRequestPost({request:new Request('https://deep-cuts-edh.pages.dev/api/stackbreaker',{
+ const post=await onRequestPost({request:new Request('https://deepcutsedh.com/api/stackbreaker',{
  method:'POST',headers:{Origin:'https://attacker.example','Content-Type':'application/json'},
  body:JSON.stringify({action:'start'})}),env:{}});
  assert.equal(post.status,403);

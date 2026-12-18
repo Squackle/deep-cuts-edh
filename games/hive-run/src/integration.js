@@ -5,7 +5,7 @@
  * Public profile URLs remain intentionally external while sites are separate.
  */
 export const GAME_ID="hive-run";
-export const PROFILE_ORIGIN="https://deep-cuts-edh.pages.dev";
+export const PROFILE_ORIGIN="https://deepcutsedh.com";
 export const API_URL=new URL("../api/leaderboard",import.meta.url).toString();
 export const profileLink=handle=>{
  if(typeof handle!=="string"||!/^[A-Za-z][A-Za-z0-9_]{2,23}$/.test(handle))return null;

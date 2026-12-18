@@ -16,7 +16,7 @@ test("Dispatch features the newest published report and links only to real publi
  assert.equal(d.ok,true);assert.equal(d.sendReady,true);
  assert.equal(d.issue.featured.url,"/rescues/2026-11-27");
  assert.match(d.rendered.html,/Abigale, Eloquent First-Year: Drawback Surgery/);
- assert.match(d.rendered.text,/https:\/\/deep-cuts-edh\.pages\.dev\/rescues\/2026-11-20/);
+ assert.match(d.rendered.text,/https:\/\/deepcutsedh\.com\/rescues\/2026-11-20/);
  assert.match(d.rendered.text,/\/games\/cold-case/);
  assert.match(d.rendered.text,/\/matchmaker/);
  assert.doesNotMatch(d.rendered.text,/Fifth/,"only the three previous reports are listed");

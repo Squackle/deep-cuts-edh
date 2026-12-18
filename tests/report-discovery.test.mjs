@@ -37,7 +37,7 @@ test('weekly SSR and Arcade expose meaningful reciprocal discovery paths',()=>{
 
 test('original report structured data is truthful and points to the existing canonical article',()=>{
  for(const slug of Object.keys(checks)){
-  const html=read('reports/'+slug+'.html'),canonical='https://deep-cuts-edh.pages.dev/reports/'+slug;
+  const html=read('reports/'+slug+'.html'),canonical='https://deepcutsedh.com/reports/'+slug;
   const data=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
   assert.equal(data['@type'],'Article');assert.equal(data.url,canonical);assert.equal(data.mainEntityOfPage['@id'],canonical);
   assert.equal(data.publisher.name,'Deep Cuts EDH');assert.ok(data.headline);

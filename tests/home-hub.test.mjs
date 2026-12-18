@@ -44,7 +44,7 @@ function hasApprovedAdScript(markup){
  try{return fixtureTags(markup,/<!--|<script(?=[\s/>])/gi).filter(({attrs})=>attrs.get("src")===approvedAdScript).length===1}catch{return false}
 }
 const officialSource='https://github.com/Squackle/deep-cuts-edh';
-const officialWebsite='https://deep-cuts-edh.pages.dev/';
+const officialWebsite='https://deepcutsedh.com/';
 function hasOfficialSourceLink(markup){
  try{
   const candidates=fixtureTags(markup,/<!--|<a(?=[\s/>])/gi).filter(({attrs,end})=>attrs.get("href")===officialSource||markup.startsWith("GITHUB SOURCE ↗</a>",end));
@@ -117,7 +117,7 @@ test('Homepage loads only the shared lightweight UI scripts',()=>{
  assert.ok(html.includes('href="/home-styles.css"'));
 });
 test('Branding, indexing, and accessible structure remain',()=>{
- assert.match(html,/<link rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/"/);
+ assert.match(html,/<link rel="canonical" href="https:\/\/deepcutsedh\.com\/"/);
  assert.match(html,/<meta name="google-site-verification"/);
  assert.match(html,/<header class="site-header">/);
  assert.match(html,/<nav class="primary-nav"/);
@@ -242,7 +242,7 @@ test('Brand-search copy describes the actual Commander site without losing its i
  const data=JSON.parse(schema);
  assert.equal(data['@type'],'WebSite');
  assert.equal(data.name,'Deep Cuts EDH');
- assert.equal(data.url,'https://deep-cuts-edh.pages.dev/');
+ assert.equal(data.url,'https://deepcutsedh.com/');
  assert.match(data.description,/Underplayed Commander ideas/);
  assert.match(html,/DEEP CUTS EDH \/ UNDERPLAYED COMMANDERS/);
  assert.match(html,/<h1 id="hubTitle">Old legends\.<br><em>New purpose\.<\/em><\/h1>/);

@@ -12,7 +12,7 @@ test('Final Turn page uses the shared site header/footer and embeds the drill',(
  assert.equal(header(page)?.replace('FINAL TURN · BETA','ONE STACK. ONE DAY.'),header(daily));
  assert.equal(footer(page),footer(daily));
  assert.ok(page.includes('src="./play.html"'));
- assert.ok(page.includes('rel="canonical" href="https://deep-cuts-edh.pages.dev/games/stackbreaker/final-turn/"'));
+ assert.ok(page.includes('rel="canonical" href="https://deepcutsedh.com/games/stackbreaker/final-turn/"'));
 });
 test('Drill document has no Game Lab dependencies and keeps its controls',()=>{
  for(const id of ['stack','lands','hand','mana','pass','restart','log','feedback','oppLife','myLife'])assert.ok(game.includes('id="'+id+'"'),id);

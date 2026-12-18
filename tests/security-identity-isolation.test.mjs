@@ -40,7 +40,7 @@ test("Issue #38: deck deletes always scope to signed-in owner instead of client-
 });
 test("Issue #38: malformed Authorization bearer must not fall back to a valid remembered-device cookie",async()=>{
  const db={prepare(){throw Error("Invalid bearer must not query device session or profile")}};
- const request=new Request("https://deep-cuts-edh.pages.dev/api/community",{headers:{
+ const request=new Request("https://deepcutsedh.com/api/community",{headers:{
   Authorization:"Bearer dcprofile1_bad",
   Cookie:"__Host-dc_device=dcdevice1_"+"f".repeat(64)
  }});
@@ -53,7 +53,7 @@ import {onRequestPost as arcanePost} from "../functions/api/arcane-games.js";
 import {hash} from "../src/community-core.js";
 import {buildArcanePuzzle,chicagoDate,cipherLetters} from "../src/arcane-game-data.js";
 
-const base="https://deep-cuts-edh.pages.dev";
+const base="https://deepcutsedh.com";
 const accountA="a".repeat(32),accountB="b".repeat(32);
 const keys={
  [accountA]:"dcprofile1_"+accountA+"_"+"c".repeat(64),

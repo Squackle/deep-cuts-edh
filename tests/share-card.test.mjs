@@ -35,7 +35,7 @@ test('card model reads only public report fields',()=>{
  const m=rescueCardModel(report);
  const all=JSON.stringify(m)+cardSvg(m)+sharePanelHtml(m);
  for(const secret of ['INTERNAL','secret@example.com','UNPUBLISHED'])assert.ok(!all.includes(secret),secret);
- assert.equal(m.url,'https://deep-cuts-edh.pages.dev/rescues/2026-10-30');
+ assert.equal(m.url,'https://deepcutsedh.com/rescues/2026-10-30');
  assert.equal(m.imagePath,'/share/rescues/2026-10-30.svg?v=3');
  assert.equal(m.pngPath,'/share/rescues/2026-10-30.png?v=3');
  assert.throws(()=>rescueCardModel({...report,date:'../../x'}));
@@ -59,10 +59,10 @@ test('hostile titles cannot inject markup into SVG, meta or panel',()=>{
 
 test('report page carries Open Graph tags and the share panel',()=>{
  const html=reportHtml(report);
- assert.match(html,/<meta property="og:image" content="https:\/\/deep-cuts-edh\.pages\.dev\/share\/rescues\/2026-10-30\.png\?v=3">/);
+ assert.match(html,/<meta property="og:image" content="https:\/\/deepcutsedh\.com\/share\/rescues\/2026-10-30\.png\?v=3">/);
  assert.match(html,/<meta property="og:image:type" content="image\/png">/);
  assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
- assert.match(html,/<meta property="og:url" content="https:\/\/deep-cuts-edh\.pages\.dev\/rescues\/2026-10-30">/);
+ assert.match(html,/<meta property="og:url" content="https:\/\/deepcutsedh\.com\/rescues\/2026-10-30">/);
  assert.match(html,/data-share-card/);assert.match(html,/data-share-action="copy"/);assert.match(html,/data-share-action="png"/);
  assert.match(html,/<script defer src="\/share-card\.js"><\/script>/);
  assert.match(html,/<header class="site-header">/,'shared header retained');

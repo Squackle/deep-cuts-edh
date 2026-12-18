@@ -28,7 +28,7 @@ async function catalog(context){
    }catch{}
   }
   try{
-   const res=await fetch(SOURCE,{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.0 (artist search; https://deep-cuts-edh.pages.dev)"},
+   const res=await fetch(SOURCE,{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.0 (artist search; https://deepcutsedh.com)"},
     signal:AbortSignal.timeout(8500)});
    if(!res.ok)throw Error("Scryfall artist catalog unavailable");
    const body=await res.json();

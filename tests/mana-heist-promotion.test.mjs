@@ -23,7 +23,7 @@ test('game shell uses production navigation and assets with truthful unranked me
  assert.match(html,/<title>Mana Heist.*Deep Cuts EDH<\/title>/);
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
  assert.equal((html.match(/rel="canonical"/g)||[]).length,1);
- assert.match(html,/https:\/\/deep-cuts-edh.pages.dev\/games\/mana-heist\//);
+ assert.match(html,/https:\/\/deepcutsedh.com\/games\/mana-heist\//);
  assert.match(html,/<script async src="\/site-analytics\.js"><\/script>/);
  assert.match(html,/href="\/games"/);assert.match(html,/\/assets\/favicon.svg/);
  assert.match(html,/SOLO · UNRANKED BETA/);assert.match(html,/does not submit profile scores/);
@@ -32,7 +32,7 @@ test('game shell uses production navigation and assets with truthful unranked me
 });
 test('Arcade discovery and canonical route retain all existing games',()=>{
  const hub=read('games.html'),sitemap=read('sitemap.xml');
- assert.match(hub,/href="\/games\/mana-heist\/"/);assert.match(sitemap,/<loc>https:\/\/deep-cuts-edh.pages.dev\/games\/mana-heist\/<\/loc>/);
+ assert.match(hub,/href="\/games\/mana-heist\/"/);assert.match(sitemap,/<loc>https:\/\/deepcutsedh.com\/games\/mana-heist\/<\/loc>/);
  for(const route of ['hive-run/','stackbreaker','cold-case','obscurity-ladder','arcane-cipher','conspiracy-board'])assert.ok(hub.includes('href="/games/'+route+'"'),route);
  assert.match(read('_redirects'),/\/games\/mana-heist \/games\/mana-heist\/ 301/);
  for(const file of ['readiness.html','mana-engine-test.html'])assert.match(read('games/mana-heist/'+file),/name="robots" content="noindex,follow"/);

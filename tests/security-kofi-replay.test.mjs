@@ -34,7 +34,7 @@ function fakeD1(){
 const envFor=db=>({DB:db,KOFI_VERIFICATION_TOKEN:"not-a-real-kofi-secret",KOFI_EMAIL_HASH_SECRET:"not-a-real-email-hash-secret"});
 function req(event){
  const form=new URLSearchParams({data:JSON.stringify(event)});
- return new Request("https://deep-cuts-edh.pages.dev/api/kofi-webhook",{
+ return new Request("https://deepcutsedh.com/api/kofi-webhook",{
   method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
   body:form.toString()
  });

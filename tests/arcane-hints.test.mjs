@@ -5,7 +5,7 @@ import {buildArcanePuzzle,cipherLetters,chicagoDate} from "../src/arcane-game-da
 import {SEALED_DAILY_START,buildSealedDailyPuzzle} from "../src/arcane-daily-seal.js";
 // The live daily switched to server-sealed puzzles on SEALED_DAILY_START; tests run without a secret.
 const dailyPuzzle=async(game,day)=>day>=SEALED_DAILY_START?buildSealedDailyPuzzle(game,day,""):buildArcanePuzzle(game,day);
-const origin="https://deep-cuts-edh.pages.dev";
+const origin="https://deepcutsedh.com";
 const token="dcprofile1_"+"a".repeat(32)+"_"+"b".repeat(64);
 function sample(min,max){
  for(let seed=1;seed<2000;seed++){

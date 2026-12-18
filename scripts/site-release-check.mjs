@@ -5,7 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {navigationLabel} from './infrastructure-security.mjs';
 const read=p=>fs.readFileSync(p,'utf8'),exists=p=>fs.existsSync(p);
-const root='https://deep-cuts-edh.pages.dev';
+const root='https://deepcutsedh.com';
 const main=['index.html','games.html','community.html','deck.html','library.html','nominations.html','supporters.html','set-watch.html','privacy.html','deep-cut-finder.html','binder-to-brew.html','combos.html','profile.html'];
 const extra=['members.html','404.html'];
 const children=dir=>fs.readdirSync(dir,{withFileTypes:true}).filter(x=>x.isFile()&&x.name.endsWith('.html')).map(x=>dir+'/'+x.name);
@@ -18,7 +18,7 @@ for(const file of publicPages){
  const html=read(file);
  const clean=file==='index.html'?root+'/':root+'/'+file.slice(0,-5);
  check(html.includes('<link rel="canonical" href="'+clean+'">'),file+': bad canonical URL');
- check(!/https:\/\/deep-cuts-edh\.pages\.dev\/[^"<> ]+\.html/.test(html),file+': absolute .html redirect URLs remain');
+ check(!/https:\/\/deepcutsedh\.com\/[^"<> ]+\.html/.test(html),file+': absolute .html redirect URLs remain');
  check((html.match(/<h1\b/gi)||[]).length===1,file+': exactly one h1 needed');
  check(html.includes('href="/release-polish.css"')||
   (file==='index.html'&&html.includes('href="/home-styles.css"')&&

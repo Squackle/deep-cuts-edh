@@ -9037,11 +9037,11 @@ let rankedBusy=false;
 const siteParentOrigin=()=>{
  try{
   const parent=new URL(document.referrer).origin;
-  if(parent==='https://deep-cuts-edh.pages.dev'||/^https:\/\/[a-z0-9-]+\.deep-cuts-edh\.pages\.dev$/.test(parent))return parent;
+  if(parent==='https://deepcutsedh.com'||/^https:\/\/[a-z0-9-]+\.deep-cuts-edh\.pages\.dev$/.test(parent))return parent;
  }catch{}
  return null;
 };
-const siteOriginAllowed=origin=>origin==='https://deep-cuts-edh.pages.dev'
+const siteOriginAllowed=origin=>origin==='https://deepcutsedh.com'
  ||/^https:\/\/[a-z0-9-]+\.deep-cuts-edh\.pages\.dev$/.test(origin);
 const sendSite=message=>{
  // Referrer-Policy may intentionally remove the parent's origin in an iframe.

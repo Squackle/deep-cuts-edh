@@ -10,7 +10,7 @@ This does not automatically discover or publish newly released Commander cards f
 
 ## Connect free subscriber notifications only after authorized release
 
-1. Verify the public feed at https://deep-cuts-edh.pages.dev/feed.xml has HTTP 200, RSS XML content type and only approved report links.
+1. Verify the public feed at https://deepcutsedh.com/feed.xml has HTTP 200, RSS XML content type and only approved report links.
 2. Owner creates a free follow.it publisher account and adds this RSS URL. Never share subscriber emails, provider credentials or recovery keys here.
 3. Confirm the provider's historical baseline behavior; free-tier branding or suggested reading may appear and polling may take 5–6 hours.
 4. The owner creates a real follow.it subscribe widget and shares its public embed code for a separately reviewed site signup integration. Do not invent a widget or subscribe existing account recovery emails.

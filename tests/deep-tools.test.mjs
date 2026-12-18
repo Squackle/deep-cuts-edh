@@ -60,12 +60,12 @@ test("Known editorial synergy is tagged, and generic candidates are explicitly p
  assert.match(synergySignal({oracle_text:"Whenever you create a token, draw a card"}).explanation,/check|inspect/i);
 });
 test("Card-lookup server rejects requests from another origin and impossible batches",async()=>{
- const request=(body,origin)=>new Request("https://deep-cuts-edh.pages.dev/api/tool-cards",{method:"POST",headers:{"Content-Type":"application/json",...(origin?{Origin:origin}:{})},body:JSON.stringify(body)});
+ const request=(body,origin)=>new Request("https://deepcutsedh.com/api/tool-cards",{method:"POST",headers:{"Content-Type":"application/json",...(origin?{Origin:origin}:{})},body:JSON.stringify(body)});
  const env={DB:{},TURNSTILE_SECRET:"fixture"};
  const rejected=await onRequestPost({request:request({names:["Sol Ring"]},"https://elsewhere.example"),env});
  assert.equal(rejected.status,403);
  const noOrigin=await onRequestPost({request:request({names:["Sol Ring"]}),env});assert.equal(noOrigin.status,403);
- const huge=await onRequestPost({request:request({names:Array(76).fill("Sol Ring")},"https://deep-cuts-edh.pages.dev"),env});assert.equal(huge.status,400);
+ const huge=await onRequestPost({request:request({names:Array(76).fill("Sol Ring")},"https://deepcutsedh.com"),env});assert.equal(huge.status,400);
 });
 const deckTutorUrl="https://deckstats.net/collection/deck-tutor/";
 // Deliberately narrow static-source contract: consume each selected opening

@@ -1,6 +1,6 @@
 # Deep Cuts EDH — developer agent contract
 
-Read this before editing this repository. This is **production**: https://deep-cuts-edh.pages.dev/.
+Read this before editing this repository. This is **production**: https://deepcutsedh.com/.
 
 ## Three workstreams
 - **Website developer**: production site, Cloudflare Pages/Functions, Card Library, Commander tools, profiles, accounts, ads, SEO, and releases. Coordinates main-site integration.

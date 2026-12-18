@@ -27,7 +27,7 @@ const select={
   const d=composeWeeklyDispatch({reports,archiveUnavailable:unavailable});
   return {dispatch:{ok:d.ok,reason:d.reason||null,sendReady:Boolean(d.sendReady),warnings:d.warnings,lead:d.lead||null,sources:d.sources,
    subject:d.rendered?.subject||null,html:d.rendered?.html||null,text:d.rendered?.text||null,
-   delivery:{provider:"follow.it (free)",feed:"https://deep-cuts-edh.pages.dev/feed.xml",signup:"https://deep-cuts-edh.pages.dev/subscribe",automaticCustomSends:false}}};
+   delivery:{provider:"follow.it (free)",feed:"https://deepcutsedh.com/feed.xml",signup:"https://deepcutsedh.com/subscribe",automaticCustomSends:false}}};
  },
  overview:async(db)=>({stats:await first(db,`SELECT
     (SELECT COUNT(*) FROM nominations WHERE status='pending') AS nominations,

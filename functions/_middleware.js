@@ -6,6 +6,7 @@
 import {checkAdFree} from "../src/kofi-adfree.js";
 import {maybeScheduleRetention} from "../src/db-retention.js";
 import {assetVersion,versionAssetUrl,versionSrcset,withStaticCache} from "../src/asset-cache.js";
+import {domainMove} from "../src/domain-move.js";
 const AD_TAG='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1885127351876276" crossorigin="anonymous"></script>';
 const AD_PAGES=new Set([
  "/", "/index.html", "/library", "/library.html",
@@ -54,6 +55,9 @@ function decorate(response,path,method,version,base){
 }
 export async function onRequest(context){
  const request=context.request;
+ // Old pages.dev address and www go to https://deepcutsedh.com (see src/domain-move.js).
+ const moved=domainMove(request);
+ if(moved)return moved;
  const url=new URL(request.url);
  const version=assetVersion(context.env);
  maybeScheduleRetention(context);

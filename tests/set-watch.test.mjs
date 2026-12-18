@@ -40,7 +40,7 @@ test("set endpoint serves upcoming and recently released, using fixed upstream h
  const prior=globalThis.fetch,urls=[];
  globalThis.fetch=async url=>{urls.push(String(url));return new Response(JSON.stringify({data:releases}),{status:200,headers:{"Content-Type":"application/json"}})};
  try{
-  const r=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/api/set-previews")});
+  const r=await onRequestGet({request:new Request("https://deepcutsedh.com/api/set-previews")});
   assert.equal(r.status,200);const j=await r.json();
   assert.deepEqual(j.upcoming.map(s=>s.code),["trk","trc"]);assert.deepEqual(j.recent.map(s=>s.code),["cur"]);
   assert.deepEqual(urls,["https://api.scryfall.com/sets"]);
@@ -50,7 +50,7 @@ test("set cards endpoint returns indexed preview list and clear legal status",as
  const prior=globalThis.fetch,urls=[];
  globalThis.fetch=async url=>{urls.push(String(url));if(urls.length===1)return new Response(JSON.stringify({data:releases}));return new Response(JSON.stringify({data:[card],total_cards:1,has_more:false}))};
  try{
-  const r=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/api/set-previews?set=trk&page=1")});
+  const r=await onRequestGet({request:new Request("https://deepcutsedh.com/api/set-previews?set=trk&page=1")});
   assert.equal(r.status,200);const j=await r.json();
   assert.equal(j.cards.length,1);assert.equal(j.cards[0].unreleased,true);assert.equal(j.cards[0].commander_legal,false);
   assert.equal(j.total_known,1);assert.equal(j.has_more,false);
@@ -61,14 +61,14 @@ test("set cards endpoint returns indexed preview list and clear legal status",as
 test("no preview cards returns empty list rather than an invented teaser",async()=>{
  const prior=globalThis.fetch;let count=0;
  globalThis.fetch=async()=>new Response(++count===1?JSON.stringify({data:releases}):"",{status:count===1?200:404});
- try{const r=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/api/set-previews?set=trk")});const data=await r.json();assert.equal(r.status,200);assert.deepEqual(data.cards,[]);assert.equal(data.has_more,false)}finally{globalThis.fetch=prior}
+ try{const r=await onRequestGet({request:new Request("https://deepcutsedh.com/api/set-previews?set=trk")});const data=await r.json();assert.equal(r.status,200);assert.deepEqual(data.cards,[]);assert.equal(data.has_more,false)}finally{globalThis.fetch=prior}
 });
 test("invalid set and page inputs stop before any upstream fetch",async()=>{
  const prior=globalThis.fetch;
  globalThis.fetch=()=>{throw Error("Unexpected fetch")};
  try{
   for(const query of ["?set=%2e%2e%2fsecret","?set=trk&page=0","?set=trk&page=99","?page=2"]){
-   const r=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/api/set-previews"+query)});
+   const r=await onRequestGet({request:new Request("https://deepcutsedh.com/api/set-previews"+query)});
    assert.equal(r.status,400,query);
   }
  }finally{globalThis.fetch=prior}

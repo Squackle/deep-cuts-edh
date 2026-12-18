@@ -1,14 +1,14 @@
 # Deep Cuts EDH — Underplayed Commander Ideas & Rescue Reports
 
-**[Visit the official Deep Cuts EDH website](https://deep-cuts-edh.pages.dev/)**
+**[Visit the official Deep Cuts EDH website](https://deepcutsedh.com/)**
 
 Deep Cuts EDH is an independent Magic: The Gathering Commander fan project for unusual commander strategies, budget-friendly brewing ideas, community research and free browser games. It is not affiliated with Wizards of the Coast.
 
-- [Weekly Rescue Reports and budget starter cores](https://deep-cuts-edh.pages.dev/rescues) — published investigations and practical strategy guidance; starter cores are not complete price-verified decklists.
-- [Commander Matchmaker](https://deep-cuts-edh.pages.dev/matchmaker) and [Deep Cut Finder](https://deep-cuts-edh.pages.dev/deep-cut-finder) — discover commander ideas and potential card synergies.
-- [Card Library](https://deep-cuts-edh.pages.dev/library) and [Tools & Resources](https://deep-cuts-edh.pages.dev/deck) — card research and deckbuilding resources.
-- [Arcade](https://deep-cuts-edh.pages.dev/games) — daily puzzles, Mana Heist, Hive Run and Stackbreaker.
-- [Community](https://deep-cuts-edh.pages.dev/community) and [Nominations](https://deep-cuts-edh.pages.dev/nominations) — community discussion and commander suggestions.
+- [Weekly Rescue Reports and budget starter cores](https://deepcutsedh.com/rescues) — published investigations and practical strategy guidance; starter cores are not complete price-verified decklists.
+- [Commander Matchmaker](https://deepcutsedh.com/matchmaker) and [Deep Cut Finder](https://deepcutsedh.com/deep-cut-finder) — discover commander ideas and potential card synergies.
+- [Card Library](https://deepcutsedh.com/library) and [Tools & Resources](https://deepcutsedh.com/deck) — card research and deckbuilding resources.
+- [Arcade](https://deepcutsedh.com/games) — daily puzzles, Mana Heist, Hive Run and Stackbreaker.
+- [Community](https://deepcutsedh.com/community) and [Nominations](https://deepcutsedh.com/nominations) — community discussion and commander suggestions.
 
 ## Current engineering entrypoints
 
@@ -123,7 +123,7 @@ References:
 - `workspace-ui.js` progressively organizes the existing Deck Workshop tools into accessible tab views without removing features. `workspace-ui.css` provides responsive, low-clutter styles.
 - `library-ui.js` collapses advanced card search controls by default while preserving format legality and name search.
 ### Viewing nominations
-- Public: [nominations.html](https://deep-cuts-edh.pages.dev/nominations.html) shows approved candidates and their vote totals, plus an anonymous submission form.
+- Public: [nominations.html](https://deepcutsedh.com/nominations.html) shows approved candidates and their vote totals, plus an anonymous submission form.
 - Owner review: Cloudflare dashboard → D1 → `deep-cuts-nominations` → Console. Use the documented SQL in `db/OPERATIONS.md` to inspect the `pending` queue and approve/reject. The public site never grants anonymous users moderation controls.
 
 ## Article visibility and Fill to 100 (October 2026)

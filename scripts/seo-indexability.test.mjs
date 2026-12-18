@@ -9,7 +9,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
-const ORIGIN='https://deep-cuts-edh.pages.dev';
+const ORIGIN='https://deepcutsedh.com';
 const read=relative=>readFileSync(path.join(ROOT,relative),'utf8');
 const attr=(tag,name)=>{
  const match=tag.match(new RegExp('(?:^|\\s)'+name+'\\s*=\\s*(["\\x27])([\\s\\S]*?)\\1','i'));

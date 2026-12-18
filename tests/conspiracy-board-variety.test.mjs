@@ -49,7 +49,7 @@ test("Practice selector never writes D1 daily rows, badges, scores or frozen sna
   action:"new-practice",game:"board",mode:"daily",seed:"0",
   previousTiles:JSON.stringify(old.tiles)
  });
- const response=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/api/arcane-games?"+params),env});
+ const response=await onRequestGet({request:new Request("https://deepcutsedh.com/api/arcane-games?"+params),env});
  assert.equal(response.status,200);
  const body=await response.json();
  assert.equal(body.mode,"practice");
@@ -62,11 +62,11 @@ test("Practice selector rejects bad or spoiler-injecting tile sets",async()=>{
  const env={DB:{prepare(){throw Error("No DB access expected")}}};
  for(const previousTiles of [["not a magic card"],Array(16).fill("Sol Ring"),["Sol Ring"],"bad"]){
   const q=new URLSearchParams({action:"new-practice",game:"board",mode:"daily",previousTiles:JSON.stringify(previousTiles)});
-  const response=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/api/arcane-games?"+q),env});
+  const response=await onRequestGet({request:new Request("https://deepcutsedh.com/api/arcane-games?"+q),env});
   assert.equal(response.status,400);
  }
  const q=new URLSearchParams({action:"new-practice",game:"cipher"});
- const cipher=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/api/arcane-games?"+q),env});
+ const cipher=await onRequestGet({request:new Request("https://deepcutsedh.com/api/arcane-games?"+q),env});
  assert.equal(cipher.status,400);
 });
 test("Daily progress keys, signed-in score handlers and Central rollover guards stay unchanged",()=>{

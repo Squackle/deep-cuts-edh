@@ -8,7 +8,7 @@ import {onRequestPost as diagnosticPost,onRequestGet as diagnosticGet} from "../
 import {onRequestGet as retiredAccountGet,onRequestPost as retiredAccountPost} from "../functions/api/account.js";
 import {onRequestPost as retiredStripePost} from "../functions/api/stripe-webhook.js";
 
-const URL="https://deep-cuts-edh.pages.dev";
+const URL="https://deepcutsedh.com";
 function request(path,method="GET",headers={},payload){
  return new Request(URL+path,{method,headers:{"CF-Connecting-IP":"192.0.2.99",...headers},body:payload===undefined?undefined:JSON.stringify(payload)});
 }

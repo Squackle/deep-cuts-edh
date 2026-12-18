@@ -42,7 +42,7 @@ test('Both signup surfaces post only explicitly entered emails to the user-provi
   assert.match(privacy, /follow\.it Privacy Policy/);
   assert.match(privacy, /We do not automatically enroll Community members/);
   assert.match(page, /<meta name="robots" content="noindex,follow">/);
-  assert.match(page, /rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/subscribe"/);
+  assert.match(page, /rel="canonical" href="https:\/\/deepcutsedh\.com\/subscribe"/);
 });
 
 test('Subscribe form colors and responsive styles use the actual Deep Cuts EDH palette', () => {

@@ -54,7 +54,7 @@ test("public profile displays every verified rules version while excluding guest
   DB:{prepare(sql){seen.profileSql=sql;return{bind(handle){seen.handle=handle;return{async first(){return{id:"real-profile-id",handle:"Squackle"}}}}}}},
   HIVE_DB:{prepare(sql){seen.scoresSql=sql;return{bind(...values){seen.params=values;return{async all(){return{results:[{mode:"classic",rulesVersion:"hive-1.3",bestScore:6500,bestEvolution:13,rankedRuns:1},{mode:"hunt",rulesVersion:"hive-1.0.0",bestScore:3000,bestEvolution:4,rankedRuns:2}]}}}}}}}
  };
- const response=await profileGet({env,request:new Request("https://deep-cuts-edh.pages.dev/api/hive-profile?handle=Squackle")});
+ const response=await profileGet({env,request:new Request("https://deepcutsedh.com/api/hive-profile?handle=Squackle")});
  assert.equal(response.status,200);
  const body=await response.json();assert.equal(body.records.length,2);
  assert.ok(seen.scoresSql.includes("profile_verified=1"));
@@ -73,7 +73,7 @@ test("verified identity comes from the remembered-device cookie, not the typed h
   DB:{prepare(sql){prepares.push(sql);return{bind(){return{async first(){return{id:"verified-id",handle:"Squackle"}}}}}}},
   HIVE_DB:{prepare(sql){prepares.push(sql);return{bind(){return{async all(){return{results:[]}},async first(){return null}}}}}}
  };
- const url="https://deep-cuts-edh.pages.dev/games/hive-run/api/leaderboard?mode=classic&challenge=arcade";
+ const url="https://deepcutsedh.com/games/hive-run/api/leaderboard?mode=classic&challenge=arcade";
  const get=async headers=>{
   const r=await leaderboardGet({env,request:new Request(url,{headers})});
   assert.equal(r.status,200);

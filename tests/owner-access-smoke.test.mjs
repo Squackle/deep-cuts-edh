@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {isAccessRedirect} from "../scripts/infrastructure-security.mjs";
 
-const origin="https://deep-cuts-edh.pages.dev";
+const origin="https://deepcutsedh.com";
 async function anonymous(pathname,base=origin){
  const response=await fetch(base+pathname,{redirect:"manual",signal:AbortSignal.timeout(20000),headers:{"User-Agent":"DeepCutsEDH-Owner-Access-Smoke/1.0"}});
  return {status:response.status,location:response.headers.get("location")||"",contentType:response.headers.get("content-type")||""};

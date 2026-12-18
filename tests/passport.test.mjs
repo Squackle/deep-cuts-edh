@@ -26,7 +26,7 @@ function stub(){
  return {db,statements};
 }
 test("Passport requires actual profile authorization and never accepts a client-supplied profile ID",async()=>{
- const x=stub(),url="https://deep-cuts-edh.pages.dev/api/community?action=passport&profile_id=other-account";
+ const x=stub(),url="https://deepcutsedh.com/api/community?action=passport&profile_id=other-account";
  const unauthorized=await communityRead(new Request(url),x.db);
  assert.equal(unauthorized.status,401);
  assert.equal(x.statements.length,0);

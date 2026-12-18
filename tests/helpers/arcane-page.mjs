@@ -6,7 +6,7 @@ import vm from "node:vm";
 import {onRequestGet,onRequestPost} from "../../functions/api/arcane-games.js";
 import {chicagoDate} from "../../src/arcane-game-data.js";
 
-export const origin="https://deep-cuts-edh.pages.dev";
+export const origin="https://deepcutsedh.com";
 const client=fs.readFileSync(new URL("../../arcane-games.js",import.meta.url),"utf8");
 
 export function db(){

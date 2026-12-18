@@ -97,7 +97,7 @@ test("arcade table uses Rank / Initials / Score with ordinal ranks, links and ex
  assert.match(root.children[0].className,/is-you/);
  assert.equal(root.children[0].children[1].children[0].textContent,"ABC");
  assert.equal(root.children[0].children[2].children[0].textContent,"123,456");
- assert.equal(root.children[0].children[1].children[1].href,"https://deep-cuts-edh.pages.dev/community.html?profile=Squackle");
+ assert.equal(root.children[0].children[1].children[1].href,"https://deepcutsedh.com/community.html?profile=Squackle");
 });
 test("record panel prioritizes server-verified rank over this browser's local high score",()=>{
  const doc={createElement:tag=>node(tag)},nodes={};
@@ -108,7 +108,7 @@ test("record panel prioritizes server-verified rank over this browser's local hi
  assert.equal(nodes.personalRecordContext.textContent,"VERIFIED PERSONAL BEST");
  assert.equal(nodes.personalRecordScore.textContent,"04,000");
  assert.equal(nodes.personalRecordRank.textContent,"RANK 12TH");
- assert.equal(nodes.personalRecordIdentity.children[1].href,"https://deep-cuts-edh.pages.dev/community.html?profile=Squackle");
+ assert.equal(nodes.personalRecordIdentity.children[1].href,"https://deepcutsedh.com/community.html?profile=Squackle");
  assert.ok(classes.has("is-ranked"));
  renderPersonalBest(panel,null,1234);
  assert.equal(nodes.personalRecordContext.textContent,"LOCAL PERSONAL BEST");

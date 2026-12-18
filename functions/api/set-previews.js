@@ -12,7 +12,7 @@ const json=(data,maxAge=300,status=200)=>new Response(JSON.stringify(data),{
 async function fromScryfall(path){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7500);
  try{
-  const r=await fetch(ROOT+path,{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.0 (+https://deep-cuts-edh.pages.dev)","Cache-Control":"no-cache"},signal:controller.signal});
+  const r=await fetch(ROOT+path,{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.0 (+https://deepcutsedh.com)","Cache-Control":"no-cache"},signal:controller.signal});
   if(r.status===404)return null;
   if(!r.ok)throw Error("Scryfall unavailable ("+r.status+")");
   return await r.json();

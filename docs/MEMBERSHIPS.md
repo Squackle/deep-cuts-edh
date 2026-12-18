@@ -35,7 +35,7 @@ The connected Stripe app currently exposes only **sandbox**, with $5 Informant, 
 Configure these *Cloudflare Pages production* encrypted secrets/variables in the Dashboard (do not commit them):
 
 - \`STRIPE_SECRET_KEY\`: a LIVE restricted secret key or live server-side key with access to Checkout Sessions, Subscriptions, Prices and Customers as required.
-- \`STRIPE_WEBHOOK_SECRET\`: the signing secret from the live webhook endpoint at \`https://deep-cuts-edh.pages.dev/api/stripe-webhook\`, subscribed to \`customer.subscription.updated\` and \`customer.subscription.deleted\`.
+- \`STRIPE_WEBHOOK_SECRET\`: the signing secret from the live webhook endpoint at \`https://deepcutsedh.com/api/stripe-webhook\`, subscribed to \`customer.subscription.updated\` and \`customer.subscription.deleted\`.
 - \`STRIPE_PRICE_INFORMANT\`: the exact live monthly $5 Price ID.
 - \`STRIPE_PRICE_DETECTIVE\`: exact live monthly $10 Price ID.
 - \`STRIPE_PRICE_CHIEF\`: exact live monthly $25 Price ID.
@@ -43,7 +43,7 @@ Configure these *Cloudflare Pages production* encrypted secrets/variables in the
 The access backend explicitly rejects sandbox Checkout Session IDs and sandbox Stripe API keys in production. It requires a completed LIVE Checkout Session, \`mode=subscription\`, \`payment_status=paid\`, an active subscription, and an exact matching Price ID. It refreshes subscription validity at most once every five minutes on protected API access; webhook updates handle cancellation quickly. Subscription \`cancel_at_period_end\` is allowed until Stripe marks it inactive.
 
 For each live Stripe Payment Link, configure a post-checkout redirect to:
-\`https://deep-cuts-edh.pages.dev/members.html?session_id={CHECKOUT_SESSION_ID}\`
+\`https://deepcutsedh.com/members.html?session_id={CHECKOUT_SESSION_ID}\`
 Use the **exact Stripe Checkout template variable** as provided by Stripe. Test the redirect using the live account with an authorized controlled transaction before opening to customers.
 
 ## 2. Make the site ready for public billing

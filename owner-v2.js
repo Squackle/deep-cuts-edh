@@ -345,7 +345,7 @@ const renderers={
   }
   titled(node,"Reviewed nominations");
   table(node,d.reviewed,[["Commander","name"],["Status","status"],["Votes","votes"],["Submitted","created_at"]]);
-  links(node,[["Public nominations board","https://deep-cuts-edh.pages.dev/nominations.html"]]);
+  links(node,[["Public nominations board","https://deepcutsedh.com/nominations.html"]]);
  },
  moderation:(node,d)=>{
   titled(node,"Pending nominations");message(node,"Check card legality and duplicates before approving. Rejection preserves recorded votes.");
@@ -529,7 +529,7 @@ staticPanel("sweep","Launch a safe security audit at any time. Choose Run workfl
  ["Full security checklist","https://github.com/Squackle/deep-cuts-edh/blob/main/docs/SECURITY-SWEEP-RUNBOOK.md"]
 ]);
 staticPanel("seo","Search Console indexing and AdSense approval depend on Google. The tools below open their authoritative dashboards; this page does not invent search traffic or approval.",[
- ["Search Console","https://search.google.com/search-console"],["Sitemap","https://deep-cuts-edh.pages.dev/sitemap.xml"],["Robots","https://deep-cuts-edh.pages.dev/robots.txt"],["AdSense","https://www.google.com/adsense/"]
+ ["Search Console","https://search.google.com/search-console"],["Sitemap","https://deepcutsedh.com/sitemap.xml"],["Robots","https://deepcutsedh.com/robots.txt"],["AdSense","https://www.google.com/adsense/"]
 ]);
 // The owner key is verified on demand by the private read-only owner API.
  // After success, refresh the headline figures immediately without page reload.

@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { challengeFor } from '../src/graftbound-verify/engine/ranked.js';
 
 const SCHEMA = ['db/community.sql', 'db/community-avatar-focus.sql', 'db/community-bio-emoji.sql', 'db/portrait-and-device-sessions.sql', 'db/graftbound-ranked-v1.sql'];
-const ORIGIN = 'https://deep-cuts-edh.pages.dev';
+const ORIGIN = 'https://deepcutsedh.com';
 const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 async function profile(db, handle) { const id = hex(16), key = `dcprofile1_${id}_${hex(32)}`; db.raw.prepare('INSERT INTO community_profiles(id,handle,key_hash) VALUES(?,?,?)').run(id, handle, await hash(key)); return { id, key, handle }; }
 async function deviceFor(db, p) { const tok = 'dcdevice1_' + hex(32); db.raw.prepare('INSERT INTO community_device_sessions(token_hash,profile_id,expires_at) VALUES(?,?,unixepoch()+3600)').run(await hash(tok), p.id); return tok; }

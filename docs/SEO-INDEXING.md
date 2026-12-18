@@ -1,8 +1,8 @@
 # Search indexing and organic discovery — Deep Cuts EDH
 
-Canonical public site: https://deep-cuts-edh.pages.dev/
-Public sitemap: https://deep-cuts-edh.pages.dev/sitemap.xml
-Robots rules: https://deep-cuts-edh.pages.dev/robots.txt
+Canonical public site: https://deepcutsedh.com/
+Public sitemap: https://deepcutsedh.com/sitemap.xml
+Robots rules: https://deepcutsedh.com/robots.txt
 
 ## What a Google Search Console query means
 The **Performance → Search results → Queries** report lists terms that
@@ -21,7 +21,7 @@ diagnostics, private member administration or hidden personal data.
 
 ## How to verify Google's actual index status (free Search Console)
 1. Open https://search.google.com/search-console and choose the exact
-   https://deep-cuts-edh.pages.dev/ property. Verify it if Google asks.
+   https://deepcutsedh.com/ property. Verify it if Google asks.
 2. Go to **Indexing → Sitemaps**. Submit `sitemap.xml` (not all URLs manually).
    Check if the status is Success and whether Google discovered the URLs.
 3. Go to **Indexing → Pages**. Record totals and specific 'Not indexed'

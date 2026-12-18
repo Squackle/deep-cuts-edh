@@ -3,7 +3,7 @@
 // on Saturday/Sunday that a Friday Rescue Report from the last 8 days is listed,
 // and that owner-only pages and APIs are behind Cloudflare Access.
 // Prints one line per check and exits 1 if any fail. Never sends personal data.
-const BASE=process.env.HEALTH_BASE||"https://deep-cuts-edh.pages.dev";
+const BASE=process.env.HEALTH_BASE||"https://deepcutsedh.com";
 export const chicagoDay=(now=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
 async function get(path,attempts=3){
  let last;

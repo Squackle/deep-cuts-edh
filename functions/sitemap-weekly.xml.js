@@ -2,7 +2,7 @@
 // weekly publication never requires a manual sitemap edit or fake lastmod.
 import {loadArchive} from '../src/weekly-rescue-archive.js';
 import {remoteJson} from '../src/weekly-rescues-html.js';
-const ORIGIN='https://deep-cuts-edh.pages.dev';
+const ORIGIN='https://deepcutsedh.com';
 const isDate=value=>typeof value==='string'&&/^20\d\d-\d\d-\d\d$/.test(value)&&
  Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
 const validRow=row=>row&&isDate(row.date)&&typeof row.commander==='string'&&row.commander.trim()&&typeof row.theme==='string'&&row.theme.trim();

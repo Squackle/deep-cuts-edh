@@ -24,7 +24,7 @@ test("Artist API validates input and caches the remote catalog across successive
  };
  try{
   const send=async query=>{
-   const r=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/api/artist-suggest?q="+encodeURIComponent(query))});
+   const r=await onRequestGet({request:new Request("https://deepcutsedh.com/api/artist-suggest?q="+encodeURIComponent(query))});
    return {status:r.status,body:await r.json(),headers:r.headers};
   };
   const short=await send("J");

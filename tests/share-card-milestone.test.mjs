@@ -34,8 +34,8 @@ function fakeDB(records,log=[]){
   }
  }}};
 }
-const share=(track,env,db,auth=true)=>communityRead(new Request("https://deep-cuts-edh.pages.dev/api/community?action=milestone_share&track="+track,auth?{headers:{Authorization:"Bearer "+KEY}}:{}),db,env);
-const route=(card,env)=>milestoneRoute({request:new Request("https://deep-cuts-edh.pages.dev/share/milestones/"+card),env,params:{card}});
+const share=(track,env,db,auth=true)=>communityRead(new Request("https://deepcutsedh.com/api/community?action=milestone_share&track="+track,auth?{headers:{Authorization:"Bearer "+KEY}}:{}),db,env);
+const route=(card,env)=>milestoneRoute({request:new Request("https://deepcutsedh.com/share/milestones/"+card),env,params:{card}});
 const tokenOf=url=>new URL(url).searchParams.get("milestone");
 
 test("Only the signed-in owner can create a share link, and only for a tier they have reached",async()=>{
@@ -51,7 +51,7 @@ test("Only the signed-in owner can create a share link, and only for a tier they
  assert.equal(s.subtitle,"Gold tier · 25+ daily puzzles solved","30 solved reaches Gold (tiers 1, 10, 25)");
  const token=tokenOf(s.url);
  assert.match(token,MILESTONE_TOKEN);
- assert.equal(s.url,`https://deep-cuts-edh.pages.dev/community?profile=Solver_1&milestone=${token}`);
+ assert.equal(s.url,`https://deepcutsedh.com/community?profile=Solver_1&milestone=${token}`);
  assert.equal(s.imagePath,`/share/milestones/${token}.svg?v=${CARD_VERSION}`);
  assert.doesNotMatch(JSON.stringify(s),/secret bio|\b30\b|2026-11/,"no exact counts, dates or profile fields");
  assert.ok(log.every(q=>!/\b(INSERT|UPDATE|DELETE)\b/i.test(q.sql)),"sharing writes nothing");
@@ -92,11 +92,11 @@ test("Card route accepts only signed tokens and re-checks the tier against store
 test("Shared link gets the card as its social preview; unsigned links keep the generic preview",async()=>{
  const env={...SECRET,DB:fakeDB({won:10})};
  const token=await signMilestone(await shareKey(env),ID,"solver",2);
- const m=await socialModel(new URL(`https://deep-cuts-edh.pages.dev/community?profile=Solver_1&milestone=${token}`),env);
+ const m=await socialModel(new URL(`https://deepcutsedh.com/community?profile=Solver_1&milestone=${token}`),env);
  assert.equal(m.kind,"milestone");
  assert.equal(m.pngPath,`/share/milestones/${token}.png?v=${CARD_VERSION}`);
  assert.equal(m.shareTitle,"@Solver_1 reached Case Solver (Silver)");
- assert.equal(await socialModel(new URL("https://deep-cuts-edh.pages.dev/community?profile=Solver_1&milestone=nope"),env),null);
+ assert.equal(await socialModel(new URL("https://deepcutsedh.com/community?profile=Solver_1&milestone=nope"),env),null);
  assert.equal(await loadMilestoneCard(token.replace(/\.2\./,".3."),env),null);
 });
 

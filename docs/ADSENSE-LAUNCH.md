@@ -22,7 +22,7 @@ The AdSense account must still complete Google's approval and payment verificati
 **Ad placements:** The script supports AdSense account review and Auto ads. **No manual display ad units are activated**, because Google has not provided any `data-ad-slot` unit IDs. Auto ads need to be enabled in the **AdSense UI** after site approval, and layouts are chosen by Google subject to account settings. Never insert invisible ads, disguise ad links, or click your own ads.
 
 ## Publisher tasks in Google AdSense
-1. Go to [AdSense Sites](https://adsense.google.com/), select `deep-cuts-edh.pages.dev`, and confirm site code and `ads.txt`. Request review if prompted.
+1. Go to [AdSense Sites](https://adsense.google.com/), add and select `deepcutsedh.com`, and confirm site code and `ads.txt`. Request review if prompted.
 2. Confirm that **site status is Ready**; waiting for review and pending status do not mean serving or payment is active.
 3. Under **Ads → Edit (site) → Auto ads**, choose modest in-page banners and limit the maximum number of ads. **Disable Overlay formats** (Anchor, Vignette, Side rail) and **Intent-driven formats** if the goal is minimal interruption. Save the settings.
 4. Under **Privacy & messaging**, configure Google's consent-management platform (or another Google-certified CMP) for required European-region consent, and relevant US privacy messages. A privacy page alone is **not** a substitute for required consent collection.

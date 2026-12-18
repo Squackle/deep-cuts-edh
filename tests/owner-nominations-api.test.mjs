@@ -7,7 +7,7 @@ import {onRequestGet,onRequestPost} from "../functions/api/owner-ops.js";
 
 const ownerKey="dcissuer1_"+"a".repeat(64);
 const hash=createHash("sha256").update(ownerKey).digest("hex");
-const URL="https://deep-cuts-edh.pages.dev/api/owner-ops";
+const URL="https://deepcutsedh.com/api/owner-ops";
 
 function database(){
  const nominations=[
@@ -55,7 +55,7 @@ function database(){
 function request(method,body,credential=ownerKey){
  return new Request(URL+(method==="GET"?"?view=nominations":""),{
   method,
-  headers:{Origin:"https://deep-cuts-edh.pages.dev","CF-Connecting-IP":"192.0.2.2",
+  headers:{Origin:"https://deepcutsedh.com","CF-Connecting-IP":"192.0.2.2",
    Authorization:"Bearer "+credential,...(method==="POST"?{"Content-Type":"application/json"}:{})},
   body:method==="POST"?JSON.stringify(body):undefined
  });

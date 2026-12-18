@@ -100,7 +100,7 @@ test('Arcade distinguishes the first-party Daily and the currently available Cla
  assert.match(daily,/aria-label="Play Daily Stackbreaker on Deep Cuts EDH"/);
  assert.ok(fs.existsSync('games/stackbreaker.html'),'Daily Stackbreaker must remain live on the main site');
  const dailyPage=read('games/stackbreaker.html');
- assert.match(dailyPage,/rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/games\/stackbreaker"/);
+ assert.match(dailyPage,/rel="canonical" href="https:\/\/deepcutsedh\.com\/games\/stackbreaker"/);
  assert.match(dailyPage,/id="rankedRun"/,'server-run controls cannot disappear');
  assert.match(dailyPage,/id="rankings"/,'verified leaderboard cannot disappear');
  const target=classic.match(/href="([^"]+)"/)?.[1];
@@ -145,16 +145,16 @@ test('Arcade metadata accurately exposes shipped destinations and does not index
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]||'null');
  assert.equal(schema?.['@type'],'CollectionPage');
  for(const [name,url] of [
-  ['Daily Stackbreaker','https://deep-cuts-edh.pages.dev/games/stackbreaker'],
-  ['Mana Heist','https://deep-cuts-edh.pages.dev/games/mana-heist/'],
-  ['Hive Run','https://deep-cuts-edh.pages.dev/games/hive-run/'],
-  ['Classic Stackbreaker','https://deep-cuts-edh.pages.dev/games/stackbreaker/classic/']
+  ['Daily Stackbreaker','https://deepcutsedh.com/games/stackbreaker'],
+  ['Mana Heist','https://deepcutsedh.com/games/mana-heist/'],
+  ['Hive Run','https://deepcutsedh.com/games/hive-run/'],
+  ['Classic Stackbreaker','https://deepcutsedh.com/games/stackbreaker/classic/']
  ])assert.ok(schema.hasPart.some(x=>x.name===name&&x.url===url),'Invalid discovery entry for '+name);
  for(const path of ['/games','/games/stackbreaker','/games/stackbreaker/classic/','/games/mana-heist/','/games/hive-run/']){
-  assert.ok(sitemap.includes('<loc>https://deep-cuts-edh.pages.dev'+path+'</loc>'),'Missing first-party sitemap route '+path);
+  assert.ok(sitemap.includes('<loc>https://deepcutsedh.com'+path+'</loc>'),'Missing first-party sitemap route '+path);
  }
  assert.ok(!sitemap.includes('deep-cuts-game-lab.pages.dev'),'Lab remains a separate host, not a main-site canonical');
- assert.ok(sitemap.includes('<loc>https://deep-cuts-edh.pages.dev/games/stackbreaker/classic/</loc>'),'Published Classic campaign must be indexed');
+ assert.ok(sitemap.includes('<loc>https://deepcutsedh.com/games/stackbreaker/classic/</loc>'),'Published Classic campaign must be indexed');
  assert.match(html,/CREATURE TYPES · VARIABLE LENGTH/,'Arcane Cipher supports variable-length creature types');
  assert.doesNotMatch(html,/chase daily or arcade records/i,'Do not resurrect retired Hive Run daily rankings');
 });

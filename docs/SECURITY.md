@@ -14,7 +14,7 @@ This site uses Cloudflare Pages Functions and D1, not a conventional server-side
 - **Subscription safety:** Ko-fi has no cancellation webhook. Premium key issuance/authorization remains disabled until we implement secure ownership proof, renewal-driven expiry, recovery and refund handling. **Receiving a webhook is not proof of entitlement activation.**
 
 ## Operator's private diagnostics
-Open `https://deep-cuts-edh.pages.dev/diagnostics.html`. Enter the independent administrator key from the private file handed to the owner. It is not the Ko-fi verification token. After submitting, the page queries only:
+Open `https://deepcutsedh.com/diagnostics.html`. Enter the independent administrator key from the private file handed to the owner. It is not the Ko-fi verification token. After submitting, the page queries only:
 - aggregate `kofi_webhook_diagnostics` reason counts / last hour in the past 24 hours;
 - up to 12 recent verified event *categories* from `kofi_webhook_audit`;
 - total qualifying subscription records received in the past 24 hours.

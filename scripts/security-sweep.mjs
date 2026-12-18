@@ -139,7 +139,7 @@ async function check(url,{expectAccess=false,publicOk=false}={}){
  }catch(e){return {path:new URL(url).pathname,host:new URL(url).hostname,code:null,pass:false,check:"network timeout / unavailable"}}
 }
 export async function auditLive(){
- const host="https://deep-cuts-edh.pages.dev";
+ const host="https://deepcutsedh.com";
  const alias="https://532c7468.deep-cuts-edh.pages.dev";
  const checks=await Promise.all([
   check(host+"/",{publicOk:true}),

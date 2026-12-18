@@ -3,7 +3,7 @@
  * Do not call this from a scheduled worker until opt-in, suppression, verified
  * newsletter provider, physical postal footer and owner switch exist.
  */
-const ORIGIN="https://deep-cuts-edh.pages.dev";
+const ORIGIN="https://deepcutsedh.com";
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function publicURL(url){
  if(typeof url!=="string"||url.length>400)throw Error("Unapproved public URL");
@@ -29,7 +29,7 @@ export function renderWeeklyDispatch({weekLabel,featured,stories=[],games=[],uns
  const highlights=stories.map(story),arcade=games.map(story);
  if(highlights.length+arcade.length<1)throw Error("Refuse to generate empty newsletter issues");
  if(!preview){
-  if(typeof unsubscribeUrl!=="string"||!/^https:\/\/deep-cuts-edh\.pages\.dev\/unsubscribe\?token=[A-Za-z0-9_-]{24,128}$/.test(unsubscribeUrl))
+  if(typeof unsubscribeUrl!=="string"||!/^https:\/\/deepcutsedh\.com\/unsubscribe\?token=[A-Za-z0-9_-]{24,128}$/.test(unsubscribeUrl))
    throw Error("Real one-click unsubscribe URL required before sending");
   if(typeof postalAddress!=="string"||postalAddress.trim().length<12||postalAddress.length>230)
    throw Error("Public postal address is required before sending");

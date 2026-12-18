@@ -7,7 +7,7 @@ import http from "node:http";
 import {spawnSync} from "node:child_process";
 import {onRequest as adFreeMiddleware} from "../functions/_middleware.js";
 
-const origin="https://deep-cuts-edh.pages.dev";
+const origin="https://deepcutsedh.com";
 const read=path=>fs.readFileSync(path,"utf8");
 const sitemap=read("sitemap.xml");
 const robot=read("robots.txt");
@@ -59,7 +59,7 @@ test("Sitemap passes a strict XML parser and contains no stray text or escape se
  }
 });
 test("Sitemap dates reflect source-verified, substantive page changes rather than release day",()=>{
- const rows=new Map([...sitemap.matchAll(/<url>[\s\S]*?<\/url>/g)].map(x=>[x[0].match(/<loc>https:\/\/deep-cuts-edh\.pages\.dev([^<]+)<\/loc>/)?.[1],x[0].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]]));
+ const rows=new Map([...sitemap.matchAll(/<url>[\s\S]*?<\/url>/g)].map(x=>[x[0].match(/<loc>https:\/\/deepcutsedh\.com([^<]+)<\/loc>/)?.[1],x[0].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]]));
  // See GitHub source history for launch/major content changes, not today's build time.
  const expected={
   "/":"2026-11-30", // Weekly archive, share tags, navigation and Arcade card
@@ -92,8 +92,8 @@ test("Discovery sitemap excludes noindex, owner and verification endpoints",()=>
    "/api/","/google7b284a3c34baa4aa","/google9a5fa26d2f63a39b"]){
   assert.ok(!sitemap.includes("<loc>"+origin+path),path+" should not be a sitemap result");
  }
- assert.match(read("games/stackbreaker.html"),/<link rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/games\/stackbreaker">/);
- assert.match(read("binder-to-brew.html"),/<link rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/binder-to-brew">/);
+ assert.match(read("games/stackbreaker.html"),/<link rel="canonical" href="https:\/\/deepcutsedh\.com\/games\/stackbreaker">/);
+ assert.match(read("binder-to-brew.html"),/<link rel="canonical" href="https:\/\/deepcutsedh\.com\/binder-to-brew">/);
  assert.match(robot,/Disallow: \/api\//);
 });
 test("Each sitemap page has a real public HTML asset, one exact self-canonical, one H1 and no noindex",()=>{

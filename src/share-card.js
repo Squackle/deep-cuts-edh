@@ -7,7 +7,7 @@
  * images or fonts, so browsers can rasterize it to PNG without tainting a
  * canvas and a hostile value cannot trigger a network request.
  */
-export const SITE_ORIGIN='https://deep-cuts-edh.pages.dev';
+export const SITE_ORIGIN='https://deepcutsedh.com';
 export const CARD_WIDTH=1200;
 export const CARD_HEIGHT=630;
 // Bump when the card design changes: it is part of the image URLs and the edge
@@ -216,7 +216,7 @@ export function cardSvg(model,{art}={}){
 <text y="${blurbY}" font-family="system-ui,-apple-system,'Segoe UI',Arial,'Liberation Sans',sans-serif" font-size="25" fill="#43584a">${tspans(blurbLines,120,34)}</text>
 ${cardArt}${seal?sealSvg(seal):''}
 <text x="120" y="584" font-family="Georgia,'Times New Roman','Liberation Serif',serif" font-size="26" font-weight="700" letter-spacing="2" fill="#f6efdf">DEEP CUTS <tspan fill="#c9a85a" font-style="italic">EDH</tspan></text>
-<text x="1080" y="584" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,'Liberation Mono',monospace" font-size="17" font-weight="700" letter-spacing="2" fill="#c9a85a">${xml(model.footer)} · deep-cuts-edh.pages.dev</text>
+<text x="1080" y="584" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,'Liberation Mono',monospace" font-size="17" font-weight="700" letter-spacing="2" fill="#c9a85a">${xml(model.footer)} · deepcutsedh.com</text>
 </svg>`;
 }
 

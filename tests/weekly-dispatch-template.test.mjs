@@ -7,7 +7,7 @@ test("Digest previews contain real source links, HTML + plain text, but never em
  const d=renderWeeklyDispatch({...base,preview:true});
  assert.equal(d.preview,true);
  assert.match(d.html,/Commander Mustard/);
- assert.match(d.html,/https:\/\/deep-cuts-edh\.pages\.dev\/reports\/commander-mustard/);
+ assert.match(d.html,/https:\/\/deepcutsedh\.com\/reports\/commander-mustard/);
  assert.match(d.text,/Play Cold Case/);
  assert.doesNotMatch(d.html,/api\/profile|GOOGLE_MAILER_SECRET|Bearer|token=[A-Za-z0-9_-]{24}/i);
  const script=fs.readFileSync("src/weekly-dispatch-template.js","utf8");
@@ -15,8 +15,8 @@ test("Digest previews contain real source links, HTML + plain text, but never em
 });
 test("Recipient-ready issue rejects missing opt-in unsubscribe link or physical mailing address",()=>{
  assert.throws(()=>renderWeeklyDispatch(base),/unsubscribe URL/);
- assert.throws(()=>renderWeeklyDispatch({...base,unsubscribeUrl:"https://deep-cuts-edh.pages.dev/unsubscribe?token="+"a".repeat(35)}),/postal address/);
- const d=renderWeeklyDispatch({...base,unsubscribeUrl:"https://deep-cuts-edh.pages.dev/unsubscribe?token="+"a".repeat(35),postalAddress:"123 Example Avenue, Austin, TX 78701"});
+ assert.throws(()=>renderWeeklyDispatch({...base,unsubscribeUrl:"https://deepcutsedh.com/unsubscribe?token="+"a".repeat(35)}),/postal address/);
+ const d=renderWeeklyDispatch({...base,unsubscribeUrl:"https://deepcutsedh.com/unsubscribe?token="+"a".repeat(35),postalAddress:"123 Example Avenue, Austin, TX 78701"});
  assert.equal(d.preview,false);
  assert.match(d.text,/Unsubscribe:/);
 });
