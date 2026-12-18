@@ -47,3 +47,7 @@
 .nomination-feedback.error{color:#efbdad}
 .nomination-submit:disabled{opacity:.65;cursor:wait}
 @media(max-width:600px){.leader-spotlight strong{font-size:25px}}
+
+/* Line icons that replace emoji in page markup */
+.ic{display:inline-block;width:1em;height:1em;vertical-align:-.14em;flex:none}
+.games-big-symbol .ic{stroke-width:1.6}
