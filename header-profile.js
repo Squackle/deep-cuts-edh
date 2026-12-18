@@ -151,6 +151,7 @@
    ["Nominate a commander","/nominations","NOMINATIONS"]]],
   ["Cards",[
    ["Card library","/library","CARD LIBRARY"],
+   ["Deck Check","/deck-check"],
    ["Deep Cut Finder","/deep-cut-finder"],
    ["Combo finder","/combos"],
    ["Set Watch","/set-watch"]]],

@@ -21,7 +21,7 @@ test("Five plain desktop destinations: three menus and two direct links",()=>{
 test("Core site pages and the Commander tools remain reachable",()=>{
  for(const [label,href] of [["Weekly rescues","/rescues"],["Underplayed commanders","/underplayed-commanders"],["Commander matchmaker","/matchmaker"],
    ["Nominate a commander","/nominations"],["Card library","/library"],["Deep Cut Finder","/deep-cut-finder"],["Combo finder","/combos"],
-   ["Set Watch","/set-watch"],["Deck tools","/deck"],["Games","/games"],["Community","/community"],["Members","/members"]]){
+   ["Set Watch","/set-watch"],["Deck Check","/deck-check"],["Deck tools","/deck"],["Games","/games"],["Community","/community"],["Members","/members"]]){
   assert.ok(js.includes('["'+label+'","'+href+'"'),"Lost navigation link "+label);
  }
  // Each fallback link a page ships maps to one menu entry, so its classes carry over.
