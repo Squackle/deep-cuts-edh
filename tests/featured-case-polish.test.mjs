@@ -59,9 +59,9 @@ test("Open Build accepts other Commander decks unchanged",async()=>{
 });
 test("Featured entries from previous cases are hidden from public results",async()=>{
  const db=dbMock(featured,deck("Commander Mustard"),deck("Chainer, Dementia Master"));
- const r=await communityRead(new Request("https://deep-cuts-edh.pages.dev/api/community?action=challenge&id=rescue-001"),db);
+ const r=await communityRead(new Request("https://deepcutsedh.com/api/community?action=challenge&id=rescue-001"),db);
  const data=await r.json();assert.equal(data.challenge.commander,"Commander Mustard");assert.deepEqual(data.entries,[]);
- const list=await communityRead(new Request("https://deep-cuts-edh.pages.dev/api/community?action=challenges"),db);
+ const list=await communityRead(new Request("https://deepcutsedh.com/api/community?action=challenges"),db);
  assert.equal((await list.json()).challenges[0].commander,"Commander Mustard");
 });
 test("Server rejects votes for obsolete, no-longer-eligible featured entries",async()=>{

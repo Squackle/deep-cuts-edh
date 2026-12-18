@@ -7,10 +7,10 @@ const cards=[...html.matchAll(/<article class="budget-card" id="([a-z0-9-]+)">([
 
 test('underplayed hub is a crawlable static page with one H1 and a self-canonical',()=>{
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
- assert.match(html,/<link rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/underplayed-commanders">/);
+ assert.match(html,/<link rel="canonical" href="https:\/\/deepcutsedh\.com\/underplayed-commanders">/);
  assert.ok(!/noindex/.test(html));
  assert.ok(!/<script(?![^>]*(?:header-profile\.js|application\/ld\+json))/.test(html),'Article content must not depend on page scripts');
- assert.match(readFileSync('sitemap.xml','utf8'),/<loc>https:\/\/deep-cuts-edh\.pages\.dev\/underplayed-commanders<\/loc>/);
+ assert.match(readFileSync('sitemap.xml','utf8'),/<loc>https:\/\/deepcutsedh\.com\/underplayed-commanders<\/loc>/);
 });
 test('every roster entry explains play, popularity and pitfalls, and links to a real report',()=>{
  assert.equal(cards.length,9);

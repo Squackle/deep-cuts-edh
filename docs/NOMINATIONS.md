@@ -1,6 +1,6 @@
 # Viewing and moderating community nominations
 
-Public page: https://deep-cuts-edh.pages.dev/nominations.html
+Public page: https://deepcutsedh.com/nominations.html
 
 This page shows the live leaderboard of *approved* commander names only. Anyone can nominate directly without GitHub. Each nomination records a vote from a browser identifier. The database also enforces per-IP limits and Turnstile verification. A person can vote from a different device/browser, so these are anonymous nominations, not verified unique people.
 

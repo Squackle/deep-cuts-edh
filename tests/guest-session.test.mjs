@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {communityRead} from "../src/community-read.js";
 
-const origin="https://deep-cuts-edh.pages.dev";
+const origin="https://deepcutsedh.com";
 const request=(action,headers)=>new Request(origin+"/api/community?action="+action,{headers});
 const noDbWrites={prepare(){throw Error("Anonymous session check must not query or mutate DB")}};
 

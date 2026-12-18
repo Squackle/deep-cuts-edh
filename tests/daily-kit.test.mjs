@@ -13,7 +13,7 @@ import {db,origin} from "./helpers/arcane-page.mjs";
 function loadKit(){
  const store=new Map();
  const localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
- const context={localStorage,location:{host:"deep-cuts-edh.pages.dev"},Date,JSON,Math,Number,String,Object,Array,setInterval,clearInterval};
+ const context={localStorage,location:{host:"deepcutsedh.com"},Date,JSON,Math,Number,String,Object,Array,setInterval,clearInterval};
  context.globalThis=context;
  vm.runInNewContext(fs.readFileSync(new URL("../daily-kit.js",import.meta.url),"utf8"),context);
  return {kit:context.DeepCutsDaily,store,context};
@@ -29,7 +29,7 @@ test("Puzzle numbers count from the Arcade's first daily",()=>{
 test("Share text names the puzzle, shows only colored rows and a short link",()=>{
  const {kit}=loadKit();
  assert.equal(kit.shareText({game:"board",day:"2026-12-18",score:"4/4",rows:["🟨🟨🟩🟨","🟩🟩🟩🟩"]}),
-  "Conspiracy Board #67 4/4\n🟨🟨🟩🟨\n🟩🟩🟩🟩\ndeep-cuts-edh.pages.dev/games/conspiracy-board");
+  "Conspiracy Board #67 4/4\n🟨🟨🟩🟨\n🟩🟩🟩🟩\ndeepcutsedh.com/games/conspiracy-board");
  const practice=kit.shareText({game:"cold",day:"practice",practice:true,score:"X/5",rows:["⬛⬛⬛⬛⬛"]});
  assert.match(practice,/^Cold Case practice X\/5\n/);
  assert.doesNotMatch(practice,/https:|\.html/);

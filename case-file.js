@@ -82,7 +82,7 @@ function draw(data){
  ctx.strokeStyle="#d3b977";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(94,515);ctx.lineTo(1106,515);ctx.stroke();
  ctx.font="bold 19px ui-sans-serif,system-ui";ctx.fillStyle="#d8e4cd";ctx.fillText(data.byline,94,555);
  ctx.font="bold 20px ui-monospace,monospace";ctx.fillStyle="#e7ce92";
- ctx.textAlign="right";ctx.fillText("deep-cuts-edh.pages.dev",1106,557);ctx.textAlign="left";
+ ctx.textAlign="right";ctx.fillText("deepcutsedh.com",1106,557);ctx.textAlign="left";
  canvas.setAttribute("aria-label","Deep Cuts EDH "+data.kind+" social image for "+data.title);
  canvas.hidden=false;$("cfPlaceholder").hidden=true;
 }

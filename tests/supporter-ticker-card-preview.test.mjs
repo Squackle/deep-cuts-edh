@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {onRequestGet,onRequestPost} from "../functions/api/supporter-ticker.js";
 import {encryptEmail} from "../src/profile-email.js";
-const origin="https://deep-cuts-edh.pages.dev";
+const origin="https://deepcutsedh.com";
 const key="dcprofile1_"+"a".repeat(32)+"_"+"b".repeat(64);
 const env={KOFI_EMAIL_HASH_SECRET:"fixture-secret",DB:null};
 function database(){

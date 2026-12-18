@@ -256,7 +256,7 @@ function drawCard(){
  row("🏚","Mass land denial",b.mld.length?"yes":"no");
  if(h)row("⛰","Lands · avg MV",h.metrics.lands+" · "+(h.metrics.avgMV??"?"));
  x.fillStyle="#cfb179";x.font="600 26px system-ui,sans-serif";
- x.fillText("deep-cuts-edh.pages.dev/deck-check",80,H-80);
+ x.fillText("deepcutsedh.com/deck-check",80,H-80);
  x.textAlign="right";x.fillText("Rules: Dec 14 2026",1000,H-80);x.textAlign="left";
  return cv;
 }

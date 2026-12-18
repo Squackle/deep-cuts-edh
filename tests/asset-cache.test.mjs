@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assetVersion,versionAssetUrl,versionSrcset,withStaticCache} from '../src/asset-cache.js';
 
-const page='https://deep-cuts-edh.pages.dev/reports/ekthi-contaminator-priest';
+const page='https://deepcutsedh.com/reports/ekthi-contaminator-priest';
 test('commit SHA versions same-origin assets and leaves everything else alone',()=>{
  assert.equal(assetVersion({CF_PAGES_COMMIT_SHA:'AbCDEF1234567890'}), 'abcdef123456');
  assert.equal(assetVersion({}),'');

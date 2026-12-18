@@ -43,7 +43,7 @@ test("server replay verifies real recorded turn input",()=>{
  assert.equal(replayScore(32,events,expected).ok,true);
 });
 test("public profile links are allowlisted and safely encoded",()=>{
- assert.equal(profileLink("Squackle"),"https://deep-cuts-edh.pages.dev/community.html?profile=Squackle");
+ assert.equal(profileLink("Squackle"),"https://deepcutsedh.com/community.html?profile=Squackle");
  assert.equal(profileLink("<script>"),null);
  assert.equal(profileLink(""),null);
  assert.equal(profileLink("foo/bar"),null);

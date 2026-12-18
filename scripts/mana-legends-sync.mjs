@@ -22,7 +22,7 @@ export function siteBootstrap(html) {
     if (!html.includes(from)) throw new Error('Lab index.html changed; update the site bootstrap for: ' + from);
     html = html.replace(from, to);
   };
-  swap('<meta name="robots" content="noindex">', '<meta name="robots" content="noindex, nofollow">\n  <meta name="mana-legends-server" content="off">\n  <link rel="canonical" href="https://deep-cuts-edh.pages.dev/games/mana-legends/">');
+  swap('<meta name="robots" content="noindex">', '<meta name="robots" content="noindex, nofollow">\n  <meta name="mana-legends-server" content="off">\n  <link rel="canonical" href="https://deepcutsedh.com/games/mana-legends/">');
   swap(' from Deep Cuts Game Lab.', ' on Deep Cuts EDH.');
   swap('<title>Mana Legends · Deep Cuts Game Lab</title>', '<title>Mana Legends · Deep Cuts EDH</title>');
   swap('href="/lab/favicon.svg"', 'href="/assets/favicon.svg"');

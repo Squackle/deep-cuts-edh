@@ -86,7 +86,7 @@ export async function onRequestPost({request,env}){
    const findings=[];let checked=0;
    for(const w of rows.results||[]){
     try{
-     const response=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(w.name),{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.5 (+https://deep-cuts-edh.pages.dev)"},signal:AbortSignal.timeout(6500)});
+     const response=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(w.name),{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.5 (+https://deepcutsedh.com)"},signal:AbortSignal.timeout(6500)});
      if(!response.ok){findings.push({name:w.name,note:"No exact Scryfall match."});continue}
      const card=await response.json();
      const usd=Number(card.prices?.usd||0),oracle=String(card.oracle_text||card.card_faces?.map(f=>f.oracle_text).join(" ")||"");

@@ -51,7 +51,7 @@ test("owner key browser persistence gets elevated for inspection",()=>{
 });
 
 test("Cloudflare Access redirects require a trusted host boundary, not a URL substring",()=>{
- const origin="https://deep-cuts-edh.pages.dev/api/owner-ops";
+ const origin="https://deepcutsedh.com/api/owner-ops";
  assert.equal(isAccessRedirect("https://muddy-field-8281.cloudflareaccess.com/cdn-cgi/access/login/",origin),true);
  assert.equal(isAccessRedirect("/cdn-cgi/access/login",origin),true);
  assert.equal(isAccessRedirect("https://muddy-field-8281.cloudflareaccess.com.attacker.example/",origin),false);

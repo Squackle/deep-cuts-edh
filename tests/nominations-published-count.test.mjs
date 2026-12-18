@@ -44,10 +44,10 @@ test("Published list escapes archive titles",()=>{
 test("Pages Function renders the archive into /nominations and fails open",async()=>{
  const page=read("nominations.html"),home=read("index.html");
  const html=()=>new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8"}});
- const ok=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/nominations"),next:async()=>html(),
+ const ok=await onRequestGet({request:new Request("https://deepcutsedh.com/nominations"),next:async()=>html(),
   env:{ASSETS:{fetch:async()=>new Response(home,{headers:{"Content-Type":"text/html"}})}}});
  assert.ok((await ok.text()).includes(archive(home).length+" reports ↗"));
- const missing=await onRequestGet({request:new Request("https://deep-cuts-edh.pages.dev/nominations"),next:async()=>html(),
+ const missing=await onRequestGet({request:new Request("https://deepcutsedh.com/nominations"),next:async()=>html(),
   env:{ASSETS:{fetch:async()=>new Response("nope",{status:404})}}});
  assert.equal(await missing.text(),page);
 });

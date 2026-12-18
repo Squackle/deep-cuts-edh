@@ -58,14 +58,14 @@ const turnstileURL="https://challenges.cloudflare.com/turnstile/v0/api.js";
 function isTurnstileSource(raw){
  if(typeof raw!=="string"||raw!==raw.trim())return false;
  try{
-  const u=new URL(raw,"https://deep-cuts-edh.pages.dev/");
+  const u=new URL(raw,"https://deepcutsedh.com/");
   return u.protocol==="https:"&&u.origin==="https://challenges.cloudflare.com"&&!u.username&&!u.password&&!u.port&&u.pathname==="/turnstile/v0/api.js"&&!u.search&&!u.hash;
  }catch{return false}
 }
 // The absence assertion is stricter than a trusted-source predicate: an
 // invalid or unapproved URL on the Turnstile host must not pass as public UI.
 function isTurnstileHost(raw){
- try{return new URL(raw,"https://deep-cuts-edh.pages.dev/").hostname==="challenges.cloudflare.com"}catch{return false}
+ try{return new URL(raw,"https://deepcutsedh.com/").hostname==="challenges.cloudflare.com"}catch{return false}
 }
 const privateBookmark=html=>fixtureTags(html,/<!--|<a(?=[\s/>])/gi).some(({attrs})=>["/profile#account","profile#account","/profile#collection","profile#collection"].includes(attrs.get("href")));
 test("Panel extraction requires complete section attributes and distinct exact names",()=>{
@@ -117,7 +117,7 @@ test("Profile has only personal destinations and intact forms/keys",()=>{
   assert.ok(profile.includes('id="'+id+'"'),"Profile UI missing "+id);
  }
  assert.match(profile,/<meta name="robots" content="noindex,follow">/);
- assert.ok(profile.includes('<link rel="canonical" href="https://deep-cuts-edh.pages.dev/profile">'));
+ assert.ok(profile.includes('<link rel="canonical" href="https://deepcutsedh.com/profile">'));
  assert.match(profile,/<h1>MY <em>PROFILE\.<\/em><\/h1>/);
 });
 test("Profile avatar is independent of social navigation and has useful shortcuts",()=>{
@@ -160,7 +160,7 @@ test("Old URLs and backend interfaces remain in place",()=>{
  for(const file of ["functions/api/community.js","functions/api/profile-device.js","functions/api/profile-recovery.js","functions/api/field-expansion.js"]){
   assert.ok(fs.existsSync(file),file+" missing");
  }
- assert.ok(community.includes('<link rel="canonical" href="https://deep-cuts-edh.pages.dev/community">'));
+ assert.ok(community.includes('<link rel="canonical" href="https://deepcutsedh.com/community">'));
  for(const page of ["games.html","supporters.html"]){
   const html=read(page);
   assert.ok(privateBookmark(html),page+" still points to old private tab");

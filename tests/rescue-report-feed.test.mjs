@@ -3,7 +3,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {extractPublishedRescueReports,renderRescueReportFeed} from '../src/rescue-report-feed.js';
 import {onRequestGet} from '../functions/feed.xml.js';
-const origin='https://deep-cuts-edh.pages.dev';
+const origin='https://deepcutsedh.com';
 const html='<!doctype html><nav aria-label="Published Commander rescue reports"><a class="hub-case-link" href="/reports/commander-mustard"><strong>Commander Mustard</strong><small>Boros Soldiers</small></a><a class="hub-case-link" href="/reports/alena-and-gilanra"><strong>Alena &amp; Gilanra</strong><small>Gruul partners</small></a></nav>';
 test('published archive produces stable safe RSS links',()=>{
  const cases=extractPublishedRescueReports(html);
@@ -11,7 +11,7 @@ test('published archive produces stable safe RSS links',()=>{
  const rss=renderRescueReportFeed(html);
  assert.equal((rss.match(/<item>/g)||[]).length,2);
  assert.match(rss,/<title>Alena &amp; Gilanra/);
- assert.match(rss,/guid isPermaLink="true">https:\/\/deep-cuts-edh.pages.dev\/reports\/commander-mustard/);
+ assert.match(rss,/guid isPermaLink="true">https:\/\/deepcutsedh.com\/reports\/commander-mustard/);
  assert.doesNotMatch(rss,/<pubDate>/);
 });
 test('new published report updates feed without changing old GUIDs',()=>{
@@ -48,8 +48,12 @@ test('published entries come from actual public report assets',()=>{
  assert.ok(weeklies.length>=5);
  const rss=renderRescueReportFeed(publicHomepage);
  for(const entry of weeklies){
-  const url=(origin+entry.path).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  assert.match(rss,new RegExp('<link>'+url+'</link>\\s*<guid isPermaLink="true">'+url+'</guid>\\s*<pubDate>[^<]+</pubDate>'));
+  const url=origin+entry.path;
+  const at=rss.indexOf('<link>'+url+'</link>');
+  assert.ok(at>=0,url+' missing from feed');
+  const rest=rss.slice(at+('<link>'+url+'</link>').length).trimStart();
+  assert.ok(rest.startsWith('<guid isPermaLink="true">'+url+'</guid>'),url+' guid');
+  assert.match(rest.slice(('<guid isPermaLink="true">'+url+'</guid>').length).trimStart(),/^<pubDate>[^<]+<\/pubDate>/);
  }
  for(const entry of entries){
   if(weeklies.includes(entry))continue;

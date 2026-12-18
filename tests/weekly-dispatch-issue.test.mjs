@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {composeWeeklyDispatch,weekOf} from "../src/weekly-dispatch-issue.js";
 import {mergeIndex} from "../src/weekly-rescue-archive.js";
+const linksIn=t=>(t.match(/https:\/\/[^\s"'<>)]+/g)||[]).map(u=>new URL(u));
 
 const now=new Date("2026-12-01T15:00:00Z");
 const rows=[
@@ -16,7 +17,7 @@ test("Dispatch features the newest published report and links only to real publi
  assert.equal(d.ok,true);assert.equal(d.sendReady,true);
  assert.equal(d.issue.featured.url,"/rescues/2026-11-27");
  assert.match(d.rendered.html,/Abigale, Eloquent First-Year: Drawback Surgery/);
- assert.match(d.rendered.text,/https:\/\/deep-cuts-edh\.pages\.dev\/rescues\/2026-11-20/);
+ assert.ok(linksIn(d.rendered.text).some(u=>u.host==='deepcutsedh.com'&&u.pathname.startsWith('/rescues/2026-11-20')));
  assert.match(d.rendered.text,/\/games\/cold-case/);
  assert.match(d.rendered.text,/\/matchmaker/);
  assert.doesNotMatch(d.rendered.text,/Fifth/,"only the three previous reports are listed");

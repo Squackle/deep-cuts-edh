@@ -13,7 +13,7 @@ function sameOrigin(request){
 async function upstream(url,{method="GET",body}={}){
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),18000);
  try{
-  const response=await fetch(url,{method,signal:ctrl.signal,headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.1 (+https://deep-cuts-edh.pages.dev; Commander Spellbook integration)",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,redirect:"error"});
+  const response=await fetch(url,{method,signal:ctrl.signal,headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.1 (+https://deepcutsedh.com; Commander Spellbook integration)",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,redirect:"error"});
   if(!response.ok)throw new Error(response.status===429?"Combo service is busy; wait before retrying.":"Spellbook returned HTTP "+response.status+".");
   const len=Number(response.headers.get("content-length")||0);
   if(len>1_500_000)throw new Error("Upstream response too large");

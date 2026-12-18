@@ -51,7 +51,7 @@ Badges and daily leaderboards are public by username; unsigned players' results 
 - Crawlable internal links and `sitemap.xml` (13 public URLs) declared in `robots.txt`, preserving exclusions for private pages and API responses
 - No keyword stuffing, fabricated ratings, paid-indexing tricks, or claims that Google will necessarily index/rank the pages
 
-**Operator follow-up:** Submit `https://deep-cuts-edh.pages.dev/sitemap.xml` in Google Search Console for the verified domain (if available), and request indexing of the hub and two games after deployment. Search result placement is entirely up to the search engine and may take time.
+**Operator follow-up:** Submit `https://deepcutsedh.com/sitemap.xml` in Google Search Console for the verified domain (if available), and request indexing of the hub and two games after deployment. Search result placement is entirely up to the search engine and may take time.
 
 ## Manual test checklist
 

@@ -326,6 +326,6 @@ export function shareText({commanders,bracket,health}){
   bracket.gcs.length+" Game Changer"+(bracket.gcs.length===1?"":"s")+(bracket.gcs.length?": "+bracket.gcs.map(g=>g.name).join(", "):""),
   (bracket.combosChecked?bracket.twoCard.length+" two-card combo"+(bracket.twoCard.length===1?"":"s"):"Combos not checked")+" · "+bracket.extraTurnCards.length+" extra-turn · "+(bracket.mld.length?"mass land denial":"no mass land denial")];
  if(health)lines.push(health.metrics.lands+" lands · avg MV "+(health.metrics.avgMV??"?")+" · "+health.metrics.ramp+" ramp · "+health.metrics.draw+" draw");
- lines.push("deep-cuts-edh.pages.dev/deck-check");
+ lines.push("deepcutsedh.com/deck-check");
  return lines.join("\n");
 }

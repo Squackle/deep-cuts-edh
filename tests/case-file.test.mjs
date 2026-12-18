@@ -6,7 +6,7 @@ test("Shareable Case Files use only verified public records and never embed priv
  const js=fs.readFileSync("case-file.js","utf8");
  assert.match(html,/case-file\.js/);
  assert.match(html,/id="cfCanvas" width="1200" height="630"/);
- assert.match(html,/rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/case-file"/);
+ assert.match(html,/rel="canonical" href="https:\/\/deepcutsedh\.com\/case-file"/);
  assert.match(html,/href="\/release-polish\.css"/);
  assert.match(html,/href="\/library"/);
  assert.match(js,/validCommander/);

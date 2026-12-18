@@ -125,7 +125,7 @@ test('Oct 22 frozen board automatically refreshes only when no signed-in run exi
  if(day!=='2026-10-22')return; // Runtime clock only controls same-day hotfix test.
  const original={groups:BOARD_CATEGORIES.slice(0,4).map(([title,description,cards])=>({title,description,cards})),
   tiles:BOARD_CATEGORIES.slice(0,4).flatMap(g=>g[2]),edition:'hand-curated-v1'};
- const url='https://deep-cuts-edh.pages.dev/api/arcane-games?game=board&action=state&mode=daily';
+ const url='https://deepcutsedh.com/api/arcane-games?game=board&action=state&mode=daily';
  const request=new Request(url);
  for(const started of [false,true]){
   let snapshot=JSON.stringify(original),changes=0;

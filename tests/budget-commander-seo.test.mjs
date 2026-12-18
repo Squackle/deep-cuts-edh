@@ -7,7 +7,7 @@ const sourceReports=['commander-mustard','alena-and-gilanra','chainer-dementia-m
 
 test('Budget Commander guide is indexable content on the existing canonical Rescue Reports route',()=>{
  assert.match(page,/<title>Budget Commander Deck Ideas &amp; Weekly Rescue Reports \| Deep Cuts EDH<\/title>/);
- assert.match(page,/<link rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/rescues">/);
+ assert.match(page,/<link rel="canonical" href="https:\/\/deepcutsedh\.com\/rescues">/);
  assert.equal((page.match(/<h1\b/g)||[]).length,1);
  for(const part of ['class="site-header"','class="site-footer"','class="primary-nav"',
   'src="/header-profile.js"','src="/weekly-rescues.js"','href="/release-polish.css"',
@@ -56,7 +56,7 @@ test('Existing sitemap, first-party discovery links and mobile/keyboard presenta
  assert.match(css,/@media\(max-width:480px\)/);
  assert.match(css,/:focus-visible/);
  const sitemap=read('sitemap.xml');
- assert.ok(sitemap.includes('<loc>https://deep-cuts-edh.pages.dev/rescues</loc>'));
+ assert.ok(sitemap.includes('<loc>https://deepcutsedh.com/rescues</loc>'));
  assert.ok(!sitemap.includes('budget-commander-decks'),'No unshipped new route in sitemap');
 });
 
@@ -85,7 +85,7 @@ test('Canonical weekly function has a safe offline asset fallback and never inve
  const malformed=staticArchiveHtml(page,[{date:'javascript:evil()',commander:'Fake',theme:'Fake'}]);
  assert.doesNotMatch(malformed,/javascript:evil/);
  assert.throws(()=>staticArchiveHtml('<main>old unrelated template</main>',[]),/Canonical Rescue Report asset/);
- const response=await rescueIndex({request:new Request('https://deep-cuts-edh.pages.dev/rescues'),env:{
+ const response=await rescueIndex({request:new Request('https://deepcutsedh.com/rescues'),env:{
   ASSETS:{fetch:async request=>{
    assert.equal(new URL(request.url).pathname,'/rescues');
    return new Response('missing',{status:404});

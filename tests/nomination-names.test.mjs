@@ -25,7 +25,7 @@ test("Retired names and unrelated/ambiguous commanders are never silently merged
  assert.equal(findExistingNomination("Nephilim",rows),null);
 });
 const uuid="11111111-1111-4111-8111-111111111111";
-const URL="https://deep-cuts-edh.pages.dev/api/nominations";
+const URL="https://deepcutsedh.com/api/nominations";
 function mockDatabase(){
  const recorded=new Set(),calls=[],existing=[...rows],prepared=[];
  const db={recorded,calls,prepared,
@@ -61,11 +61,11 @@ function mockDatabase(){
 test("Public nomination POST autocorrects an approved candidate and counts a visitor only once",{timeout:10000},async()=>{
  const oldFetch=globalThis.fetch,db=mockDatabase();let scryfall=0;
  globalThis.fetch=async(url)=>{
-  if(String(url).includes("turnstile/v0/siteverify"))return {ok:true,json:async()=>({success:true,hostname:"deep-cuts-edh.pages.dev"})};
+  if(String(url).includes("turnstile/v0/siteverify"))return {ok:true,json:async()=>({success:true,hostname:"deepcutsedh.com"})};
   scryfall++;throw Error("Unneeded external lookup");
  };
  try{
-  const request=(name)=>new Request(URL,{method:"POST",headers:{"Origin":"https://deep-cuts-edh.pages.dev","Content-Type":"application/json","CF-Connecting-IP":"192.0.2.9"},
+  const request=(name)=>new Request(URL,{method:"POST",headers:{"Origin":"https://deepcutsedh.com","Content-Type":"application/json","CF-Connecting-IP":"192.0.2.9"},
    body:JSON.stringify({commander:name,reason:"A special wizard with tricks",strategy:"Untap effects",cards:"Twiddle",budget:"$100",visitorId:uuid,turnstileToken:"fake-valid-fixture"})});
   const res=await onRequestPost({request:request("Reveka"),env:{DB:db,TURNSTILE_SECRET:"only-unit-test-secret"}});
   assert.equal(res.status,201);

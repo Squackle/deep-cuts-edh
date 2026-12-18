@@ -12,7 +12,7 @@ export async function onRequestPost({request,env}){
  if(!await quota(env.DB,env,request,"tool:card-batch",70))return fail("Card lookup limit reached for today. Please try tomorrow.",429);
  try{
   const response=await fetch("https://api.scryfall.com/cards/collection",{
-   method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","User-Agent":"DeepCutsEDH-Tools/1.0 (https://deep-cuts-edh.pages.dev)"},
+   method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","User-Agent":"DeepCutsEDH-Tools/1.0 (https://deepcutsedh.com)"},
    body:JSON.stringify({identifiers:unique.map(name=>({name}))}),signal:AbortSignal.timeout(13000)});
   if(!response.ok)return fail("Card database unavailable. Try again shortly.",503);
   const parsed=await response.json();

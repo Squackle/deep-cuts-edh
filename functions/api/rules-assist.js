@@ -8,7 +8,7 @@ const validOrigin=req=>{const o=req.headers.get("Origin");if(!o)return true;try{
 async function scryfall(url){
  const parsed=new URL(url);
  if(parsed.protocol!=="https:"||parsed.hostname!=="api.scryfall.com")throw Error("Unexpected card URL.");
- const res=await fetch(url,{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.2 (+https://deep-cuts-edh.pages.dev)"},signal:AbortSignal.timeout(9000)});
+ const res=await fetch(url,{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH/1.2 (+https://deepcutsedh.com)"},signal:AbortSignal.timeout(9000)});
  if(!res.ok)return null;return res.json();
 }
 export async function onRequestPost({request,env}){

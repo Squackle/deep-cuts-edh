@@ -8,7 +8,7 @@ import vm from "node:vm";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const read=p=>readFileSync(path.join(root,p),"utf8");
 const ga=read("site-analytics.js");
-const site="https://deep-cuts-edh.pages.dev";
+const site="https://deepcutsedh.com";
 const measurement="G-7SGFYBRH9H";
 
 const visit=(pathname="/games",options={})=>{

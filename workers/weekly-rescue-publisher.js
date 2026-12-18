@@ -8,8 +8,8 @@
  */
 export const MODEL='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const SOURCE='https://api.scryfall.com';
-const headers={'User-Agent':'DeepCutsEDH-WeeklyRescue/1.0 (+https://deep-cuts-edh.pages.dev/rescues)','Accept':'application/json'};
-const publicHeaders={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=180','Access-Control-Allow-Origin':'https://deep-cuts-edh.pages.dev','X-Content-Type-Options':'nosniff'};
+const headers={'User-Agent':'DeepCutsEDH-WeeklyRescue/1.0 (+https://deepcutsedh.com/rescues)','Accept':'application/json'};
+const publicHeaders={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=180','Access-Control-Allow-Origin':'https://deepcutsedh.com','X-Content-Type-Options':'nosniff'};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:publicHeaders});
 const chicago=(d=new Date())=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));
 const dateKey=p=>`${p.year}-${p.month}-${p.day}`;

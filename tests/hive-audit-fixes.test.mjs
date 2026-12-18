@@ -29,7 +29,7 @@ test("verified profile evolution is taken from the best scoring run, not a diffe
   DB:{prepare(){return{bind(){return{async first(){return{id:"p",handle:"Squackle"}}}}}}},
   HIVE_DB:{prepare(sql){query=sql;return{bind(profileId){assert.equal(profileId,"p");return{async all(){return{results:[{mode:"hunt",rulesVersion:"hive-1.0.2",bestScore:5000,bestEvolution:7,rankedRuns:3}]}}}}}}}
  };
- const r=await onRequestGet({env,request:new Request("https://deep-cuts-edh.pages.dev/api/hive-profile?handle=Squackle")});
+ const r=await onRequestGet({env,request:new Request("https://deepcutsedh.com/api/hive-profile?handle=Squackle")});
  assert.equal(r.status,200);
  assert.deepEqual((await r.json()).records,[{mode:"hunt",rulesVersion:"hive-1.0.2",bestScore:5000,bestEvolution:7,rankedRuns:3}]);
  assert.match(query,/ROW_NUMBER\(\) OVER/);

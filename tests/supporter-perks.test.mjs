@@ -85,7 +85,7 @@ async function fakeEnv({adFreeUntil,renewalTier}){
   if(/SELECT tier FROM kofi_renewals/.test(sql))return renewalTier?{tier:renewalTier}:null;
   throw Error("unexpected SQL "+sql);
  }})}}};
- const request=new Request("https://deep-cuts-edh.pages.dev/api/ad-entitlement",{headers:{Authorization:"Bearer "+key}});
+ const request=new Request("https://deepcutsedh.com/api/ad-entitlement",{headers:{Authorization:"Bearer "+key}});
  return {env,request};
 }
 
@@ -119,7 +119,7 @@ test("supporter page says plainly what each tier gets and keeps prices and promi
  // Plain wording: no eyebrows, no hype, no stale launch caveats, only Ko-fi takes money.
  assert.doesNotMatch(html,/support-eyebrow|ACCESS PENDING|paid activation awaits|Choose your badge/);
  const outbound=[...html.matchAll(/href="(https:[^"]+)"/g)].map(m=>new URL(m[1]).hostname);
- assert.ok(outbound.every(h=>["ko-fi.com","deep-cuts-edh.pages.dev","scryfall.com","company.wizards.com","github.com"].includes(h)),outbound.join(","));
+ assert.ok(outbound.every(h=>["ko-fi.com","deepcutsedh.com","scryfall.com","company.wizards.com","github.com"].includes(h)),outbound.join(","));
  assert.doesNotMatch(fs.readFileSync("supporters.js","utf8"),/stripe|checkout\.session/i);
 });
 

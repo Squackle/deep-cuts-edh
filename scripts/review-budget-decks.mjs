@@ -65,7 +65,7 @@ export async function collectCardRecords(names,{fetchImpl=fetch,wait=ms=>new Pro
    // matches their complete returned name and checks the whole card identity.
    return {name:name.split(' // ',1)[0]};
   });
-  const response=await fetchImpl('https://api.scryfall.com/cards/collection',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','User-Agent':'DeepCutsEDH-EditorialReview/1.0 (+https://deep-cuts-edh.pages.dev/)'},signal:AbortSignal.timeout(20000),body:JSON.stringify({identifiers})});
+  const response=await fetchImpl('https://api.scryfall.com/cards/collection',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','User-Agent':'DeepCutsEDH-EditorialReview/1.0 (+https://deepcutsedh.com/)'},signal:AbortSignal.timeout(20000),body:JSON.stringify({identifiers})});
   if(!response.ok)throw Error('Scryfall collection request failed: '+response.status);
   const data=await response.json();
   if(!Array.isArray(data?.data))throw Error('Malformed collection response');

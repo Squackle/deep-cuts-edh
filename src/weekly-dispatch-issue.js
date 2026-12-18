@@ -57,6 +57,6 @@ export function composeWeeklyDispatch({reports,now=new Date(),archiveUnavailable
  return {
   ok:true,sendReady:fresh&&!archiveUnavailable,warnings,issue,rendered,
   lead:{date:lead.date,commander:lead.commander,theme:lead.theme||'',headline:clip(lead.headline,220)},
-  sources:[lead,...rows.slice(1,4)].map(r=>({date:r.date,commander:r.commander,url:'https://deep-cuts-edh.pages.dev/rescues/'+r.date}))
+  sources:[lead,...rows.slice(1,4)].map(r=>({date:r.date,commander:r.commander,url:'https://deepcutsedh.com/rescues/'+r.date}))
  };
 }

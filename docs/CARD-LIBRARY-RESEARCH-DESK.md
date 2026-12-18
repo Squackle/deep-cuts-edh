@@ -1,7 +1,7 @@
 # The Card Library — Research Desk faceted search
 
 ## Release (2026-10-13)
-The [Card Library](https://deep-cuts-edh.pages.dev/library.html) now has a dense, keyboard-accessible filter interface inspired by the *workflow* of modern deck browsers, but styled in Deep Cuts EDH forest green, aged parchment and brass rather than copying another site's branding.
+The [Card Library](https://deepcutsedh.com/library.html) now has a dense, keyboard-accessible filter interface inspired by the *workflow* of modern deck browsers, but styled in Deep Cuts EDH forest green, aged parchment and brass rather than copying another site's branding.
 
 ### What changed
 - Prominent Scryfall text/syntax search, with quick trails for Deepest Cuts (legendary creatures ranked by overall EDHREC card usage), budget commanders under $2, lands, Treasure cards and pre-2000 cards

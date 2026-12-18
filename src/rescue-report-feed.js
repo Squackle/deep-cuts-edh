@@ -1,6 +1,6 @@
 // Published-report RSS derives only from the editorial published archive.
 import {validWeeklyDate} from '../home-weekly-feature.mjs';
-const SITE = 'https://deep-cuts-edh.pages.dev';
+const SITE = 'https://deepcutsedh.com';
 const archivePattern = /<nav\b(?=[^>]*\baria-label=["']Published Commander rescue reports["'])[^>]*>([\s\S]*?)<\/nav>/i;
 const attr = (attrs, name) => attrs.match(new RegExp('\\b' + name + '=["\']([^"\']*)["\']', 'i'))?.[1] || '';
 // Validate before normalization: dropping an invalid entity can turn a

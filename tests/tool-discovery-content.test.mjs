@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-const root='https://deep-cuts-edh.pages.dev';
+const root='https://deepcutsedh.com';
 const pages={
  'matchmaker':['mmNextSteps','/rescues#budget-commander-ideas','/deep-cut-finder'],
  'deep-cut-finder':['finderGuideTitle','/reports/commander-mustard','/reports/chainer-dementia-master','/matchmaker'],
@@ -15,7 +15,7 @@ test('discovery pages provide static contextual guidance and canonical public li
   const html=readFileSync(slug+'.html','utf8');
   const main=html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(main,slug);
-  assert.match(html,new RegExp('<link rel="canonical" href="'+root.replaceAll('.','\\.')+'/'+slug+'">'));
+  assert.ok(html.includes('<link rel="canonical" href="'+root+'/'+slug+'">'));
   assert.equal((html.match(/<h1\b/gi)||[]).length,1);
   assert.doesNotMatch(html,/<meta[^>]+name="robots"[^>]+content="noindex/i);
   assert.ok(sitemap.includes('<loc>'+root+'/'+slug+'</loc>'));

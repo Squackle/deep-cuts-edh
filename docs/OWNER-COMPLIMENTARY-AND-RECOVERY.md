@@ -3,7 +3,7 @@ Last revised: October 13, 2026.
 
 ## 1. Private owner membership console
 
-Open `https://deep-cuts-edh.pages.dev/member-operations.html`, enter the independently issued **owner membership-issuer key** (see the existing one-time private owner credential file), then press **Load private dashboard**. The page is noindexed and not linked from public navigation. More importantly, the private API `/api/owner-members` requires that bearer key on every request, verifies its SHA-256 hash server-side against `member_issuer_credentials`, and rate-limits access.
+Open `https://deepcutsedh.com/member-operations.html`, enter the independently issued **owner membership-issuer key** (see the existing one-time private owner credential file), then press **Load private dashboard**. The page is noindexed and not linked from public navigation. More importantly, the private API `/api/owner-members` requires that bearer key on every request, verifies its SHA-256 hash server-side against `member_issuer_credentials`, and rate-limits access.
 
 The owner directory shows:
 - Free Field Network profiles (handle, creation date, public decks/comments/playtests, and whether a recovery email was verified). It **never** exposes a profile key or full email address.

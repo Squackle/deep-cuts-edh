@@ -10,7 +10,7 @@ for(const id of ["identityExact","maxMana","minPrice","maxPrice","cardQuery","ar
 for(const id of ["formatFilter","sortFilter","printingFilter"]){const e=element(id,"SELECT");e.options=["commander","standard","modern","edhrec-asc","edhrec-desc","usd-asc","usd-desc","cards","prints","art"].map(value=>({value}))}
 fields.get("formatFilter").value="commander";fields.get("sortFilter").value="edhrec-asc";fields.get("printingFilter").value="cards";
 globalThis.document={createElement:tagName=>element("generated-"+fields.size,tagName.toUpperCase()),getElementById:id=>fields.get(id)||null,querySelectorAll:selector=>selector==="[data-facet]"?[facetButton]:selector==="[data-quick-sort]"?[sortButton]:selector==="[data-library-preset]"?[presetButton]:[]};
-globalThis.location={href:"https://deep-cuts-edh.pages.dev/library.html",origin:"https://deep-cuts-edh.pages.dev"};
+globalThis.location={href:"https://deepcutsedh.com/library.html",origin:"https://deepcutsedh.com"};
 globalThis.window={matchMedia:()=>({matches:false})};
 globalThis.sessionStorage={getItem:()=>null,setItem(){}};
 const facetButton=element("facet","BUTTON");facetButton.dataset={facet:"colors",value:"G"};

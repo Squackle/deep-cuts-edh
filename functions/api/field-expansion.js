@@ -68,7 +68,7 @@ async function cardDetails(names){
   if(start)await new Promise(r=>setTimeout(r,650));
   const identifiers=names.slice(start,start+75).map(name=>({name}));
   const r=await fetch("https://api.scryfall.com/cards/collection",{
-   method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","User-Agent":"DeepCutsEDH-CommunityResearch/1.0 (https://deep-cuts-edh.pages.dev)"},
+   method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","User-Agent":"DeepCutsEDH-CommunityResearch/1.0 (https://deepcutsedh.com)"},
    body:JSON.stringify({identifiers}),signal:AbortSignal.timeout(12000)
   });
   if(!r.ok)throw Error("Scryfall temporarily unavailable ("+r.status+").");

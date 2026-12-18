@@ -26,7 +26,7 @@ The Cloudflare Pages Function sends an HTTPS POST signed with HMAC-SHA256. Its s
 
 ## Test Squackle
 
-1. Sign in at https://deep-cuts-edh.pages.dev/community.html#account with your existing Squackle profile key.
+1. Sign in at https://deepcutsedh.com/community.html#account with your existing Squackle profile key.
 2. Open **Private Recovery Email**; the pending address remains unusable for account recovery until verified.
 3. Re-enter **logan.ottfamily@gmail.com** and request the 8-digit verification email.
 4. Confirm delivery **from deepcutsedh@gmail.com**, then enter the code. The profile should show verified.

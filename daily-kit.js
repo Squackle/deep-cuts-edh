@@ -14,7 +14,7 @@
  const EPOCH=Date.UTC(2026,9,13);
  const DAY=/^\d{4}-\d{2}-\d{2}$/;
  const number=day=>DAY.test(day||"")?Math.floor((Date.parse(day+"T00:00:00Z")-EPOCH)/86400000)+1:0;
- const hostName=()=>{try{return location.host||"deep-cuts-edh.pages.dev"}catch{return "deep-cuts-edh.pages.dev"}};
+ const hostName=()=>{try{return location.host||"deepcutsedh.com"}catch{return "deepcutsedh.com"}};
  const shortLink=game=>hostName()+(GAMES[game]?.path||"/games");
 
  /* Share text: name, puzzle number and score on one line, the colored rows,

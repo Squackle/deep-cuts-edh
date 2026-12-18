@@ -3,7 +3,7 @@
  * Keep the two existing UTC schedules and all production D1 bindings unchanged.
  * Never perform database retention from this unbound prewarm-only Worker.
  */
-const BASE="https://deep-cuts-edh.pages.dev";
+const BASE="https://deepcutsedh.com";
 const ROUTES=Object.freeze([
  {game:"cold",path:"/api/daily-games?action=state&game=cold"},
  {game:"ladder",path:"/api/daily-games?action=state&game=ladder"}

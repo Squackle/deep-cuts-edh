@@ -4,7 +4,7 @@ import fs from "node:fs";
 
 // SEO plan issue #97, Step 05: every public site page in the sitemap names the brand
 // and has a complete share preview (title, description, canonical URL, image).
-const origin="https://deep-cuts-edh.pages.dev";
+const origin="https://deepcutsedh.com";
 const read=path=>fs.readFileSync(path,"utf8");
 const locs=[...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 
@@ -31,7 +31,7 @@ for(const path of pages){
   assert.ok(meta(html,"property","og:title"),"og:title");
   assert.ok(meta(html,"property","og:description"),"og:description");
   assert.ok(meta(html,"property","og:type"),"og:type");
-  assert.match(meta(html,"property","og:image")||"",/^https:\/\/deep-cuts-edh\.pages\.dev\/assets\/.+\.png$/,"absolute og:image");
+  assert.match(meta(html,"property","og:image")||"",/^https:\/\/deepcutsedh\.com\/assets\/.+\.png$/,"absolute og:image");
   assert.ok(meta(html,"name","twitter:card"),"twitter:card");
   for(const name of ["og:site_name","og:url","og:image"])
    assert.equal((html.match(new RegExp(`property=["']${name}["']`,"gi"))||[]).length,1,`one ${name}`);

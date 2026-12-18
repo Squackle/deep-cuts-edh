@@ -153,7 +153,7 @@ test("share text names the bracket and its reasons",()=>{
 test("Deck Check page uses the site template, is listed and avoids unsafe HTML",()=>{
  const html=fs.readFileSync("deck-check.html","utf8"),js=fs.readFileSync("deck-check.js","utf8");
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
- assert.match(html,/<link rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/deck-check">/);
+ assert.match(html,/<link rel="canonical" href="https:\/\/deepcutsedh\.com\/deck-check">/);
  assert.match(html,/src="\/deck-check\.js"/);
  for(const id of ["dcForm","dcInput","dcCheck","dcStatus","dcResults","dcBracket","dcHealth","dcSwaps"])assert.ok(html.includes('id="'+id+'"'),id);
  assert.doesNotMatch(js,/innerHTML|insertAdjacentHTML|document\.write/);

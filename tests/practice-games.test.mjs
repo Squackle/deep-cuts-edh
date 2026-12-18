@@ -4,7 +4,7 @@ import fs from "node:fs";
 import {onRequestGet as dailyGet,onRequestPost as dailyPost} from "../functions/api/daily-games.js";
 import {onRequestGet as arcaneGet,onRequestPost as arcanePost} from "../functions/api/arcane-games.js";
 import {getPuzzle} from "../src/automated-games.js";
-const host="https://deep-cuts-edh.pages.dev";
+const host="https://deepcutsedh.com";
 const authHeader="Bearer dcprofile1_"+ "a".repeat(32)+"_"+ "b".repeat(64);
 function envFixture(){
  const queries=[];

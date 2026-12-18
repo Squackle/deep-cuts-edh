@@ -22,11 +22,11 @@ test('Unreleased games are discoverable but not promoted as playable or indexed'
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
  assert.equal(schema.hasPart.length,12);
  assert.ok(schema.hasPart.every(p=>!(/archamancy/i.test(p.url))));
- for(const url of ['https://deep-cuts-edh.pages.dev/games/graftbound','https://deep-cuts-edh.pages.dev/games/mana-legends/'])assert.ok(schema.hasPart.some(p=>p.url===url),url);
+ for(const url of ['https://deepcutsedh.com/games/graftbound','https://deepcutsedh.com/games/mana-legends/'])assert.ok(schema.hasPart.some(p=>p.url===url),url);
  assert.match(grid,/href="\/games\/graftbound" aria-label="Play GRAFTBOUND"/);
  assert.match(grid,/href="\/games\/mana-legends\/" aria-label="Play Mana Legends"/);
  assert.ok(fs.existsSync("games/mana-legends/index.html"));
- assert.ok(schema.hasPart.some(p=>p.url==="https://deep-cuts-edh.pages.dev/games/archemancy/"));
+ assert.ok(schema.hasPart.some(p=>p.url==="https://deepcutsedh.com/games/archemancy/"));
  assert.match(grid,/href="\/games\/archemancy\/" aria-label="Play ARCHEMANCY"/);
  assert.ok(fs.existsSync("games/archemancy/index.html"));
  assert.doesNotMatch(grid,/aggregateRating|reviewCount/);
@@ -37,7 +37,7 @@ test('Catalog retains independently crawlable play and practice destinations',()
  }
  for(const id of ['cold','ladder','cipher','board'])assert.ok(grid.includes('data-random-practice="'+id+'"'));
  assert.match(html,/class="games-awards-preview"/);
- assert.match(html,/rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/games"/);
+ assert.match(html,/rel="canonical" href="https:\/\/deepcutsedh\.com\/games"/);
  assert.match(html,/src="\/arcade-journey\.js"/);
 });
 test('Enhancement does not render untrusted HTML, transmit data or clear saves',()=>{

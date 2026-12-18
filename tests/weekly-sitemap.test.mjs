@@ -8,7 +8,7 @@ import {onRequestGet as archiveRoute} from '../functions/rescues/index.js';
 import {onRequestGet as reportRoute} from '../functions/rescues/[week].js';
 import {onRequestGet as homeRoute} from '../functions/index.js';
 import {onRequestGet as legacyFeedRoute} from '../functions/feed.xml.js';
-const root='https://deep-cuts-edh.pages.dev';
+const root='https://deepcutsedh.com';
 const row=(date,extra={})=>({date,commander:'A real commander',theme:'A real theme',...extra});
 const urls=xml=>[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 test('weekly sitemap contains unique valid canonical dated public routes, not untrusted content or fake lastmod',()=>{

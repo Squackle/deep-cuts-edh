@@ -1,11 +1,11 @@
 # Deep Cuts EDH — tomorrow's handoff (2026-10-13)
 
 ## Where things stand
-- Primary site: https://deep-cuts-edh.pages.dev/
+- Primary site: https://deepcutsedh.com/
 - Ko-fi creator page: https://ko-fi.com/deepcutsedh
-- Supporter page: https://deep-cuts-edh.pages.dev/supporters.html
-- Private diagnostics: https://deep-cuts-edh.pages.dev/diagnostics.html (requires independent admin key, not Ko-fi's verification token).
-- Ko-fi webhook: https://deep-cuts-edh.pages.dev/api/kofi-webhook
+- Supporter page: https://deepcutsedh.com/supporters.html
+- Private diagnostics: https://deepcutsedh.com/diagnostics.html (requires independent admin key, not Ko-fi's verification token).
+- Ko-fi webhook: https://deepcutsedh.com/api/kofi-webhook
 - Repo: https://github.com/Squackle/deep-cuts-edh
 - Security details: [SECURITY.md](SECURITY.md); provider details: [KO-FI.md](KO-FI.md).
 

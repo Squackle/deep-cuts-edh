@@ -31,10 +31,10 @@ async function addUser(f,id){
  f.raw.prepare('INSERT INTO community_device_sessions(profile_id,token_hash,expires_at) VALUES(?,?,?)')
   .run('member-'+id,await hash(token(id)),Math.floor(Date.now()/1000)+3600);
 }
-const req=(id,body)=>new Request('https://deep-cuts-edh.pages.dev/api/stackbreaker',{
+const req=(id,body)=>new Request('https://deepcutsedh.com/api/stackbreaker',{
  method:body?'POST':'GET',
  headers:{Cookie:'__Host-dc_device='+token(id),'CF-Connecting-IP':'198.51.100.'+(id==='a'?'11':'12'),
-  ...(body?{Origin:'https://deep-cuts-edh.pages.dev','Content-Type':'application/json'}:{})},
+  ...(body?{Origin:'https://deepcutsedh.com','Content-Type':'application/json'}:{})},
  ...(body?{body:JSON.stringify(body)}:{})
 });
 const unwrap=async x=>({status:x.status,data:await x.json()});
@@ -53,7 +53,7 @@ test('Verified profile session, one UTC start, owner isolation and server replay
  assert.equal(before.data.eligible,true);
  assert.equal(before.data.attempt,null);
  assert.ok(before.data.scenario);
- const guest=await unwrap(await onRequestGet({request:new Request('https://deep-cuts-edh.pages.dev/api/stackbreaker'),env:f.env}));
+ const guest=await unwrap(await onRequestGet({request:new Request('https://deepcutsedh.com/api/stackbreaker'),env:f.env}));
  assert.equal(guest.status,401);
  const started=await unwrap(await onRequestPost({request:req('a',{action:'start'}),env:f.env}));
  assert.equal(started.status,200);
@@ -86,7 +86,7 @@ test('CSRF/cookie security, staging flag, idempotent awards and cosmetic ownersh
  f.raw.prepare("UPDATE stackbreaker_launch_v1 SET enabled=0 WHERE feature='verified-daily'").run();
  assert.equal((await onRequestGet({request:authRequest,env:f.env})).status,503);
  f.raw.prepare("UPDATE stackbreaker_launch_v1 SET enabled=1 WHERE feature='verified-daily'").run();
- const csrf=new Request('https://deep-cuts-edh.pages.dev/api/stackbreaker',{
+ const csrf=new Request('https://deepcutsedh.com/api/stackbreaker',{
   method:'POST',headers:{Origin:'https://attacker.invalid',Cookie:'__Host-dc_device='+token('a'),
    'CF-Connecting-IP':'198.51.100.11'},body:'{"action":"equip","slot":"frame","rewardId":"gold"}'});
  assert.equal((await onRequestPost({request:csrf,env:f.env})).status,403);

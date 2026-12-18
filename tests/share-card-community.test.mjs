@@ -21,11 +21,11 @@ function fakeDB(log=[]){
   const c=challenges[id];return c&&c.status==="active"?c:null;
  }}}}}};
 }
-const call=(route,card,env={DB:fakeDB()})=>route({request:new Request("https://deep-cuts-edh.pages.dev/share/x/"+card),env,params:{card}});
+const call=(route,card,env={DB:fakeDB()})=>route({request:new Request("https://deepcutsedh.com/share/x/"+card),env,params:{card}});
 
 test("Deck card model reads only public fields and escapes hostile titles",()=>{
  const m=deckCardModel({...decks[DECK],content:'{"secret":1}',owner_id:"owner-secret",email:"x@example.com"});
- assert.equal(m.url,"https://deep-cuts-edh.pages.dev/community?deck="+DECK);
+ assert.equal(m.url,"https://deepcutsedh.com/community?deck="+DECK);
  assert.equal(m.pngPath,`/share/decks/${DECK}.png?v=${CARD_VERSION}`);
  const svg=cardSvg(m);
  assert.doesNotMatch(svg,/<script|owner-secret|example\.com|secret/i);

@@ -56,7 +56,7 @@ test("Surprise and curated archetypes remain distinct, consistent and repeatable
 });
 test("Discovery is a new independent public page linking to existing tools without editing the Card Library",()=>{
  const html=fs.readFileSync("matchmaker.html","utf8");
- assert.match(html,/rel="canonical" href="https:\/\/deep-cuts-edh\.pages\.dev\/matchmaker"/);
+ assert.match(html,/rel="canonical" href="https:\/\/deepcutsedh\.com\/matchmaker"/);
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
  for(const id of ["mmTheme","mmColor","mmBudget","mmSurprise","mmMatch","mmResults"])assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(html,/href="\/release-polish\.css"/);
@@ -67,7 +67,7 @@ test("Discovery is a new independent public page linking to existing tools witho
  assert.match(client,/fetch\("\/api\/tool-cards"/);
  assert.match(client,/validCard|selectIdeas/);
  assert.doesNotMatch(client,/innerHTML|eval\(/);
- assert.match(fs.readFileSync("sitemap.xml","utf8"),/<loc>https:\/\/deep-cuts-edh\.pages\.dev\/matchmaker<\/loc>/);
+ assert.match(fs.readFileSync("sitemap.xml","utf8"),/<loc>https:\/\/deepcutsedh\.com\/matchmaker<\/loc>/);
 });
 test("A filter-only link (from the homepage form) shows results without a seed",()=>{
  const client=fs.readFileSync("matchmaker.js","utf8");

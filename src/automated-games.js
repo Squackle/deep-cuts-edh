@@ -102,7 +102,7 @@ async function fetchPool(){
   u.searchParams.set("order",order);u.searchParams.set("dir",dir);
   u.searchParams.set("unique","cards");u.searchParams.set("page",String(page));
   try{
-   const r=await fetch(u,{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH-DailyPuzzles/1.0 (https://deep-cuts-edh.pages.dev/games.html)"},signal:AbortSignal.timeout(10000)});
+   const r=await fetch(u,{headers:{"Accept":"application/json","User-Agent":"DeepCutsEDH-DailyPuzzles/1.0 (https://deepcutsedh.com/games.html)"},signal:AbortSignal.timeout(10000)});
    if(r.ok){
     const raw=await r.json();
     for(const item of raw.data||[]){
