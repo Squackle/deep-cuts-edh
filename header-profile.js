@@ -76,14 +76,14 @@
   if(!valid){
    button.classList.remove("has-portrait");
    photo.removeAttribute("src");
-   caption.textContent="PROFILE";
+   caption.textContent="Sign in";
    button.title="Sign in or create a Community profile";
-   button.setAttribute("aria-label","Sign in or create your investigator profile");
+   button.setAttribute("aria-label","Sign in or create a profile");
    return;
   }
-  caption.textContent="MY PROFILE";
+  caption.textContent="Profile";
   button.title="Open @"+profile.handle+"'s investigator dossier";
-  button.setAttribute("aria-label","Open @"+profile.handle+"'s investigator profile");
+  button.setAttribute("aria-label","Open @"+profile.handle+"'s profile");
   if(typeof profile.avatar!=="string"||!profile.avatar){
    photo.removeAttribute("src");button.classList.remove("has-portrait");
    return;
@@ -140,52 +140,81 @@
    if(version===requestVersion)showProfile(null);
   }
  }
- // Central navigation shared by every public page.
- // Preserve the existing mobile menu; enhance desktop without editing every page.
+ // Central navigation shared by every public page. Each page ships plain
+ // fallback links (shown if this script never runs); this replaces them with
+ // the same five sections on desktop and in the mobile menu.
+ const NAV=[
+  ["Commanders",[
+   ["Weekly rescues","/rescues","RESCUE REPORT"],
+   ["Underplayed commanders","/underplayed-commanders","COMMANDERS"],
+   ["Commander matchmaker","/matchmaker"],
+   ["Nominate a commander","/nominations","NOMINATIONS"]]],
+  ["Cards",[
+   ["Card library","/library","CARD LIBRARY"],
+   ["Deep Cut Finder","/deep-cut-finder"],
+   ["Combo finder","/combos"],
+   ["Set Watch","/set-watch"]]],
+  ["Deck tools","/deck","TOOLS & RESOURCES"],
+  ["Games","/games","ARCADE"],
+  ["Community",[
+   ["Community","/community","COMMUNITY"],
+   ["Members","/members","MEMBERS' LOUNGE"]]]
+ ];
+ const clean=path=>path.replace(/\/index\.html$/,"/").replace(/\.html$/,"").replace(/\/$/,"")||"/";
+ function isCurrent(href,pagePath){
+  if(href==="/games")return pagePath==="/games"||pagePath.startsWith("/games/");
+  if(href==="/rescues")return pagePath==="/rescues"||pagePath.startsWith("/rescues/")||pagePath.startsWith("/reports/");
+  if(href==="/combos")return pagePath==="/combos"||pagePath==="/binder-to-brew";
+  return pagePath===href;
+ }
  function setupNavigation(root){
   const nav=root.querySelector(".primary-nav");
   if(!nav||root.querySelector(".site-menu-toggle"))return;
   nav.id="site-primary-navigation";
   nav.setAttribute("aria-label","Mobile site navigation");
-  const pagePath=location.pathname.replace(/\.html$/,"").replace(/\/$/,"")||"/";
+  const pagePath=clean(location.pathname);
   const original=Array.from(nav.children).filter(a=>a.tagName==="A");
-  const items=new Map(original.map(a=>[a.textContent.trim().toUpperCase(),a]));
-  const addLink=(label,url)=>{
-   if(items.has(label))return;
-   const a=node("a","site-nav-extra",label);
-   a.href=url;
-   if(pagePath===url.replace(/\.html$/,""))a.setAttribute("aria-current","page");
-   items.set(label,a);
+  const fallback=new Map(original.map(a=>[a.textContent.trim().toUpperCase(),a]));
+  const used=new Set();
+  const makeLink=([label,href,key])=>{
+   const a=node("a",null,label);
+   a.href=href;
+   const old=key&&fallback.get(key);
+   if(old){used.add(old);for(const c of old.classList)a.classList.add(c)}
+   if(isCurrent(href,pagePath))a.setAttribute("aria-current","page");
+   return a;
   };
-  addLink("SET WATCH","/set-watch");
-  addLink("DEEP CUT FINDER","/deep-cut-finder");
-  addLink("COMBO FINDER","/combos");
-  const mobileGroups=[
-   ["DISCOVER",["RESCUE REPORT","COMMANDERS","SET WATCH","DEEP CUT FINDER"]],
-   ["BUILD & PLAY",["CARD LIBRARY","TOOLS & RESOURCES","COMBO FINDER","ARCADE"]],
-   ["CONNECT",["NOMINATIONS","COMMUNITY","MEMBERS' LOUNGE"]]
-  ];
-  for(const [i,[label,names]] of mobileGroups.entries()){
+  // Mobile menu: one labelled group per section; single links share a group.
+  nav.replaceChildren();
+  const groups=[];
+  const mobileGroup=(label,links)=>{
    const group=node("div","site-nav-group");
    const heading=node("span","site-nav-heading",label);
-   heading.id="site-nav-heading-"+i;
+   heading.id="site-nav-heading-"+groups.length;
    group.setAttribute("role","group");
    group.setAttribute("aria-labelledby",heading.id);
-   group.append(heading);
-   for(const name of names){
-    const link=items.get(name);
-    if(link)group.append(link);
-   }
-   nav.append(group);
+   group.append(heading,...links.map(makeLink));
+   groups.push(group);nav.append(group);
+  };
+  const singles=NAV.filter(([,v])=>typeof v==="string");
+  for(const [label,value] of NAV){
+   if(typeof value!=="string")mobileGroup(label,value);
+   else if(singles[0][0]===label)mobileGroup("Decks and games",singles.map(([l,h,k])=>[l,h,k]));
   }
-  // Unexpected legacy links remain reachable instead of silently vanishing.
-  const last=nav.querySelector(".site-nav-group:last-child");
-  for(const link of original)if(link.parentElement===nav)last?.append(link);
+  // Links a page added that the menu doesn't know about stay reachable.
+  for(const link of original)if(!used.has(link)&&!/^#/.test(link.getAttribute("href")||""))groups.at(-1).append(link);
 
   const desktop=node("nav","site-desktop-navigation");
   desktop.setAttribute("aria-label","Main site navigation");
   const desktopDetails=[];
-  const section=(label,names)=>{
+  for(const [label,value] of NAV){
+   if(typeof value==="string"){
+    const a=makeLink([label,value]);
+    a.classList.add("site-desktop-link");
+    if(value==="/games")a.classList.add("site-desktop-arcade");
+    desktop.append(a);
+    continue;
+   }
    const details=node("details","site-desktop-group");
    const summary=node("summary","site-desktop-trigger");
    summary.append(node("span",null,label));
@@ -193,17 +222,9 @@
    chevron.setAttribute("aria-hidden","true");
    summary.append(chevron);
    const panel=node("div","site-desktop-panel");
-   for(const name of names){
-    const source=items.get(name);
-    if(!source)continue;
-    const link=source.cloneNode(true);
+   for(const item of value){
+    const link=makeLink(item);
     link.classList.add("site-desktop-item");
-    // Preserve active navigation even when the original page omits it.
-    const current=(name==="DEEP CUT FINDER"&&pagePath==="/deep-cut-finder")||
-      (name==="COMBO FINDER"&&pagePath==="/binder-to-brew")||
-      (name==="SET WATCH"&&pagePath==="/set-watch")||
-      (name==="RESCUE REPORT"&&pagePath.startsWith("/reports/"));
-    if(current)link.setAttribute("aria-current","page");
     panel.append(link);
    }
    if(panel.querySelector('[aria-current="page"]'))details.classList.add("site-desktop-current");
@@ -213,16 +234,7 @@
    });
    desktopDetails.push(details);
    desktop.append(details);
-  };
-  section("DISCOVER",["RESCUE REPORT","COMMANDERS","CARD LIBRARY","SET WATCH","DEEP CUT FINDER"]);
-  section("RESOURCES",["TOOLS & RESOURCES","COMBO FINDER"]);
-  const arcade=items.get("ARCADE")?.cloneNode(true);
-  if(arcade){
-   arcade.classList.add("site-desktop-arcade");
-   if(pagePath==="/games"||pagePath.startsWith("/games/"))arcade.setAttribute("aria-current","page");
-   desktop.append(arcade);
   }
-  section("CONNECT",["NOMINATIONS","COMMUNITY","MEMBERS' LOUNGE"]);
   const closeDesktop=()=>{for(const d of desktopDetails)d.open=false};
   desktop.addEventListener("click",e=>{if(e.target.closest("a"))closeDesktop()});
   document.addEventListener("pointerdown",e=>{if(!desktop.contains(e.target))closeDesktop()});
@@ -242,24 +254,22 @@
   const glyph=node("span","site-menu-glyph");
   glyph.setAttribute("aria-hidden","true");
   for(let i=0;i<3;i++)glyph.append(node("span"));
-  const title=node("span","site-menu-label","MENU");
+  const title=node("span","site-menu-label","Menu");
   toggle.append(glyph,title);
   const shortcuts=node("div","site-mobile-shortcuts");
   shortcuts.setAttribute("aria-label","Quick links");
-  const games=node("a","site-mobile-quick site-mobile-games","ARCADE");
-  games.href="/games";
-  const watch=node("a","site-mobile-quick site-mobile-watch","SET WATCH ↗");
-  watch.href="/set-watch";
-  if(pagePath==="/games"||pagePath.startsWith("/games/"))games.setAttribute("aria-current","page");
-  if(pagePath==="/set-watch")watch.setAttribute("aria-current","page");
-  shortcuts.append(games,watch);
+  const games=makeLink(["Games","/games"]);
+  games.className="site-mobile-quick site-mobile-games";
+  const rescues=makeLink(["Weekly rescue","/rescues"]);
+  rescues.className="site-mobile-quick site-mobile-watch";
+  shortcuts.append(games,rescues);
   root.insertBefore(toggle,desktop);
   root.insertBefore(shortcuts,desktop);
   const setOpen=open=>{
    nav.classList.toggle("site-nav-open",open);
    toggle.setAttribute("aria-expanded",String(open));
    toggle.setAttribute("aria-label",open?"Close site navigation menu":"Open site navigation menu");
-   title.textContent=open?"CLOSE":"MENU";
+   title.textContent=open?"Close":"Menu";
   };
   toggle.addEventListener("click",()=>setOpen(!nav.classList.contains("site-nav-open")));
   nav.addEventListener("click",event=>{if(event.target.closest("a"))setOpen(false)});
@@ -279,7 +289,7 @@
   const strip=node("div","site-supporter-strip");
   strip.setAttribute("aria-label","Supporter recognition");
   const inner=node("div","site-supporter-inner");
-  const label=node("span","site-supporter-label","BROUGHT TO YOU BY OUR SUPPORTERS:");
+  const label=node("span","site-supporter-label","Thanks to our supporters:");
   const view=node("div","site-supporter-window");
   const track=node("div","site-supporter-track");
   view.append(track);inner.append(label,view);strip.append(inner);header.append(strip);
@@ -289,7 +299,7 @@
    if(!supporters.length){
     const empty=node("span","site-supporter-empty");
     empty.append("Your name could be here · ");
-    const join=node("a",null,"SUPPORT THE ARCHIVE ↗");
+    const join=node("a",null,"Become a supporter");
     join.href="/supporters";empty.append(join);tile.append(empty);
    }else{
     for(const entry of supporters){
@@ -356,7 +366,7 @@
   setupSupporterTicker(root);
   button=node("a","header-profile-button");
   button.href=ACCOUNT_URL;
-  button.setAttribute("aria-label","Sign in or create your investigator profile");
+  button.setAttribute("aria-label","Sign in or create a profile");
   button.title="Sign in or create a Community profile";
   const frame=node("span","header-profile-frame");
   placeholder=node("span","header-profile-placeholder");
@@ -377,14 +387,14 @@
   if(root.closest(".site-header")){
    const support=root.querySelector(".header-action")||node("a","header-action");
    support.href="/supporters";
-   support.textContent="SUPPORT FROM $5 / MONTH ↗";
+   support.textContent="Support from $5/mo";
    support.removeAttribute("aria-label");
    support.classList.add("site-support-action");
    if(!support.parentElement)root.append(support);
   }
   const presence=node("span","header-profile-presence");
   presence.setAttribute("aria-hidden","true");
-  caption=node("span","header-profile-caption","PROFILE");
+  caption=node("span","header-profile-caption","Sign in");
   button.append(frame,presence,caption);
   // After the last navigation link and any existing action button.
   root.append(button);
@@ -399,7 +409,7 @@
    trigger.append(glyph);
    const panel=node("nav","header-profile-menu-panel");
    panel.setAttribute("aria-label","Profile shortcuts");
-   for(const [label,url] of [["MY PROFILE","/profile"],["MY COLLECTION","/profile#collection"],["NOTIFICATIONS","/profile#dispatches"],["ACCOUNT SETTINGS","/profile#account"]]){
+   for(const [label,url] of [["My profile","/profile"],["My collection","/profile#collection"],["Notifications","/profile#dispatches"],["Account settings","/profile#account"]]){
     const a=node("a",null,label);a.href=url;panel.append(a);
    }
    menu.append(trigger,panel);root.append(menu);

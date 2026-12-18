@@ -13,7 +13,7 @@ const extract=(source,tag)=>source.match(new RegExp('<'+tag+' class="site-'+(tag
 test('Mana Heist exists first-party and has a matching Arcade card and play action',()=>{
  assert.match(hub,/<article class="games-feature" data-game="mana-heist">/);
  assert.match(hub,/<h2>Mana Heist<\/h2>/);
- assert.match(hub,/<a class="games-button games-button-primary" href="\/games\/mana-heist\/">PLAY MANA HEIST/);
+ assert.match(hub,/<a class="games-button games-button-primary" href="\/games\/mana-heist\/">Play Mana Heist<\/a>/);
  assert.match(html,/<meta name="dc-game-source"/);
  assert.match(html,/<script type="module" src="\.\/src\/main\.js">/);
  assert.match(html,/<div id="gameScreen" hidden>/);

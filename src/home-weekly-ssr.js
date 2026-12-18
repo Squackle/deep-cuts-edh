@@ -4,7 +4,7 @@
  * replacement is exact; if the expected markup is missing, the original HTML
  * is returned unchanged. */
 import {escaped} from './weekly-rescues-html.js';
-import {trustedCardImage,validWeeklyDate} from '../home-weekly-feature.mjs';
+import {shortWeeklyDate,trustedCardImage,validWeeklyDate} from '../home-weekly-feature.mjs';
 
 export function homeFeatureModel(row){
  if(!row||typeof row!=='object'||!validWeeklyDate(row.date))return null;
@@ -20,15 +20,14 @@ export function applyLatestToHomeHtml(html,row){
  if(typeof html!=='string'||!m)return html;
  const current=html.match(/id="homeWeeklyFeature" data-weekly-date="(20\d\d-\d\d-\d\d)"/)?.[1];
  if(!current||m.date<current)return html;
- const name=escaped(m.commander),short=escaped(m.commander.split(',')[0]);
+ const name=escaped(m.commander);
  // Each replacement is a function, so report text is never read as a $-pattern.
  const swaps=[
   [/(<a class="hub-feature" id="homeWeeklyFeature" data-weekly-date=")[^"]*(" href=")[^"]*(")/,(_,a,b,c)=>a+m.date+b+m.url+c],
-  [/(<span data-weekly-date-label>)[^<]*(<\/span>)/,(_,a,b)=>a+m.date+b],
+  [/(<span data-weekly-date-label>)[^<]*(<\/span>)/,(_,a,b)=>a+shortWeeklyDate(m.date)+b],
   [/(<img data-weekly-image src=")[^"]*("[^>]*?alt=")[^"]*(")/,(_,a,b,c)=>a+escaped(m.image)+b+name+c],
   [/(<strong data-weekly-name>)[^<]*(<\/strong>)/,(_,a,b)=>a+name+b],
-  [/(<small data-weekly-theme>)[^<]*(<\/small>)/,(_,a,b)=>a+escaped(m.theme)+b],
-  [/(<a id="homeLatestWeeklyText" href=")[^"]*(">)[^<]*(<\/a>)/,(_,a,b,c)=>a+m.url+b+'LATEST: '+short+' ↗'+c]
+  [/(<small data-weekly-theme>)[^<]*(<\/small>)/,(_,a,b)=>a+escaped(m.theme)+b]
  ];
  let out=html;
  for(const [pattern,replace] of swaps){
@@ -37,3 +36,4 @@ export function applyLatestToHomeHtml(html,row){
  }
  return out;
 }
+

@@ -69,7 +69,7 @@ test("Mobile homepage navigation, supporter strip, hero and footer remain compac
     });
     assert.ok(m.pageWidth<=m.viewport+1,`Horizontal overflow at ${width}px: ${JSON.stringify(m)}`);
     assert.equal(m.heroVisible,true);
-    assert.equal(m.footerRects.length,7);
+    assert.equal(m.footerRects.length,10);
     if(width<=600){
      for(const r of m.footerRects)assert.ok(r.width>100&&r.height>=40,`Unreadable footer link at ${width}px`);
      assert.equal(m.shortcutDisplay,"none");
@@ -84,7 +84,7 @@ test("Mobile homepage navigation, supporter strip, hero and footer remain compac
      await page.locator(".primary-nav.site-nav-open a").first().waitFor();
      assert.ok(await page.locator(".primary-nav.site-nav-open a[href='/set-watch']").count(),"Set Watch missing in mobile menu");
      assert.ok(await page.locator(".primary-nav.site-nav-open a[href='/games']").count(),"Arcade missing in mobile menu");
-     assert.ok(m.footerNames.includes("SUPPORT"),"Support must remain accessible in footer");
+     assert.ok(m.footerNames.includes("Support"),"Support must remain accessible in footer");
     }else{
      assert.notEqual(m.desktopNav,"none","Desktop navigation was unintentionally hidden");
     }
@@ -180,9 +180,9 @@ test("Homepage reserves its header and ribbon space before deferred navigation i
    try{
     await page.goto(url+"/",{waitUntil:"commit"});
     await page.waitForFunction(()=>{
-     const top=document.querySelector(".hub-card-top");
+     const top=document.querySelector(".home-top");
      return !!top&&document.documentElement.classList.contains("dc-js")&&
-      getComputedStyle(top).color==="rgb(67, 91, 71)";
+      getComputedStyle(top).color==="rgb(246, 238, 220)";
     });
     const before=await page.evaluate(()=>({main:document.querySelector("main#main").getBoundingClientRect().top,header:document.querySelector(".site-header").getBoundingClientRect().height}));
     release();

@@ -16,7 +16,7 @@ test('Homepage discovers the opt-in signup unobtrusively and has a static fallba
       read('home-styles.css').includes('/* SOURCE: rescue-subscribe.css */')),
     'Newsletter signup stylesheet must load directly or via exact homepage bundle');
   assert.match(homepage, /src="\/rescue-subscribe\.js"/);
-  assert.match(homepage, /href="\/subscribe">EMAIL UPDATES/);
+  assert.match(homepage, /href="\/subscribe">Email updates/);
   assert.ok(homepage.includes('<meta name="follow.it-verification-code" content="yWX0twQw2GDWNdJWL78F"/>'));
   assert.equal((homepage.match(/follow\.it-verification-code/g)||[]).length,1);
   assert.ok(script.includes('https://follow.it/deep-cuts-edh-commander-rescue-reports?leanpub'));

@@ -8,31 +8,34 @@ test("Desktop navigation is a progressive enhancement, not a replacement for fai
  assert.match(css,/\.site-desktop-navigation\{display:none\}/);
  assert.match(js,/root\.insertBefore\(desktop,nav\)/);
 });
-test("Four concise desktop destinations and 3 grouped dropdowns",()=>{
- for(const group of ['section("DISCOVER"','section("RESOURCES"','section("CONNECT"'])
+test("Five plain desktop destinations: three menus and two direct links",()=>{
+ for(const group of ['["Commanders",[','["Cards",[','["Community",['])
   assert.ok(js.includes(group),"Missing grouped destination "+group);
+ assert.ok(js.includes('["Deck tools","/deck","TOOLS & RESOURCES"]'));
+ assert.ok(js.includes('["Games","/games","ARCADE"]'));
  assert.match(js,/site-desktop-arcade/);
  assert.match(js,/node\("details","site-desktop-group"\)/);
  assert.match(js,/node\("summary","site-desktop-trigger"\)/);
+ assert.doesNotMatch(js,/section\("(?:DISCOVER|RESOURCES|CONNECT)"/,"Menu labels are sentence case");
 });
-test("Core site pages and the two new Commander tools remain reachable",()=>{
- for(const label of ["RESCUE REPORT","COMMANDERS","CARD LIBRARY","SET WATCH","DEEP CUT FINDER",
-   "TOOLS & RESOURCES","COMBO FINDER","ARCADE","NOMINATIONS","COMMUNITY","MEMBERS' LOUNGE"]){
-  assert.ok(js.includes('"'+label+'"'),"Lost navigation link "+label);
+test("Core site pages and the Commander tools remain reachable",()=>{
+ for(const [label,href] of [["Weekly rescues","/rescues"],["Underplayed commanders","/underplayed-commanders"],["Commander matchmaker","/matchmaker"],
+   ["Nominate a commander","/nominations"],["Card library","/library"],["Deep Cut Finder","/deep-cut-finder"],["Combo finder","/combos"],
+   ["Set Watch","/set-watch"],["Deck tools","/deck"],["Games","/games"],["Community","/community"],["Members","/members"]]){
+  assert.ok(js.includes('["'+label+'","'+href+'"'),"Lost navigation link "+label);
  }
- assert.ok(js.includes('"/deep-cut-finder"'));
- assert.ok(js.includes('"/combos"'));
- assert.ok(js.includes('"/set-watch"'));
- assert.ok(js.includes('"/games"'));
+ // Each fallback link a page ships maps to one menu entry, so its classes carry over.
+ for(const key of ["RESCUE REPORT","COMMANDERS","CARD LIBRARY","TOOLS & RESOURCES","ARCADE","NOMINATIONS","COMMUNITY","MEMBERS' LOUNGE"])
+  assert.ok(js.includes(',"'+key+'"]'),"Fallback link not mapped: "+key);
 });
 test("Mobile menu structure and quick links are preserved",()=>{
  for(const marker of ['site-menu-toggle','site-mobile-shortcuts','site-mobile-games',
    'site-mobile-watch','site-nav-heading','site-nav-group','site-nav-open']){
   assert.ok(js.includes(marker),"Missing mobile UI "+marker);
  }
- assert.match(js,/const mobileGroups=/);
- assert.match(js,/items\.get\(name\)/);
- assert.doesNotMatch(js,/links\.find\(a=>a\.getAttribute\("href"\)===url\)/);
+ assert.match(js,/const mobileGroup=/);
+ assert.match(js,/mobileGroup\("Decks and games"/);
+ assert.match(js,/if\(!used\.has\(link\)&&!\/\^#\/\.test/,"Unknown page links stay reachable");
 });
 test("Dropdowns support keyboard, focus, Escape and outside-click dismissal",()=>{
  assert.match(js,/details\.addEventListener\("toggle"/);
@@ -102,8 +105,7 @@ test("Community, Members' Lounge, and Connect labels are clear and consistent",(
   assert.match(html,/href="\/community(?:\.html)?"/,file+" must preserve community URL");
   assert.match(html,/href="\/members(?:\.html)?"/,file+" must preserve membership URL");
  }
- assert.match(js,/section\("CONNECT",\["NOMINATIONS","COMMUNITY","MEMBERS' LOUNGE"\]\)/);
- assert.match(js,/\["CONNECT",\["NOMINATIONS","COMMUNITY","MEMBERS' LOUNGE"\]\]/);
+ assert.ok(js.includes('["Community",[\n   ["Community","/community","COMMUNITY"],\n   ["Members","/members","MEMBERS\' LOUNGE"]]]'));
  assert.match(fs.readFileSync("community.html","utf8"),/<h1>THE <em>COMMUNITY\.<\/em><\/h1>/);
  assert.match(fs.readFileSync("members.html","utf8"),/<h1>Members' <em>Lounge\.<\/em><\/h1>/);
  assert.match(fs.readFileSync("index.html","utf8"),/<strong>Community<\/strong>/);
