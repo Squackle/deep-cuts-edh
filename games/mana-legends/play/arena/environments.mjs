@@ -1,4 +1,4 @@
-// Planar battlefields: three miniature dioramas, each with its own scenery,
+// Planar battlefields: six miniature dioramas, each with its own scenery,
 // lighting, palette and ambient life. Scenery stays off the 4 by 8 field and low
 // in front of it, so it never covers a creature, a tile or a target.
 import * as THREE from '../vendor/three.mjs';
@@ -79,6 +79,9 @@ export function buildArena(def, layout) {
   const near = halfZ + 1.2;
   if (def.id === 'dominaria') dominaria(add, rand, { halfX, halfZ, far, near, R, open }, animated);
   else if (def.id === 'innistrad') innistrad(add, rand, { halfX, halfZ, far, near, R, open }, animated);
+  else if (def.id === 'ravnica') ravnica(add, rand, { halfX, halfZ, far, near, R, open }, animated);
+  else if (def.id === 'kamigawa') kamigawa(add, rand, { halfX, halfZ, far, near, R, open }, animated);
+  else if (def.id === 'theros') theros(add, rand, { halfX, halfZ, far, near, R, open }, animated);
   else zendikar(add, rand, { halfX, halfZ, far, near, R, open }, animated);
   return { scenery: kit.blueprint(.009)[0], animated };
 }
@@ -208,6 +211,147 @@ function zendikar(add, rand, L, animated) {
   const hedrons = [[-halfX - .6, 2.8, far - .8, 1.1], [-2.4, 3.8, far - 1.8, .8], [1.2, 3.2, far - 1.0, 1.25], [halfX + .4, 4.4, far - 2.4, .9], [halfX + 2.2, 2.2, 0, .7], [-halfX - 2.4, 2.6, .6, .75]];
   for (const [x, y, z, s] of hedrons) animated.push({ kind: 'hedron', at: [x, y, z], size: s, color: '#c8a87a', glow: '#9ff0ff' });
   for (let i = 0; i < 16; i++) add(sphere(.12 + rand() * .1, 12, 10), '#c88a5a', { p: [(rand() * 2 - 1) * (L.R - 1.2), .08, near + rand() * 1.1], s: [1.1, .55, .95] });
+}
+
+// A house of the endless city: a body, a four-sided roof, lit windows, a chimney.
+function house(add, rand, x, z, w, h, roof) {
+  add(box(w, h, w * .8), '#9a8a80', { p: [x, h / 2, z], grade: .3 });
+  add(cone(w * .7, w * .55, 4), roof, { p: [x, h + w * .27, z], r: [0, Math.PI / 4, 0], grade: .3 });
+  for (let row = 0; row < Math.max(1, Math.floor(h / .8)); row++) {
+    for (const dx of [-w * .25, w * .25]) {
+      if (rand() < .3) continue;
+      add(box(.14, .2, .02), '#ffd27a', { p: [x + dx, .5 + row * .8, z + w * .4 + .01], glow: true });
+    }
+  }
+  if (rand() > .4) add(box(.16, .5, .16), '#6a5a56', { p: [x + w * .28, h + w * .35, z - w * .1] });
+}
+
+function ravnica(add, rand, L, animated) {
+  const { halfX, far, near } = L;
+  // Rows of rooftops behind the field, with a tall spire and an arched bridge.
+  const roofs = ['#4a5a78', '#5a4a6a', '#6a4a44', '#3e5266'];
+  for (let i = 0; i < 9; i++) {
+    const x = -halfX - 2.6 + i * (halfX * 2 + 5.2) / 8 + (rand() - .5) * .4;
+    house(add, rand, x, far - 1.0 - (i % 2) * .8, .9 + rand() * .4, 1.2 + rand() * 1.4, roofs[i % 4]);
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = -halfX - 1.5 + i * (halfX * 2 + 3) / 5;
+    house(add, rand, x, far - 3.4 - rand() * .6, 1.1 + rand() * .3, 2.4 + rand() * 1.6, roofs[(i + 2) % 4]);
+  }
+  add(lathe([[.9, 0], [.8, 1.5], [.55, 3.6], [.42, 5.2], [.5, 5.5], [.2, 6.4], [.03, 7.2]], 12), '#8a7e90', { p: [-1.2, 0, far - 5.2], grade: .4 });
+  add(gem(.22), '#ffd27a', { p: [-1.2, 6.0, far - 4.7], glow: true });
+  add(torus(1.6, .18, 8, 18, Math.PI), '#8a7e72', { p: [2.6, 1.9, far - 2.4] });
+  add(box(3.4, .16, .5), '#7a6e64', { p: [2.6, 3.5, far - 2.4] });
+  // Guild banners on two poles.
+  for (const side of [-1, 1]) {
+    const x = side * (halfX + .9), z = far - .3;
+    add(cyl(.045, .06, 3.2, 8), '#4a3a30', { p: [x, 1.6, z] });
+    animated.push({ kind: 'banner', at: [x, 3.1, z], color: side < 0 ? '#3a6ad0' : '#c83a3a', trim: '#f0c070', size: [.8, 1.0] });
+  }
+  // A low parapet in front, with crates and pots that stay off the plinths.
+  for (let i = 0; i < 12; i++) {
+    const x = -L.R + 1.4 + i * (L.R * 2 - 2.8) / 11;
+    if (!L.open(x, near + .3, .3)) continue;
+    add(box(.7, .22, .3), '#8a7e72', { p: [x, .11, near + .35] });
+  }
+  for (let i = 0; i < 10; i++) {
+    const x = (rand() * 2 - 1) * (L.R - 1.4), z = near - .1 + rand() * .5;
+    if (!L.open(x, z, .3) || Math.hypot(x / (L.R - .4), z / (L.R * .6 - .4)) > 1) continue;
+    if (i % 2) add(box(.26, .26, .26), '#8a6a48', { p: [x, .13, z], r: [0, rand(), 0] });
+    else hedge(add, x, z, .16 + rand() * .08, '#4f7a48', '#ff9a7a');
+  }
+}
+
+// A blossom tree: a leaning trunk and pink crowns.
+function blossom(add, x, z, s) {
+  add(taper([[x, 0, z], [x + .15 * s, .9 * s, z], [x - .1 * s, 1.7 * s, z - .1]], .14 * s, .05 * s, 10, 8), '#4a3036', {});
+  for (const [dx, dy, dz, r] of [[0, 1.9, 0, .7], [.55, 1.6, .1, .5], [-.5, 1.65, -.05, .5], [.1, 2.3, -.1, .45]]) {
+    add(sphere(r * s, 12, 9), dy > 2 ? '#ffc0dc' : '#ff9ac8', { p: [x + dx * s, dy * s, z + dz * s], s: [1.2, .8, 1], grade: .35 });
+  }
+}
+
+function kamigawa(add, rand, L, animated) {
+  const { halfX, far, near } = L;
+  // Dark towers with glowing signs.
+  const neon = ['#ff4fae', '#4ff0ff', '#b48aff', '#ffcf4f'];
+  for (let i = 0; i < 8; i++) {
+    const x = -halfX - 2.4 + i * (halfX * 2 + 4.8) / 7 + (rand() - .5) * .5;
+    const z = far - 1.6 - (i % 3) * 1.2, h = 2.2 + rand() * 3.2, w = .9 + rand() * .5;
+    add(box(w, h, w), i % 2 ? '#2a2844' : '#34304e', { p: [x, h / 2, z], grade: .3 });
+    add(box(w + .12, .1, w + .12), '#1a1830', { p: [x, h + .05, z] });
+    add(box(.1, h * .5, .3), neon[i % 4], { p: [x + w * .52, h * .55, z + w * .2], glow: true });
+    for (let row = 0; row < Math.floor(h / .7); row++) {
+      if (rand() < .4) continue;
+      add(box(w * .6, .08, .02), neon[(i + row) % 4], { p: [x, .45 + row * .7, z + w / 2 + .01], glow: true });
+    }
+  }
+  // A street gate in the middle back.
+  const gz = far - .8;
+  for (const side of [-1, 1]) add(cyl(.12, .14, 2.6, 10), '#d8483a', { p: [side * 1.3, 1.3, gz] });
+  add(box(3.4, .18, .26), '#d8483a', { p: [0, 2.7, gz] });
+  add(box(3.0, .12, .2), '#d8483a', { p: [0, 2.3, gz] });
+  add(box(.5, .3, .06), '#ffcf4f', { p: [0, 2.5, gz + .12], glow: true });
+  for (const [x, z, s] of [[-halfX - 1.0, far - .2, 1.0], [halfX + 1.2, far - .4, 1.1], [-L.R + 1.2, far + .6, .8], [L.R - 1.3, far + .5, .85], [-3.0, far - 2.4, 1.15], [3.6, far - 2.8, 1.0]]) blossom(add, x, z, s);
+  // Paper lanterns strung along the back.
+  for (let i = 0; i < 6; i++) {
+    const x = -halfX + .4 + i * (halfX * 2 - .8) / 5;
+    animated.push({ kind: 'lantern', at: [x, 1.9, far + .15], color: i % 2 ? '#ff7ab8' : '#ffb24f' });
+  }
+  add(box(halfX * 2, .03, .03), '#1a1830', { p: [0, 2.12, far + .15] });
+  // Small stone lanterns and fallen petals in front.
+  for (let i = 0; i < 8; i++) {
+    const x = (rand() * 2 - 1) * (L.R - 1.4), z = near + rand() * .6;
+    if (!L.open(x, z, .3) || Math.hypot(x / (L.R - .4), z / (L.R * .6 - .4)) > 1) continue;
+    add(lathe([[.12, 0], [.06, .1], [.05, .3], [.16, .34], [.1, .44], [.02, .5]], 8), '#8a8aa0', { p: [x, 0, z] });
+    add(box(.07, .06, .07), '#ffcf7a', { p: [x, .28, z], glow: true });
+  }
+  for (let i = 0; i < 30; i++) add(sphere(.05, 6, 4), i % 3 ? '#ff9ac8' : '#ffd0e4', { p: [(rand() * 2 - 1) * (L.R - 1.2), .06, near - .2 + rand() * 1.2], s: [1.3, .3, 1] });
+}
+
+// A fluted marble column with a square cap.
+function column(add, x, z, h, color = '#ece6dc') {
+  add(box(.5, .12, .5), color, { p: [x, .06, z] });
+  add(cyl(.17, .2, h, 12), color, { p: [x, .12 + h / 2, z], grade: .25 });
+  add(box(.5, .14, .5), color, { p: [x, .19 + h, z] });
+}
+
+function theros(add, rand, L, animated) {
+  const { halfX, far, near } = L;
+  // A temple: three steps, a row of columns, a beam and a low gable.
+  const tz = far - 2.4, tw = 6.4;
+  for (let i = 0; i < 3; i++) add(box(tw + .9 - i * .3, .18, 2.4 - i * .3), '#ddd6ca', { p: [0, .09 + i * .18, tz], grade: .2 });
+  for (let i = 0; i < 6; i++) column(add, -tw / 2 + .4 + i * (tw - .8) / 5, tz + .7, 2.6);
+  add(box(tw + .2, .32, 1.9), '#ece6dc', { p: [0, 3.55, tz], grade: .2 });
+  // A three-sided prism turned so one edge points up: the gable.
+  add(cyl(.9, .9, tw + .2, 3), '#e2dbd0', { p: [0, 4.16, tz], r: [-Math.PI / 2, 0, Math.PI / 2], grade: .25 });
+  add(box(tw - .6, .06, .02), '#e8b84a', { p: [0, 3.52, tz + .96], glow: true });
+  // Ruined columns and a standing statue at the sides.
+  for (const [x, z, h] of [[-halfX - 1.6, far - .6, 1.7], [-halfX - .6, far - 1.4, 1.0], [halfX + 1.0, far - .9, 2.1], [halfX + 2.2, far - 1.6, .7]]) column(add, x, z, h);
+  for (const side of [-1, 1]) {
+    const x = side * (halfX + 2.4), z = far - 2.6;
+    add(box(.8, .9, .8), '#ddd6ca', { p: [x, .45, z] });
+    add(lathe([[.3, 0], [.36, .5], [.26, 1.2], [.3, 1.5], [.12, 1.75], [0, 1.8]], 12), '#f0ead8', { p: [x, .9, z], grade: .35 });
+    add(sphere(.17, 12, 10), '#f0ead8', { p: [x, 2.85, z] });
+    add(cyl(.025, .025, 2.0, 6), '#d8b04a', { p: [x + side * .4, 1.9, z], r: [0, 0, side * .1] });
+  }
+  // Olive trees: twisted trunks, grey-green crowns.
+  for (const [x, z, s] of [[-L.R + 1.5, far + .2, 1.0], [L.R - 1.5, far, 1.0], [-3.8, far - 4.0, 1.2], [4.2, far - 4.2, 1.1]]) {
+    add(taper([[x, 0, z], [x - .2 * s, .7 * s, z], [x + .1 * s, 1.3 * s, z]], .13 * s, .06 * s, 10, 8), '#6a5a48', {});
+    hedge(add, x, z, .55 * s, '#7a9468', null);
+  }
+  // Golden braziers in front of the steps.
+  for (const side of [-1, 1]) {
+    const x = side * (tw / 2 + .2), z = far + .1;
+    add(lathe([[.1, 0], [.06, .6], [.24, .74], [.3, .86], [.26, .9]], 12), '#c89a3a', { p: [x, 0, z] });
+    animated.push({ kind: 'lantern', at: [x, 1.02, z], color: '#ffa040' });
+  }
+  // Marble fragments and an amphora in front.
+  for (let i = 0; i < 10; i++) {
+    const x = (rand() * 2 - 1) * (L.R - 1.4), z = near + rand() * .6;
+    if (!L.open(x, z, .3) || Math.hypot(x / (L.R - .4), z / (L.R * .6 - .4)) > 1) continue;
+    if (i % 3 === 0) add(lathe([[.05, 0], [.14, .12], [.16, .28], [.06, .42], [.07, .52]], 10), '#c86a3a', { p: [x, 0, z] });
+    else add(cyl(.14, .14, .3, 10), '#e4ded2', { p: [x, .14, z], r: [Math.PI / 2, rand(), 0] });
+  }
 }
 
 // Live pieces: waving banners, glowing lanterns and bobbing hedrons.

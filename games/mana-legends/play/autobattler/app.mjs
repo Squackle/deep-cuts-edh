@@ -35,7 +35,7 @@ import { makeSound } from './sound.mjs';
 import { buzz, chainCall, countUp, flipShop, flyCard, introSteps, killChain, playBanner, pulseClass, resultStep, showCallout, stepPitch } from './feel.mjs'; // game feel hooks
 import { teamTraits } from './traits.mjs';
 import { SHORTCUTS, boardCount, damageReport, shortcutFor, spellCharge } from './view.mjs';
-import { arenaById, ARENAS } from '../arena/arena-list.mjs';
+import { arenaById, arenaForPlane, ARENAS } from '../arena/arena-list.mjs';
 import { QUALITIES, autoQuality, clampedCores, mayRise, readAutoState, writeAutoLite } from '../arena/perf.mjs';
 import { icon } from './icons.mjs';
 import { wireFullscreen } from './fullscreen.mjs';
@@ -282,6 +282,12 @@ function currentArena() {
   const id = profile.cosmetics.arena;
   return arenaOpen(profile, id) ? id : 'dominaria';
 }
+// The battlefield on screen: during a run, the plane the run visits (unless
+// Settings turns plane battlefields off); in the menus, the one you picked.
+function fieldArena() {
+  if (screen === 'game' && state.settings.planeField !== false) return arenaForPlane(state.plane) || currentArena();
+  return currentArena();
+}
 // The screen band the field is framed in: below the HUD, above the tray.
 // Phones held upright: matches portrait.css.
 const uprightQuery = window.matchMedia('(orientation: portrait) and (max-width: 600px)');
@@ -356,7 +362,7 @@ async function createArena() {
         if (fell && step === 1) say('Graphics lowered to keep fights smooth. Settings can change it back.');
       },
       effects: () => state.settings.effects || 'full',
-      arena: currentArena,
+      arena: fieldArena,
       frame: frameBand,
       showcase: showcaseBox,
       gate: gateBox,
@@ -506,7 +512,7 @@ function artifactScene() {
 let shownArtifacts = { arena: null, key: '' };
 function syncArena() {
   if (!arena || playing) return;
-  arena.setArena(currentArena());
+  arena.setArena(fieldArena());
   arena.setGate?.(screen === 'gate');
   if (screen === 'gate') return;
   // Menus show one commander posing on a dais: the featured one on the home
@@ -1661,6 +1667,7 @@ function play(result, fresh) {
     speed: () => state.settings.speed || 1,
     onTick: updateMeters,
     onSpell: event => { spellBanner(event); sound.play('spell'); },
+    onCue: key => { if (!skipping) sound.play(key); },
     onStrike(strike) {
       if (strike.phase === 'cast') sound.play('spell');
       else { sound.play(strike.to === 'A' ? 'defeat-hit' : 'shot'); if (strike.to === 'A' && lifeShown !== null) lifeStruck(strike.amount); }
@@ -2590,7 +2597,7 @@ function restartTutorial() {
 // ----- music -----
 function updateMusic() {
   let track = 'menu';
-  if (screen === 'game') track = state.round >= BOSS_ROUND && (playing || state.phase === 'shop') ? 'boss' : arenaById(currentArena()).music;
+  if (screen === 'game') track = state.round >= BOSS_ROUND && (playing || state.phase === 'shop') ? 'boss' : arenaById(fieldArena()).music;
   sound.music(track);
 }
 
@@ -2604,6 +2611,7 @@ function openSettings() {
   settings.querySelector('[name=effects]').value = state.settings.effects || 'full';
   settings.querySelector('[name=speed]').value = String(state.settings.speed || 1);
   settings.querySelector('[name=vibrate]').checked = state.settings.vibrate !== false;
+  settings.querySelector('[name=plane-field]').checked = state.settings.planeField !== false;
   settings.showModal();
 }
 $('#open-settings').replaceChildren(icon('gear'));
@@ -2647,6 +2655,11 @@ settings.querySelector('[name=sound]').addEventListener('change', event => setSo
 }
 // Vibration shows only where the browser can vibrate (Android; not iPhone Safari).
 if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') settings.querySelector('[data-vibrate-setting]')?.removeAttribute('hidden');
+settings.querySelector('[name=plane-field]').addEventListener('change', event => {
+  persist(updateSettings(state, { planeField: event.target.checked }));
+  sceneKey = '';
+  render();
+});
 settings.querySelector('[name=vibrate]').addEventListener('change', event => {
   persist(updateSettings(state, { vibrate: event.target.checked }));
   if (event.target.checked) buzz('buy');
