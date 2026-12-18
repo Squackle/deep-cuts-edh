@@ -670,3 +670,12 @@ html.dominion-victory-active{overflow:hidden;overscroll-behavior:none}
 @media(prefers-reduced-motion:reduce){
  .dominion-victory *{scroll-behavior:auto;animation:none!important;transition:none!important}
 }
+
+/* Dec 18 2026 clarity pass: show swipe hints on touch screens and key hints on keyboards, not both. */
+.touch-hint+.kbd-hint::before{content:" · "}
+@media (hover:none) and (pointer:coarse){.kbd-hint{display:none!important}.touch-hint+.kbd-hint::before{content:none}}
+@media (hover:hover) and (pointer:fine){.touch-hint{display:none!important}.touch-hint+.kbd-hint::before{content:none}}
+.lair-info{margin:4px 0 0;font:700 10px/1.4 ui-monospace,monospace;color:#b7c9a8}
+.lair-info summary{list-style:none;cursor:pointer;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid #6a714f;font-size:12px}
+.lair-info summary::-webkit-details-marker{display:none}
+.lair-info p{margin:4px 0 0!important}

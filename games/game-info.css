@@ -1,0 +1,6 @@
+/* Fine print on Arcade game pages: one ⓘ line that opens on tap. */
+details.game-info>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;letter-spacing:.04em;color:inherit}
+details.game-info>summary::-webkit-details-marker{display:none}
+details.game-info>summary>span[aria-hidden]{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid currentColor;font-size:15px;line-height:1;opacity:.8}
+details.game-info:not([open]){padding-top:4px;padding-bottom:4px}
+details.game-info[open]>summary{margin-bottom:6px}

@@ -28,7 +28,7 @@ test("rapid movement inputs cannot select a mutation at an orb transition",()=>{
  }
  const html=readFileSync("games/hive-run/play/index.html","utf8");
  assert.match(readFileSync("games/hive-run/index.html","utf8"),/2\.0 · DOMINION/);
- assert.match(html,/MOVEMENT KEYS IGNORE THIS MENU/);
+ assert.match(html,/Arrow keys and WASD never pick a mutation/);
 });
 test("score flashes 3 times at fixed position above captured tile, not over square",()=>{
  const flash=captureFlash({x:4,y:7},300,100);

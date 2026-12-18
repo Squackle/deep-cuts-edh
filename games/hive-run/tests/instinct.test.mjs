@@ -138,5 +138,5 @@ test("Instinct Ready can resume with a safe mobile swipe, not a reverse or tap",
  const main=readFileSync(new URL("../src/main.js",import.meta.url),"utf8");
  const html=readFileSync(new URL("../play/index.html",import.meta.url),"utf8");
  assert.match(main,/awaitingMutationResume\s*\?\s*resumeMutationByKey\(SWIPE_RESUME_KEYS\[heading\]\)\s*:\s*handleDirection\(heading\)/);
- assert.match(html,/SWIPE OR PRESS A MOVEMENT KEY TO RESUME/);
+ assert.match(html,/MOVE TO RESUME<\/span><small><span class="touch-hint">SWIPE ON THE ARENA/);
 });

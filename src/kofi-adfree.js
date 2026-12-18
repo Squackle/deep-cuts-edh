@@ -32,5 +32,18 @@ export async function checkAdFree(request,env){
    UNION ALL SELECT paid_until FROM kofi_adfree_manual WHERE email_hash=?
  )`).bind(digest,digest,digest).first();
  const until=Number(result?.paid_until)||0;
- return {authenticated:true,verifiedEmail:true,adFree:until>now,paidUntil:until>now?until:null};
+ return {authenticated:true,verifiedEmail:true,adFree:until>now,paidUntil:until>now?until:null,digest};
+}
+/* Ad-free status plus the current named tier, for supporter extras (Deck Check
+   saves, compare, land odds). Read-only; never returns the email or its hash. */
+const TIERS=new Set(["informant","detective","chief"]);
+export async function checkSupporter(request,env){
+ const s=await checkAdFree(request,env);
+ let tier=null;
+ if(s.adFree&&s.digest){
+  const row=await env.DB.prepare("SELECT tier FROM kofi_renewals WHERE email_hash=? AND paid_until>unixepoch() ORDER BY paid_until DESC LIMIT 1").bind(s.digest).first();
+  tier=TIERS.has(row?.tier)?row.tier:null;
+ }
+ const {digest,...rest}=s;
+ return {...rest,tier};
 }

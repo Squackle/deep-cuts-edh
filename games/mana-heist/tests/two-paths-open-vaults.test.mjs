@@ -65,7 +65,7 @@ test("first-load campaign and lessons agree with current playable inventory",()=
  assert.match(html,/All 500 vaults are unsealed across ten galaxies/);
  assert.match(html,/0 \/ 500 CRACKED/);
  assert.match(html,/0 \/ 28 COMPLETED/);
- assert.match(html,/original 18 foundations and ten advanced lessons/);
+ assert.match(html,/28 practice lessons\. No stars, just the craft\./);
  assert.doesNotMatch(html,/Solve 250 land-and-mana vault puzzles/);
  assert.doesNotMatch(html,/All 250 vaults are unsealed/);
  assert.doesNotMatch(html,/0 \/ 250 CRACKED|0 \/ 18 COMPLETED/);

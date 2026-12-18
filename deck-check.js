@@ -3,6 +3,7 @@
 import {parseDeckText,interpretImport,DECK_URL,key,canCommand,bracketCheck,healthCheck,readSpellbook,swapCandidates,allSwapAlts,pickSwaps,shareText,BRACKETS} from "./deck-check-core.js";
 import {GAME_CHANGERS_SOURCE} from "./game-changers.js";
 import {requestJson} from "./tool-request.js";
+import {supporterLevel,makeSnapshot,readVault,saveSnapshot,removeSnapshot,compareSnapshots,landOdds,pct} from "./deck-check-vault.js";
 
 const $=id=>document.getElementById(id);
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=String(text);return e};
@@ -64,7 +65,9 @@ $("dcForm").addEventListener("submit",async e=>{
   state={parsed,missing,commanders:commanders.map(n=>card(n).name),spellbook:null,swapsReady:false};
   render();
   await Promise.allSettled([loadSpellbook(id),loadSwaps(id)]);
-  if(id===run)say(state.spellbook?.combosChecked?"Done.":"Done. Combo check unavailable right now, so two-card combos weren't counted.");
+  if(id!==run)return;
+  say(state.spellbook?.combosChecked?"Done.":"Done. Combo check unavailable right now, so two-card combos weren't counted.");
+  state.text=text;autoSave();
  }catch(err){if(id===run)say(err?.name==="AbortError"?"Stopped.":err.message||"Something went wrong. Try again.")}
  finally{if(id===run)$("dcCheck").disabled=false}
 });
@@ -180,6 +183,7 @@ function renderHealth(){
   stat("🌊","Wipes",m.wipes,"")
  );
  root.append(stats);
+ root.append(mk("div","dc-odds-slot"));renderOdds();
  const curve=mk("div","dc-curve");curve.setAttribute("role","img");
  curve.setAttribute("aria-label","Mana curve: "+m.curve.map((n,i)=>(i===6?"6+":i)+" MV "+n).join(", "));
  const max=Math.max(1,...m.curve);
@@ -269,6 +273,112 @@ async function shareCard(){
  say("Saved deck-check.png.");
 }
 
+/* ---------- Supporter extras ---------- */
+let level=null,picked=[];
+const profileKey=()=>{try{const v=sessionStorage.getItem("dc-profile-key")||localStorage.getItem("dc-profile-key")||"";return /^dcprofile1_[0-9a-f]{32}_[0-9a-f]{64}$/.test(v)?v:""}catch{return ""}};
+async function loadLevel(){
+ try{
+  const headers={Accept:"application/json"},token=profileKey();
+  if(token)headers.Authorization="Bearer "+token;
+  const res=await fetch("/api/ad-entitlement",{credentials:"same-origin",cache:"no-store",headers});
+  level=res.ok?supporterLevel(await res.json()):0;
+ }catch{level=0}
+ renderVault();renderOdds();
+ if(level>=1&&state?.bracket&&state?.text)autoSave();
+}
+const storage=()=>{try{return window.localStorage}catch{return null}};
+function autoSave(){
+ if(!(level>=1)||!state?.commanders?.length||!storage())return;
+ try{
+  saveSnapshot(storage(),makeSnapshot({commanders:state.commanders,cards:entries(true).map(e=>({name:e.name,qty:e.qty})),bracket:state.bracket,health:state.health,text:state.text}));
+  renderVault();
+ }catch{say("Done. This browser is out of space, so the check wasn't saved.")}
+}
+function renderOdds(){
+ const slot=document.querySelector("#dcHealth .dc-odds-slot");
+ if(!slot||!state?.health)return;
+ slot.replaceChildren();
+ if(!(level>=2))return;
+ const library=state.health.metrics.total-state.commanders.length;
+ const o=landOdds(library,state.health.metrics.lands);
+ if(!o)return;
+ const box=mk("div","dc-odds");
+ box.append(mk("h3",null,"★ Land odds"));
+ const stats=mk("div","dc-stats");
+ const tone=p=>p>=.75?"ok":p>=.65?"warn":"low";
+ stats.append(
+  stat("🖐","2–5 lands in 7",pct(o.opening),tone(o.opening),"Opening seven with 2 to 5 lands. Under 2: "+pct(o.screw)+" · 6+: "+pct(o.flood)),
+  stat("3","Lands by turn 3",pct(o.t3),tone(o.t3),"At least 3 lands in the first 10 cards"),
+  stat("4","Lands by turn 4",pct(o.t4),"","At least 4 lands in the first 11 cards"),
+  stat("5","Lands by turn 5",pct(o.t5),"","At least 5 lands in the first 12 cards")
+ );
+ box.append(stats,mk("p","dc-fine",state.health.metrics.lands+" lands in "+library+" cards, no mulligans or ramp. In multiplayer everyone draws on turn 1."));
+ slot.append(box);
+}
+const when=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+new Date(t).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+function renderVault(){
+ const root=$("dcVault");if(!root)return;
+ root.replaceChildren();
+ if(level==null){root.hidden=true;return}
+ root.hidden=false;
+ if(level<1){
+  const p=mk("p","dc-vault-pitch","★ Supporters keep every check, compare versions and see land odds. ");
+  const a=mk("a",null,"See tiers");a.href="/supporters#tiers";p.append(a);
+  root.append(p);return;
+ }
+ const saved=storage()?readVault(storage()):[];
+ picked=picked.filter(id=>saved.some(s=>s.id===id));
+ const head=mk("div","dc-vault-head");
+ head.append(mk("h2",null,"★ Saved checks"),mk("span","dc-muted",saved.length?String(saved.length):"Your checks save here"));
+ root.append(head);
+ if(!saved.length)return;
+ if(level>=2)root.append(mk("p","dc-small",picked.length===1?"Pick one more to compare.":"Tick two to compare."));
+ const list=mk("ul","dc-vault-list");
+ const show=root.dataset.all==="1"?saved:saved.slice(0,6);
+ for(const s of show){
+  const li=mk("li","dc-vault-row");
+  if(level>=2){
+   const box=mk("input");box.type="checkbox";box.checked=picked.includes(s.id);
+   box.setAttribute("aria-label","Compare "+(s.commanders.join(" + ")||"deck")+", "+when(s.at));
+   box.addEventListener("change",()=>{picked=box.checked?[...picked.filter(x=>x!==s.id),s.id].slice(-2):picked.filter(x=>x!==s.id);renderVault()});
+   li.append(box);
+  }
+  li.append(mk("span","dc-vault-num",s.bracket??"?"));
+  const info=mk("span","dc-vault-info");
+  info.append(mk("strong",null,s.commanders.join(" + ")||"Deck"),mk("span","dc-meta",when(s.at)+(s.lands!=null?" · ⛰ "+s.lands:"")+(s.avgMV!=null?" · ⌀ "+s.avgMV.toFixed(2):"")));
+  li.append(info);
+  const open=mk("button","dc-link","Open");open.type="button";
+  open.addEventListener("click",()=>{if(!s.text)return;$("dcInput").value=s.text;$("dcForm").requestSubmit()});
+  const del=mk("button","dc-link dc-vault-del","✕");del.type="button";del.setAttribute("aria-label","Delete "+(s.commanders.join(" + ")||"deck")+", "+when(s.at));
+  del.addEventListener("click",()=>{try{removeSnapshot(storage(),s.id)}catch{}renderVault()});
+  li.append(open,del);list.append(li);
+ }
+ root.append(list);
+ if(saved.length>show.length){const more=mk("button","dc-link","Show all "+saved.length);more.type="button";more.addEventListener("click",()=>{root.dataset.all="1";renderVault()});root.append(more)}
+ if(level===1)root.append(mk("p","dc-fine","Compare versions and land odds come with Detective."));
+ if(level>=2&&picked.length===2)root.append(renderCompare(saved.filter(s=>picked.includes(s.id)).sort((a,b)=>a.at-b.at)));
+}
+function renderCompare([older,newer]){
+ const d=compareSnapshots(older,newer);
+ const box=mk("div","dc-compare");
+ box.append(mk("h3",null,when(older.at)+" → "+when(newer.at)));
+ const names={bracket:["#","Bracket"],gcs:["💎","Game Changers"],combos:["🔗","2-card combos"],lands:["⛰","Lands"],avgMV:["⌀","Avg MV"],ramp:["🌱","Ramp"],draw:["🂠","Draw"],interaction:["🎯","Removal"],wipes:["🌊","Wipes"]};
+ const stats=mk("div","dc-stats");
+ for(const s of d.stats){
+  if(s.from==null&&s.to==null)continue;
+  const val=(s.from??"?")+" → "+(s.to??"?");
+  const tone=!s.delta?"":(s.key==="avgMV"||s.key==="bracket"||s.key==="gcs"||s.key==="combos")?(s.delta<0?"ok":"warn"):(s.delta>0?"ok":"warn");
+  stats.append(stat(names[s.key][0],names[s.key][1],val,tone,s.delta?((s.delta>0?"+":"")+s.delta):"No change"));
+ }
+ box.append(stats);
+ const cols=mk("div","dc-compare-cols");
+ const col=(title,rows,cls)=>{const c=mk("div","dc-compare-col "+cls);c.append(mk("h4",null,title+" "+rows.reduce((n,r)=>n+r[1],0)));const ul=mk("ul");for(const [n,q] of rows)ul.append(mk("li",null,(q>1?q+" ":"")+n));if(!rows.length)ul.append(mk("li","dc-muted","—"));c.append(ul);return c};
+ cols.append(col("+",d.added,"dc-in"),col("−",d.removed,"dc-out"));
+ box.append(cols);
+ return box;
+}
+
 /* ---------- Start ---------- */
 try{const saved=localStorage.getItem(STORE);if(saved&&!$("dcInput").value)$("dcInput").value=saved}catch{}
 $("dcClear").addEventListener("click",()=>{$("dcInput").value="";try{localStorage.removeItem(STORE)}catch{}run++;$("dcResults").hidden=true;say("");$("dcInput").focus()});
+loadLevel();

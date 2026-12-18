@@ -1,16 +1,16 @@
 /* Anonymous-safe member ad exemption status and owner-only legacy reconciliation.
  * No email, hashed index or secret returned to the client.
  */
-import {checkAdFree,subscriberHash} from "../../src/kofi-adfree.js";
+import {checkSupporter,subscriberHash} from "../../src/kofi-adfree.js";
 import {ownerAuth} from "../../src/owner-access.js";
 import {normalizeEmail} from "../../src/profile-email.js";
 import {reply,originOK} from "../../src/member-auth.js";
 const HEAD={"Cache-Control":"no-store, private","X-Content-Type-Options":"nosniff"};
 export async function onRequestGet({request,env}){
  try{
-  const s=await checkAdFree(request,env);
+  const s=await checkSupporter(request,env);
   return reply({adFree:s.adFree,authenticated:s.authenticated,verifiedEmail:s.verifiedEmail,
-   paidUntil:s.adFree?s.paidUntil:null,matchingRule:"verified Ko-fi subscription email"});
+   paidUntil:s.adFree?s.paidUntil:null,tier:s.adFree?s.tier:null,matchingRule:"verified Ko-fi subscription email"});
  }catch(e){
   console.warn("Ad-free status check unavailable",String(e?.name||"error"));
   return reply({adFree:false,authenticated:false,verifiedEmail:false,unavailable:true},503);
