@@ -25,7 +25,7 @@ test("Community transitions to specialist deck, comparison and match resources t
 });
 
 test("Standalone Combo Finder does not advertise the retired Workshop",()=>{
-  assert.match(combos,/href="\/deck">TOOLS & RESOURCES ↗/);
+  assert.match(combos,/class="header-action" href="\/supporters">Support from \$5\/mo/);
   assert.doesNotMatch(combos,/OPEN DECK WORKSHOP/);
   for(const id of ["comboForm","comboCommander","comboInput","combosIncluded","combosMissing"])
     assert.ok(combos.includes('id="'+id+'"'),"Combo Finder form/results removed: "+id);
