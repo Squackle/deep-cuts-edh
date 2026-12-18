@@ -32,14 +32,26 @@ import { fieldCell, previewUnit } from './simulate.mjs';
 import { makeFlask } from './flask.mjs';
 import { makeUpdateWatcher } from './updates.mjs';
 import { makeSound } from './sound.mjs';
-import { flipShop, flyCard, introSteps, playBanner, pulseClass, resultStep } from './feel.mjs'; // game feel hooks
+import { buzz, chainCall, countUp, flipShop, flyCard, introSteps, killChain, playBanner, pulseClass, resultStep, showCallout, stepPitch } from './feel.mjs'; // game feel hooks
 import { teamTraits } from './traits.mjs';
 import { SHORTCUTS, boardCount, damageReport, shortcutFor, spellCharge } from './view.mjs';
 import { arenaById, ARENAS } from '../arena/arena-list.mjs';
 import { QUALITIES, autoQuality, clampedCores, mayRise, readAutoState, writeAutoLite } from '../arena/perf.mjs';
 import { icon } from './icons.mjs';
+import { wireFullscreen } from './fullscreen.mjs';
 
-const sound = makeSound();
+const audio = makeSound();
+// Cues with a vibration pattern also buzz the phone (Settings > Vibration).
+// Skipping a fight replays its events at once, so nothing buzzes then.
+const HAPTIC_OF = Object.freeze({ buy: 'buy', sell: 'sell', merge: 'merge', upgrade: 'upgrade', levelup: 'levelup', fight: 'fight', crit: 'crit', chain: 'chain',
+  'round-win': 'win', 'round-loss': 'loss', victory: 'victory', defeat: 'defeat', 'defeat-hit': 'life' });
+let skipping = false;
+const sound = Object.assign(Object.create(audio), {
+  play(key, options) {
+    audio.play(key, options);
+    if (HAPTIC_OF[key] && !skipping) buzz(HAPTIC_OF[key], state?.settings?.vibrate !== false);
+  },
+});
 const $ = selector => document.querySelector(selector);
 const main = $('#main');
 const toast = $('#toast');
@@ -1300,10 +1312,10 @@ function damageSummary(result) {
   const column = (side, title) => {
     const mine = rows.filter(row => row.side === side).slice(0, 4);
     return el('div', { class: 'dmg-col' }, el('h3', {}, title),
-      mine.length ? el('ol', {}, ...mine.map(row => el('li', { class: 'dmg-row side-' + side },
+      mine.length ? el('ol', {}, ...mine.map(row => el('li', { class: 'dmg-row side-' + side, 'data-enter': '' },
         el('span', { class: 'dmg-name' }, row.name),
-        el('span', { class: 'dmg-bar', 'aria-hidden': 'true' }, el('span', { style: 'width:' + pct(row.damage, top) + '%' })),
-        el('span', { class: 'dmg-num' }, String(row.damage)))))
+        el('span', { class: 'dmg-bar', 'aria-hidden': 'true' }, el('span', { style: '--w:' + pct(row.damage, top) + '%;width:' + pct(row.damage, top) + '%' })),
+        el('span', { class: 'dmg-num', 'data-count': String(row.damage) }, String(row.damage)))))
         : el('p', { class: 'note' }, '0'));
   };
   return el('section', { class: 'damage-summary', 'aria-label': 'Damage dealt' }, el('h2', { class: 'sr-only wide-show' }, 'Damage dealt'),
@@ -1352,7 +1364,8 @@ function renderResults() {
     ? el('button', { type: 'button', class: 'primary big', onClick: goNext }, 'Next round')
     : el('button', { type: 'button', class: 'primary big', onClick: () => openPick(state.mode) }, 'New run');
   const rewards = ended && lastRewards ? el('div', { class: 'rewards', 'aria-label': 'Rewards' },
-    el('span', { title: 'Shards' }, '+' + lastRewards.shards, icon('shard'), el('span', { class: 'sr-only wide-show' }, ' shards')), el('span', {}, '+' + lastRewards.xp + ' XP'),
+    el('span', { title: 'Shards', 'data-enter': '' }, el('b', { 'data-count': String(lastRewards.shards), 'data-prefix': '+' }, '+' + lastRewards.shards), icon('shard'), el('span', { class: 'sr-only wide-show' }, ' shards')),
+    el('span', { 'data-enter': '' }, el('b', { 'data-count': String(lastRewards.xp), 'data-prefix': '+' }, '+' + lastRewards.xp), ' XP'),
     ...lastRewards.gained.map(entry => el('span', {}, '🏆 ' + entry.name))) : null;
   const log = logSection(result?.log || state.lastLog || []);
   fill(resultsNode, el('div', { class: 'results-card' },
@@ -1369,6 +1382,7 @@ function renderResults() {
       bond ? el('details', { class: 'result-bond' }, el('summary', { title: colorNames(bond.key) }, '✦ ' + bond.name), el('p', {}, bond.text)) : null,
       result ? comboSummary(result) : null,
       result ? damageSummary(result) : null,
+      ended ? runRecap() : null,
       rewards,
       practice() && ended ? el('p', { class: 'note' }, 'Practice · no rewards') : null,
       state.match?.source === 'player' ? el('p', { class: 'unranked', title: 'A board another player recorded earlier. It is not live play, and nothing here is ranked.' }, 'Recorded board · unranked') : null),
@@ -1377,6 +1391,25 @@ function renderResults() {
       result && arena ? el('button', { type: 'button', class: 'tool', 'aria-label': 'Watch again', title: 'Watch again', onClick: replayFight }, '↺', wide('span', ' Watch again')) : null,
       ended ? el('button', { type: 'button', class: 'tool', onClick: () => showScreen('home') }, 'Home') : null,
       log.button)));
+  // Numbers count up and rows come in once per result, not on every repaint.
+  if (result !== countedResult) { countedResult = result; countUp(resultsNode, feelNow()); }
+}
+let countedResult = null;
+// The end of an expedition looks back on the run: each round's win or loss and
+// the field that finished it.
+function runRecap() {
+  const path = roundHistory();
+  const field = [...state.board].sort((a, b) => b.star - a.star || (cardById(b.cardId)?.cost || 0) - (cardById(a.cardId)?.cost || 0)).slice(0, 8);
+  return el('section', { class: 'run-recap', 'aria-label': 'Your expedition' },
+    el('ol', { class: 'recap-path', 'aria-label': 'Rounds' }, ...path.map((tone, i) => el('li', { class: tone + (i + 1 === BOSS_ROUND ? ' boss' : ''), 'data-enter': '', title: 'Round ' + (i + 1) + ': ' + tone },
+      el('b', { 'aria-hidden': 'true' }, tone === 'win' ? '✓' : '✕'), el('span', { class: 'sr-only' }, 'Round ' + (i + 1) + ', ' + tone)))),
+    field.length ? el('ul', { class: 'recap-field', 'aria-label': 'Final field' }, ...field.map(unit => {
+      const card = tokenCard(unit.cardId) ? null : cardById(unit.cardId);
+      return el('li', { 'data-enter': '', title: (card?.name || '') + ' ' + stars(unit.star) },
+        card ? el('span', { class: 'portrait' }, portrait(card, false)) : null,
+        el('i', { class: 'recap-stars', 'aria-hidden': 'true' }, '★'.repeat(unit.star)),
+        el('span', { class: 'sr-only' }, (card?.name || 'Token') + ', ' + unit.star + ' star'));
+    })) : null);
 }
 
 // ----- battle controls and commander meters -----
@@ -1613,6 +1646,8 @@ function play(result, fresh) {
     return;
   }
   playing = true;
+  skipping = false;
+  killRun = null; comboRun = null;
   sceneKey = '';
   lifeShown = fresh && result === state.lastResult && result.healthLoss?.A ? (lifeBefore ?? state.health + result.healthLoss.A) : null;
   lifeBefore = null;
@@ -1631,6 +1666,8 @@ function play(result, fresh) {
       else { sound.play(strike.to === 'A' ? 'defeat-hit' : 'shot'); if (strike.to === 'A' && lifeShown !== null) lifeStruck(strike.amount); }
     },
     onEvent(event) {
+      if (skipping) return;
+      escalate(event);
       if (event.kind === 'damage') sound.play(event.amount >= 40 ? 'hit-big' : event.via === 'shot' || event.via === 'spell' ? 'shot' : 'attack'); // 40+: the arena's heavy hit
       else if (event.kind === 'death') sound.play('death');
       else if (event.kind === 'heal') sound.play('heal');
@@ -1639,6 +1676,7 @@ function play(result, fresh) {
     },
     onDone() {
       playing = false;
+      skipping = false;
       lifeShown = null;
       sceneKey = 'after-fight';
       $('#spell-banner').hidden = true;
@@ -1671,7 +1709,29 @@ function afterFightProfile() {
   for (const id of opened) setTimeout(() => { say('👑 ' + shortName(commanderById(id).name) + ' unlocked! Visit the menu to meet them.', 'good'); sound.play('upgrade'); }, 900);
 }
 function skipFight() {
-  if (playing) arena?.skip();
+  if (!playing) return;
+  skipping = true;
+  $('#kill-callout').hidden = true;
+  arena?.skip();
+}
+// Escalation (2.14): your kills close together build a chain with a callout and
+// a cue that rises each kill; your combo triggers on the same beat chime up a
+// scale; your critical hits crack. Playback only: nothing here touches the fight.
+let killRun = null, comboRun = null;
+function escalate(event) {
+  const before = killRun;
+  killRun = killChain(killRun, event);
+  if (killRun !== before) {
+    const call = chainCall(killRun.count);
+    if (call) { showCallout($('#kill-callout'), call, feelNow()); sound.play('chain', { pitch: stepPitch(killRun.count - 2) }); }
+  }
+  if (event.side !== 'A') return;
+  if (event.crit) { sound.play('crit'); return; }
+  if (event.combo && (event.kind === 'ability' || event.kind === 'heal' || event.kind === 'shield')) {
+    const tick = Number(event.tick) || 0;
+    comboRun = comboRun && tick - comboRun.tick <= 1 ? { step: comboRun.step + 1, tick } : { step: 0, tick };
+    sound.play('combo', { pitch: stepPitch(comboRun.step) });
+  }
 }
 function fightEndCue(saved) {
   if (saved.phase === 'victory') { sound.play('victory'); arena?.victoryBurst?.('A'); }
@@ -1870,6 +1930,8 @@ function renderHome() {
       el('span', { class: 'pill shards', title: 'Shards, earned by playing' }, icon('shard'), el('b', {}, String(view.shards)), el('span', { class: 'sr-only' }, ' shards')),
       el('span', { class: 'pill wins', title: 'Expeditions won' }, icon('trophy'), el('b', {}, String(profile.stats.victories || 0)), el('span', { class: 'sr-only' }, ' expeditions won')),
       el('a', { class: 'round-button profile-link', href: SITE_PROFILE, target: '_blank', rel: 'noopener noreferrer', title: 'My Deep Cuts EDH profile', 'aria-label': 'My Deep Cuts EDH profile (opens the main site in a new tab)' }, icon('profile')),
+      soundButton('round-button'),
+      homeFullscreen(),
       el('button', { type: 'button', class: 'round-button', 'aria-label': 'Settings', onClick: openSettings }, icon('gear'))));
   // Left rail: the featured commander's mastery and the road to the next unlock.
   const mastery = masteryLevel(profile.mastery[featured.id] || 0);
@@ -2541,16 +2603,53 @@ function openSettings() {
   settings.querySelector('[name=quality]').value = QUALITIES.includes(state.settings.quality) ? state.settings.quality : '';
   settings.querySelector('[name=effects]').value = state.settings.effects || 'full';
   settings.querySelector('[name=speed]').value = String(state.settings.speed || 1);
+  settings.querySelector('[name=vibrate]').checked = state.settings.vibrate !== false;
   settings.showModal();
 }
 $('#open-settings').replaceChildren(icon('gear'));
-$('#open-home').replaceChildren(icon('home'));
-$('#open-settings').addEventListener('click', openSettings);
-$('#open-home').addEventListener('click', () => { if (playing) arena?.skip(); showScreen('home'); });
-settings.querySelector('[name=sound]').addEventListener('change', event => {
-  persist(updateSettings(state, { sound: event.target.checked }));
+wireFullscreen($('#toggle-fullscreen'));
+// One-tap sound: the HUD and the home bar carry a speaker that mutes or unmutes
+// effects and music together (the same switch as Settings > Sound effects).
+function paintSound(button) {
+  const on = state.settings.sound === true;
+  button.replaceChildren(icon(on ? 'sound' : 'mute'));
+  button.setAttribute('aria-label', 'Sound');
+  button.setAttribute('aria-pressed', on ? 'true' : 'false');
+  button.title = on ? 'Sound on' : 'Sound off';
+}
+function setSound(on) {
+  persist(updateSettings(state, { sound: on }));
   applyAudioSettings();
   updateMusic();
+  if (on) sound.play('click');
+  document.querySelectorAll('[data-sound-toggle]').forEach(paintSound);
+  const box = settings.querySelector('[name=sound]');
+  if (box) box.checked = on;
+}
+function soundButton(className) {
+  const button = el('button', { type: 'button', class: className, 'data-sound-toggle': '', onClick: event => { setSound(state.settings.sound !== true); if (event?.detail > 0) event.currentTarget.blur?.(); } });
+  paintSound(button);
+  return button;
+}
+// The home bar is rebuilt on every render, so its full screen button is made fresh each time.
+function homeFullscreen() {
+  const button = el('button', { type: 'button', class: 'round-button', 'data-fullscreen': '' });
+  return wireFullscreen(button) ? button : null;
+}
+$('#open-home').replaceChildren(icon('home'));
+$('#open-settings').addEventListener('click', openSettings);
+$('#open-home').addEventListener('click', () => { skipFight(); showScreen('home'); });
+settings.querySelector('[name=sound]').addEventListener('change', event => setSound(event.target.checked));
+{
+  const hud = $('#toggle-sound');
+  paintSound(hud);
+  hud.addEventListener('click', event => { setSound(state.settings.sound !== true); if (event?.detail > 0) hud.blur?.(); });
+}
+// Vibration shows only where the browser can vibrate (Android; not iPhone Safari).
+if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') settings.querySelector('[data-vibrate-setting]')?.removeAttribute('hidden');
+settings.querySelector('[name=vibrate]').addEventListener('change', event => {
+  persist(updateSettings(state, { vibrate: event.target.checked }));
+  if (event.target.checked) buzz('buy');
 });
 settings.querySelector('[name=motion]').addEventListener('change', event => {
   persist(updateSettings(state, { motion: event.target.checked }));
@@ -2575,7 +2674,7 @@ settings.querySelector('[name=quality]').addEventListener('change', async event 
   const value = QUALITIES.includes(event.target.value) ? event.target.value : undefined;
   persist(updateSettings(state, { quality: value }));
   writeAutoLite(localStore(), 0);
-  if (playing) arena?.skip();
+  skipFight();
   arena?.dispose();
   arena = null;
   sceneKey = '';

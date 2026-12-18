@@ -20,6 +20,9 @@
   .hud-button { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; align-self: center; flex: none; }
   #open-home { order: 0; }
   #open-settings { order: 9; margin-left: auto; }
+  #toggle-sound { order: 9; margin-left: auto; }
+  #toggle-fullscreen { order: 9; margin-left: 0; }
+  #toggle-sound ~ #open-settings { margin-left: 0; }
   /* The round and the phase hang under the strip, top right of the field. */
   .hud-round {
     position: fixed; top: calc(var(--hud-h) + 6px); right: 8px; align-items: flex-end; gap: 2px; padding: 0;

@@ -64,6 +64,8 @@
       <span id="hud-level" class="hud-stat level">Level 2</span>
       <span id="hud-mode" class="hud-mode" hidden></span>
       <span id="hud-feats" class="hud-feats" hidden></span>
+      <button type="button" id="toggle-sound" class="hud-button" data-sound-toggle aria-label="Sound on" aria-pressed="true"></button>
+      <button type="button" id="toggle-fullscreen" class="hud-button" data-fullscreen aria-label="Full screen" hidden></button>
       <button type="button" id="open-settings" class="hud-button" aria-label="Settings"><span aria-hidden="true">⚙</span></button>
     </header>
 
@@ -157,6 +159,7 @@
 
   <p id="round-banner" class="round-banner" hidden></p>
   <p id="spell-banner" class="spell-banner" hidden></p>
+  <p id="kill-callout" class="kill-callout" aria-hidden="true" hidden></p>
   <p id="save-warning" role="alert" hidden>Browser storage unavailable. Progress may be lost on reload.</p>
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
   <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
@@ -174,6 +177,7 @@
       <label class="check"><input type="checkbox" name="sound"> Sound effects</label>
       <label>Effects volume <input name="volume" type="range" min="0" max="100" value="70"></label>
       <label>Music volume <input name="music" type="range" min="0" max="100" value="45"></label>
+      <label class="check" data-vibrate-setting hidden><input type="checkbox" name="vibrate" checked> Vibration</label>
     </fieldset>
     <fieldset>
       <legend>Display</legend>
