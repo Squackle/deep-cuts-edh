@@ -36,7 +36,7 @@ async function boot() {
   const observer = new MutationObserver(updateUI);
   for (const id of ['screen','modal']) observer.observe(document.getElementById(id), {childList:true,subtree:true});
   observer.observe(document.getElementById('nogl'), {attributes:true,attributeFilter:['hidden']});
-  try { await import('./client/game.62fdfdd11bc9.js'); updateUI(); }
+  try { await import('./client/game.10a01e0ae1a2.js'); updateUI(); }
   catch { fail('GRAFTBOUND could not load. Refresh to retry.'); }
 }
 boot();

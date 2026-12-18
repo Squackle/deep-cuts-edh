@@ -74,6 +74,7 @@ export class Audio {
       case 'turn': this.tone(392, 0.5, { type: 'triangle', vol: 0.1, verb: 0.5 }); this.tone(587, 0.6, { type: 'sine', vol: 0.08, delay: 0.08, verb: 0.5 }); break;
       case 'enemyTurn': this.tone(196, 0.5, { type: 'triangle', vol: 0.1, verb: 0.4 }); this.tone(185, 0.6, { type: 'sine', vol: 0.08, delay: 0.1 }); break;
       case 'click': this.tone(880, 0.05, { type: 'triangle', vol: 0.08, verb: 0 }); break;
+      case 'gain': this.tone(988, 0.09, { type: 'triangle', vol: 0.07, verb: 0.3 }); this.tone(1319, 0.12, { type: 'sine', vol: 0.04, delay: 0.04, verb: 0.4 }); break;
       case 'nope': this.tone(180, 0.12, { type: 'square', vol: 0.06, verb: 0 }); this.tone(150, 0.14, { type: 'square', vol: 0.06, delay: 0.08, verb: 0 }); break;
       case 'seal': [196, 247, 294, 392].forEach((f, i) => this.tone(f, 0.5, { type: 'triangle', vol: 0.08, delay: i * 0.05, verb: 0.6 })); this.noise(0.5, { freq: 1500, vol: 0.1, sweep: 3, q: 4 }); break;
       case 'packElite': this.noise(0.25, { freq: 1100, vol: 0.13, sweep: 3, q: 2 });

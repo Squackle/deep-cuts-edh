@@ -263,7 +263,7 @@ body:not([data-mode="battle"]) #labels, body:not([data-mode="battle"]) #hud { di
 .toast.show { animation: toast 3.6s ease both; } .toast.short.show { animation-duration: 1.8s; }
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -12px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 #bigtext { position: absolute; left: 0; right: 0; top: 14%; z-index: 35; text-align: center; pointer-events: none; opacity: 0; } #bigtext.skippable { pointer-events: auto; cursor: pointer; inset: 0; padding-top: 14vh; }
-#bigtext.show { animation: big 2.6s ease both; } @keyframes big { 0% { opacity: 0; transform: scale(.8); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+#bigtext.show { animation: big var(--bt-dur, 2.6s) ease both; } @keyframes big { 0% { opacity: 0; transform: scale(.8); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
 .bt-pt { font-size: clamp(2.4rem, 7vw, 4rem); text-shadow: 0 0 24px var(--glow), 0 4px 10px #000; } .bt-pt i { font-style: normal; color: var(--gold3); } .bt-pt b { color: #fff6d8; }
 .bt-kw { font-size: clamp(1.2rem, 3.4vw, 1.8rem); font-variant: small-caps; letter-spacing: .1em; color: var(--glow); text-shadow: 0 2px 8px #000; } .bt-res { color: #d6b8ff; font-variant: small-caps; text-shadow: 0 2px 8px #000; }
 .bt-form { color: #fff3c8; font-variant: small-caps; letter-spacing: .08em; text-shadow: 0 2px 8px #000; font-size: clamp(1rem, 2.6vw, 1.3rem); margin-top: 4px; }
@@ -1486,3 +1486,9 @@ body[data-mode="heroes"] #btn-rotl, body[data-mode="heroes"] #btn-rotr, body[dat
 }
 @media (max-width: 380px) { .gbh-tile-name { font-size: .56rem; } }
 @media (prefers-reduced-motion: reduce) { .gbh-info.swap, .gbh-new { animation: none; } .gbh-tile, .gbh-tile.sel { transition: none; transform: none; } }
+
+/* graft reveal: gains land one at a time */
+#bigtext .bt-kw .bt-step{display:inline-block;margin:0 .35em}
+#bigtext.show .bt-step{animation:btPop .34s cubic-bezier(.2,1.5,.4,1) var(--bt-delay,0ms) both}
+@keyframes btPop{0%{opacity:0;transform:translateY(8px) scale(.6)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){#bigtext.show .bt-step{animation:none}}
