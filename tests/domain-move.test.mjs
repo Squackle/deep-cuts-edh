@@ -76,7 +76,7 @@ test("carry-over refuses off-site destinations",()=>{
 
 test("no public page, feed or sitemap still points at the old address",()=>{
  for(const f of ["sitemap.xml","robots.txt","index.html","games.html","src/share-card.js","src/rescue-report-feed.js","functions/sitemap-weekly.xml.js","workers/weekly-rescue-publisher.js"])
-  assert.ok(!fs.readFileSync(f,"utf8").includes("deepcutsedh.com"),f);
+  assert.ok(!fs.readFileSync(f,"utf8").includes("deep-cuts-edh.pages.dev"),f);
  assert.match(fs.readFileSync("robots.txt","utf8"),/Sitemap: https:\/\/deepcutsedh\.com\/sitemap\.xml/);
 });
 

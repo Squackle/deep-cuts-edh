@@ -236,7 +236,7 @@ export function recordsHTML(app) {
   const rows = keys.map(k => { const r = rec[k]; return `<tr><td>${esc(r.label || k)}</td><td>${r.best ? r.best.total.toLocaleString() : '—'}</td><td>${r.best ? r.best.actions : '—'}</td><td>${r.best ? r.best.damage : '—'}</td><td>${r.fewestActions ?? '—'}</td><td>${r.lowestDamage ?? '—'}</td><td>${r.completions || 0}</td></tr>`; }).join('');
   return `<h3>Personal records <small class="badge-local">LOCAL · UNVERIFIED · UNRANKED</small></h3>
     ${keys.length ? `<table class="stats lb"><tr><th>Mode</th><th>Best score</th><th>Actions</th><th>Damage</th><th>Fewest actions (encounter)</th><th>Lowest damage (expedition)</th><th>Completions</th></tr>${rows}</table>` : '<p class="muted">Finish an adventure or a Ranked Expedition preview to record your first score.</p>'}
-    <p class="small">These records live only in this browser. Verified leaderboards, achievements and expedition history will belong to your existing DeepCutsEDH profile on <b>deepcutsedh.com</b> once the separately reviewed integration launches. Local results are never uploaded or converted into verified records.</p>`;
+    <p class="small">These records live only in this browser. Verified leaderboards, achievements and expedition history will belong to your existing DeepCutsEDH profile on <b>deep-cuts-edh.pages.dev</b> once the separately reviewed integration launches. Local results are never uploaded or converted into verified records.</p>`;
 }
 export function rankedModal(app) {
   const c = RANKED_CHALLENGES[ACTIVE_CHALLENGE];

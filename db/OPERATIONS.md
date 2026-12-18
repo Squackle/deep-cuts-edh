@@ -12,7 +12,7 @@ Secrets required for production Pages Functions:
 Frontend's public Turnstile **site key** is in `index.html`. The private Turnstile secret must **never** be committed to GitHub.
 
 Configured in Cloudflare Pages on October 12, 2026: the production environment has an encrypted `TURNSTILE_SECRET`, and the `DB` binding points to the initialized D1 database. Never commit the secret to this repository. If you change the Turnstile widget secret, update the Cloudflare environment secret and redeploy.
-Turnstile widget hostnames must include `deepcutsedh.com` (and `deepcutsedh.com` while the old address still serves API calls). See docs/DOMAIN-MOVE.md.
+Turnstile widget hostnames must include `deepcutsedh.com` (and `deep-cuts-edh.pages.dev` while the old address still serves API calls). See docs/DOMAIN-MOVE.md.
 
 ## Preview environment (isolated from production)
 
