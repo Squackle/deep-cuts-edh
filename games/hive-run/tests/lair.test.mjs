@@ -100,7 +100,7 @@ test("Dominion public page offers five accessible boss buttons and clear unranke
  assert.match(html,/value="practice"/);
  assert.match(html,/id="lairPicker" hidden/);
  for(const boss of LAIR_BOSSES)assert.match(html,new RegExp('data-lair-boss="'+boss.id+'"'));
- assert.match(html,/NO PUBLIC SCORES/);
+ assert.match(html,/class="lair-info"[\s\S]*Unranked practice[\s\S]*No public scores/);
  assert.match(js,/createLairRun\(selectedLairBoss,COLS,ROWS\)/);
  assert.match(js,/completeLairRun\(state\.run\)/);
  assert.match(js,/showBossBriefing\(\)/);
