@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {VERSION} from '../games/mana-heist/src/engine.js';
 import {LEVELS} from '../games/mana-heist/src/levels.js';
 import {DECISION_LADDER} from '../games/mana-heist/src/decision-ladder.js';
+const linksIn=t=>(t.match(/https:\/\/[^\s"'<>)]+/g)||[]).map(u=>new URL(u));
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const manifest=JSON.parse(read('docs/MANA-HEIST-PROMOTION-20261026.json'));
 test('first-party Mana Heist runtime is byte-identical to the tested Lab source',()=>{
@@ -23,7 +24,7 @@ test('game shell uses production navigation and assets with truthful unranked me
  assert.match(html,/<title>Mana Heist.*Deep Cuts EDH<\/title>/);
  assert.equal((html.match(/<h1\b/g)||[]).length,1);
  assert.equal((html.match(/rel="canonical"/g)||[]).length,1);
- assert.ok(html.includes('https://deepcutsedh.com/games/mana-heist/'));
+ assert.ok(linksIn(html).some(u=>u.host==='deepcutsedh.com'&&u.pathname.startsWith('/games/mana-heist/')));
  assert.match(html,/<script async src="\/site-analytics\.js"><\/script>/);
  assert.match(html,/href="\/games"/);assert.match(html,/\/assets\/favicon.svg/);
  assert.match(html,/SOLO · UNRANKED BETA/);assert.match(html,/does not submit profile scores/);

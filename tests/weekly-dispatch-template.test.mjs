@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {renderWeeklyDispatch} from "../src/weekly-dispatch-template.js";
+const linksIn=t=>(t.match(/https:\/\/[^\s"'<>)]+/g)||[]).map(u=>new URL(u));
 const base={weekLabel:"Oct 25, 2026",featured:{title:"Commander Mustard",url:"/reports/commander-mustard"},stories:[{title:"A featured public investigation",url:"/community"}],games:[{title:"Play Cold Case",url:"/games/cold-case"}]};
 test("Digest previews contain real source links, HTML + plain text, but never email recipients or secrets",()=>{
  const d=renderWeeklyDispatch({...base,preview:true});
  assert.equal(d.preview,true);
  assert.match(d.html,/Commander Mustard/);
- assert.ok(d.html.includes('https://deepcutsedh.com/reports/commander-mustard'));
+ assert.ok(linksIn(d.html).some(u=>u.host==='deepcutsedh.com'&&u.pathname.startsWith('/reports/commander-mustard')));
  assert.match(d.text,/Play Cold Case/);
  assert.doesNotMatch(d.html,/api\/profile|GOOGLE_MAILER_SECRET|Bearer|token=[A-Za-z0-9_-]{24}/i);
  const script=fs.readFileSync("src/weekly-dispatch-template.js","utf8");
