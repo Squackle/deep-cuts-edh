@@ -128,6 +128,8 @@ main { position: fixed; inset: 0; outline: none; }
 .commander-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 14px; border: 2px solid var(--you); background: #0b141ce0; cursor: pointer; text-align: left; max-width: 100%; }
 .side-b .commander-chip { border-color: var(--foe); flex-direction: row-reverse; text-align: right; padding: 4px 4px 4px 10px; }
 .commander-chip .art { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; flex: none; background: #2a3a48; }
+.boss-move { display: inline-flex; align-items: center; gap: 2px; padding: 4px 9px; border-radius: 12px; border: 2px solid var(--move, #ff8a3a); background: #1c0d0ae6; color: var(--move, #ff8a3a); font-weight: 800; font-size: 15px; white-space: nowrap; cursor: help; box-shadow: 0 0 10px color-mix(in srgb, var(--move, #ff8a3a) 45%, transparent); }
+.boss-move .wide { font-size: 13px; color: #f6efe2; }
 .commander-chip .art img { width: 100%; height: 100%; object-fit: cover; }
 .commander-chip b { display: block; font-size: 13px; line-height: 1.3; padding-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .commander-chip small { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

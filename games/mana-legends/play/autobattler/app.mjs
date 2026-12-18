@@ -5,6 +5,7 @@ import { payloadFromRun, runHasProgress } from './balance.mjs';
 import { cardSentence, describeCard } from './cardtext.mjs';
 import { COMMANDERS, commanderById, planStatus } from './commanders.mjs';
 import { tokenCard } from './tokens.mjs';
+import { bossMoveById } from './bosses.mjs';
 import { installDrag } from './drag.mjs';
 import { ARTIFACTS, MAX_ARTIFACTS, artifactById, isEquipment, relicIncome } from './artifacts.mjs';
 import {
@@ -44,7 +45,7 @@ const audio = makeSound();
 // Cues with a vibration pattern also buzz the phone (Settings > Vibration).
 // Skipping a fight replays its events at once, so nothing buzzes then.
 const HAPTIC_OF = Object.freeze({ buy: 'buy', sell: 'sell', merge: 'merge', upgrade: 'upgrade', levelup: 'levelup', fight: 'fight', crit: 'crit', chain: 'chain',
-  'round-win': 'win', 'round-loss': 'loss', victory: 'victory', defeat: 'defeat', 'defeat-hit': 'life' });
+  'round-win': 'win', 'round-loss': 'loss', victory: 'victory', defeat: 'defeat', 'defeat-hit': 'life', 'boss-hit': 'crit' });
 let skipping = false;
 const sound = Object.assign(Object.create(audio), {
   play(key, options) {
@@ -879,6 +880,13 @@ function commanderChip(id, side) {
   }, el('span', { class: 'art' }, withFigureFallback(el('img', { src: commander.art, alt: '', loading: 'lazy', draggable: 'false' }), commander)),
   el('span', {}, el('b', {}, shortName(commander.name) + evolvedMarks(side)), status ? el('small', { title: commander.plan.name }, status) : wide('small', commander.plan.name)));
 }
+// The boss's marked move: icon first, its name on wide screens, what it does on hover.
+function bossMoveChip() {
+  const move = state.opponent?.boss ? bossMoveById(state.opponent.bossMove) : null;
+  if (!move) return null;
+  return el('span', { class: 'boss-move', style: '--move:' + move.color, title: move.name + ': ' + move.text + ' It marks the cells first. Spread out to take fewer hits.', 'aria-label': 'Boss move: ' + move.name + '. ' + move.text },
+    el('span', { 'aria-hidden': 'true' }, move.icon), wide('span', ' ' + move.name));
+}
 // The evolutions a side's commander fights with, for its chip and info sheet.
 function evolutionsOf(side) {
   return ((side === 'A' ? state.evolutions : state.opponent?.evolutions) || []).map(evolutionById).filter(Boolean);
@@ -901,7 +909,7 @@ function renderSides() {
     class: 'board-label' + (tag ? ' tag-' + tag.toLowerCase() : '') + (tag || recorded ? '' : ' sr-only wide-show'),
     title: recorded ? 'A board another player saved earlier. Not a live match.' : state.opponent?.showdown ? 'The rival who beat you first is back' : null,
   }, tag ? caption : el('span', { class: 'sr-only wide-show' }, caption), recorded ? el('span', { 'aria-hidden': 'true' }, ' ⟲') : null, recorded ? el('span', { class: 'sr-only' }, ' Saved board, not a live match.') : null),
-    commanderChip(state.opponent?.commander, 'B'), enemyRack(), traitChips(state.opponent?.units || [], 'Enemy colors', state.opponent?.commander));
+    commanderChip(state.opponent?.commander, 'B'), bossMoveChip(), enemyRack(), traitChips(state.opponent?.units || [], 'Enemy colors', state.opponent?.commander));
 }
 
 // ----- artifacts -----
@@ -1687,6 +1695,10 @@ function play(result, fresh) {
     speed: () => state.settings.speed || 1,
     onTick: updateMeters,
     onSpell: event => { spellBanner(event); sound.play('spell'); },
+    onBossMove(event, phase) {
+      if (skipping) return;
+      sound.play(phase === 'warn' ? 'boss-warn' : 'boss-hit');
+    },
     onCue: key => { if (!skipping) sound.play(key); },
     onStrike(strike) {
       if (strike.phase === 'cast') sound.play('spell');
