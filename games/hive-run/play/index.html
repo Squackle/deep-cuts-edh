@@ -53,7 +53,7 @@
    <button type="button" class="lair-choice" data-lair-boss="broodmother" aria-pressed="false"><strong>BROODMOTHER</strong><small>EGG BLOOM · 3 CAPTURES</small></button>
   </div>
   <p class="lair-selection-info" id="lairTip" aria-live="polite">Watch the marked exit. Two captures to win.</p>
-  <p class="lair-disclaimer">UNRANKED · REPEATABLE PRACTICE · INSTANT RETRY · NO PUBLIC SCORES</p>
+  <details class="lair-info"><summary aria-label="About Lair practice">ⓘ</summary><p>Unranked practice. Retry any boss as often as you like. No public scores.</p></details>
  </div>
         </div>
         <button id="primaryButton" class="primary-button" type="button">START HUNT ▶</button>
@@ -91,14 +91,14 @@
        <p>PREPARE YOUR SWARM</p>
       </div>
      </div>
-     <div id="mutationResume" class="mutation-resume" role="status" aria-live="polite" hidden><div class="mutation-resume-inner"><strong>INSTINCT READY</strong><span>SWIPE OR PRESS A MOVEMENT KEY TO RESUME</span><small>SWIPE ON THE ARENA · ARROWS OR WASD</small></div></div>
+     <div id="mutationResume" class="mutation-resume" role="status" aria-live="polite" hidden><div class="mutation-resume-inner"><strong>INSTINCT READY</strong><span>MOVE TO RESUME</span><small><span class="touch-hint">SWIPE ON THE ARENA</span><span class="kbd-hint">ARROWS OR WASD</span></small></div></div>
      <div id="mutationOverlay" class="mutation-overlay" role="dialog" aria-modal="true" aria-labelledby="mutationTitle" aria-describedby="mutationIntro" hidden>
        <div class="mutation-modal">
          <div class="mutation-eyebrow">◈ THE HIVE IS EVOLVING ◈</div>
          <h2 id="mutationTitle">CHOOSE A MUTATION</h2>
          <p id="mutationIntro">Select one of three adaptations. Your choice changes how the entire swarm survives.</p>
          <div id="mutationChoices" class="mutation-choices"></div>
-         <p class="mutation-hint">TAP TO SELECT · KEYBOARD 1 / 2 / 3 · MOVEMENT KEYS IGNORE THIS MENU</p>
+         <p class="mutation-hint kbd-hint" title="Arrow keys and WASD never pick a mutation">KEYS 1 / 2 / 3</p>
        </div>
      </div>
     </div>
@@ -120,7 +120,7 @@
      <button id="soundButton" type="button" aria-pressed="false" aria-label="Toggle game sound effects">♪ SOUND OFF</button>
      <button id="musicButton" type="button" aria-pressed="false" aria-label="Toggle Hatchery chiptune music">♫ MUSIC OFF</button>
     </div>
-    <p class="cabinet-help">SWIPE TO TURN · KEYBOARD: ↑ ↓ ← → / WASD <span aria-hidden="true">·</span> TURN HIGHLIGHTS APPEAR INSTANTLY</p>
+    <p class="cabinet-help"><span class="touch-hint">SWIPE TO TURN</span><span class="kbd-hint">↑ ↓ ← → / WASD</span></p>
     <p class="sr-only" id="gameAnnouncement" role="status" aria-live="polite"></p>
    </section>
    <aside class="mission" aria-label="Hive Run leaderboard and field guide">
