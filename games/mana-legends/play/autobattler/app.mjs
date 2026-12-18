@@ -8,7 +8,7 @@ import { tokenCard } from './tokens.mjs';
 import { installDrag } from './drag.mjs';
 import { ARTIFACTS, MAX_ARTIFACTS, artifactById, isEquipment, relicIncome } from './artifacts.mjs';
 import {
-  BOSS_ROUND, FAMILIAR_WEIGHT, applyOpponent, buy, buyXp, chooseCommander, equip as equipGear, fight, fillBoard, incomePreview, levelCost, nextRound, pickArtifact, pickEvolution, place, recall, reroll,
+  BOSS_ROUND, ELITE_REWARD, ELITE_ROUNDS, FAMILIAR_WEIGHT, SHOWDOWN_ROUND, applyOpponent, chooseElite, eliteOffered, buy, buyXp, chooseCommander, equip as equipGear, fight, fillBoard, incomePreview, levelCost, nextRound, pickArtifact, pickEvolution, place, recall, reroll,
   dailyKey, dailyRun, dailySeed, relicsOf, rerollCost, restart, sell, runBoard, streakSummary, toggleLock, unequip,
   useAiOpponent,
 } from './economy.mjs';
@@ -673,14 +673,22 @@ function tapBoardUnit(unit, col, row) {
 }
 
 // ----- HUD and corners -----
+// The expedition's map: elites may be fought on 4 and 6, the rematch is 7, the boss 8.
+function roundKind(round) {
+  return round === BOSS_ROUND ? ' boss' : round === SHOWDOWN_ROUND ? ' rival' : ELITE_ROUNDS.includes(round) ? ' elite' : '';
+}
+function roundWords(round) {
+  return round === BOSS_ROUND ? ', boss' : round === SHOWDOWN_ROUND ? ', rematch' : ELITE_ROUNDS.includes(round) ? ', elite on offer' : '';
+}
 function renderHud() {
-  $('#hud-round').textContent = state.round >= BOSS_ROUND ? 'Boss · Round ' + state.round : 'Round ' + state.round;
+  const kind = state.round >= BOSS_ROUND ? 'Boss · ' : state.opponent?.elite ? 'Elite · ' : state.opponent?.showdown ? 'Rematch · ' : '';
+  $('#hud-round').textContent = kind + 'Round ' + state.round;
   const pipsNode = $('#round-pips');
   const results = roundHistory();
   fill(pipsNode, ...Array.from({ length: ECONOMY.roundsToWin }, (_, index) => {
     const round = index + 1;
     const tone = results[index] || (round === state.round && state.phase === 'shop' ? 'now' : '');
-    return el('i', { class: tone + (round === BOSS_ROUND ? ' boss' : '') });
+    return el('i', { class: tone + roundKind(round) });
   }));
   const life = lifeShown ?? state.health;
   const lifeNode = $('#hud-life');
@@ -886,11 +894,13 @@ function renderSides() {
   // Each side's label is a count or a tag; "Your board" and "Opponent" are read aloud only.
   fill($('#side-a'), el('span', { class: 'board-label', title: 'Your board' }, el('span', { class: 'sr-only wide-show' }, 'Your board '), count), commanderChip(state.commander, 'A'), artifactRack(), traitChips(state.board, 'Your colors', state.commander));
   const recorded = state.match?.source === 'player' && !state.opponent?.boss;
-  const caption = state.opponent?.boss ? 'Boss' : 'Opponent';
+  // Boss, elite and rematch rivals wear a visible tag; any other opponent is read aloud only.
+  const tag = state.opponent?.boss ? 'Boss' : state.opponent?.elite ? 'Elite' : state.opponent?.showdown ? 'Rematch' : null;
+  const caption = tag || 'Opponent';
   fill($('#side-b'), el('span', {
-    class: 'board-label' + (state.opponent?.boss || recorded ? '' : ' sr-only wide-show'),
-    title: recorded ? 'A board another player saved earlier. Not a live match.' : null,
-  }, state.opponent?.boss ? caption : el('span', { class: 'sr-only wide-show' }, caption), recorded ? el('span', { 'aria-hidden': 'true' }, ' ⟲') : null, recorded ? el('span', { class: 'sr-only' }, ' Saved board, not a live match.') : null),
+    class: 'board-label' + (tag ? ' tag-' + tag.toLowerCase() : '') + (tag || recorded ? '' : ' sr-only wide-show'),
+    title: recorded ? 'A board another player saved earlier. Not a live match.' : state.opponent?.showdown ? 'The rival who beat you first is back' : null,
+  }, tag ? caption : el('span', { class: 'sr-only wide-show' }, caption), recorded ? el('span', { 'aria-hidden': 'true' }, ' ⟲') : null, recorded ? el('span', { class: 'sr-only' }, ' Saved board, not a live match.') : null),
     commanderChip(state.opponent?.commander, 'B'), enemyRack(), traitChips(state.opponent?.units || [], 'Enemy colors', state.opponent?.commander));
 }
 
@@ -1116,6 +1126,8 @@ function doLevel() {
   if (act(() => buyXp(state)) && state.level > before) { sound.play('levelup'); pulseClass($('#hud-level'), 'feel-pop', 600); }
 }
 function doLock() { if (state.phase === 'shop' && !playing) act(() => toggleLock(state)); }
+// Rounds 4 and 6: swap in the elite rival (one more upgraded creature, +3 mana if beaten), or back.
+function doElite() { if (eliteOffered(state) && !playing && act(() => chooseElite(state, state.opponent?.elite !== true))) sound.play(state.opponent?.elite ? 'merge' : 'reroll'); }
 
 // The tag on a shop card; the full reason is in its label and info sheet.
 const HINT_LABEL = { front: 'Frontline', ranged: 'Ranged' };
@@ -1176,11 +1188,19 @@ function renderShop() {
       ? el('button', { type: 'button', class: 'primary big cache-ready', 'aria-label': 'Choose your commander’s evolution before you fight', onClick: openEvolutionPanel }, 'Evolve ✦')
       // With only reserves, Fight fields them first (see onFight); it waits only with no creatures at all.
       : el('button', { type: 'button', class: 'primary big', disabled: empty && !state.bench.length, 'aria-keyshortcuts': 'Space', onClick: onFight }, 'Fight'),
+    eliteOffered(state) && !state.cache && !state.evolution ? eliteToggle() : null,
     // Interest as a number: "+2" earned next round, or "3→+1" mana still to bank for the next point.
     el('p', { class: 'mana-line' }, pay.interest
       ? el('span', { class: 'interest on', title: '+1 mana next round for every ' + ECONOMY.interestStep + ' you hold, up to ' + ECONOMY.interestMax }, '+' + pay.interest, wide('span', ' interest'), el('span', { class: 'sr-only' }, ' interest next round'))
       : el('span', { class: 'interest', title: 'Bank ' + short + ' more mana for +1 next round' }, short + '→+1', wide('span', ' interest'), el('span', { class: 'sr-only' }, ' mana to interest'))),
     empty ? el('p', { class: 'fight-hint wide', 'aria-hidden': 'true' }, state.bench.length ? 'Place or fill board' : 'Recruit a creature') : null);
+}
+
+function eliteToggle() {
+  const on = state.opponent?.elite === true;
+  const label = on ? 'Elite rival on: win for +' + ELITE_REWARD + ' mana. Press to face the usual rival.' : 'Face the elite rival: one more upgraded creature, +' + ELITE_REWARD + ' mana if you win.';
+  return el('button', { type: 'button', class: 'elite-toggle' + (on ? ' on' : ''), 'aria-pressed': String(on), 'aria-label': label, title: label, onClick: doElite },
+    icon('flame'), el('b', { 'aria-hidden': 'true' }, '+' + ELITE_REWARD), wide('span', ' Elite'));
 }
 
 // ----- info sheet -----
@@ -1756,8 +1776,8 @@ function goNext() {
 }
 
 function seekOpponent() {
-  // Practice, the daily expedition and the boss round always face the AI.
-  if (offline() || screen !== 'game' || state.phase !== 'shop' || !state.commander || state.round >= BOSS_ROUND) return;
+  // Practice, the daily expedition, the boss, the rematch and a chosen elite always face the AI.
+  if (offline() || screen !== 'game' || state.phase !== 'shop' || !state.commander || state.round >= BOSS_ROUND || state.round === SHOWDOWN_ROUND || state.opponent?.elite) return;
   const key = state.runId + ':' + state.round + ':' + state.level;
   if (sought === key) return;
   sought = key;
@@ -1985,9 +2005,9 @@ function renderHome() {
     actions.push(el('ol', { class: 'run-path', 'aria-label': 'Expedition path, round ' + state.round + ' of ' + BOSS_ROUND },
       ...Array.from({ length: BOSS_ROUND }, (_, i) => {
         const round = i + 1, result = roundHistory()[i];
-        return el('li', { class: [round < state.round ? 'done' : round === state.round ? 'now' : '', result || '', round === BOSS_ROUND ? 'boss' : ''].join(' ').trim() },
+        return el('li', { class: [round < state.round ? 'done' : round === state.round ? 'now' : '', result || ''].join(' ').trim() + roundKind(round) },
           round === BOSS_ROUND ? icon('skull') : el('b', { 'aria-hidden': 'true' }, String(round)),
-          el('span', { class: 'sr-only' }, 'Round ' + round + (result ? ', ' + result : round === state.round ? ', next' : '')));
+          el('span', { class: 'sr-only' }, 'Round ' + round + roundWords(round) + (result ? ', ' + result : round === state.round ? ', next' : '')));
       })));
     const runLabel = 'Continue · Round ' + state.round + (practice() ? ' (practice)' : '') + ' · ' + shortName(runner.name) + ' · ' + state.health + ' life · ' +
       (state.record?.wins || 0) + '–' + (state.record?.losses || 0) + (planeById(state.plane) ? ' · ' + planeById(state.plane).name : '');

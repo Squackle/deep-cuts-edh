@@ -1,4 +1,4 @@
-import { freshRun, restart, nextRound, buildOpponent, runBoard, emptyPool, isDailyKey, openEvolution } from './economy.mjs';
+import { freshRun, restart, nextRound, buildOpponent, roundOpponent, opponentLabelFor, runBoard, emptyPool, isDailyKey, openEvolution } from './economy.mjs';
 import { ARTIFACTS, CACHE_SIZE, MAX_ARTIFACTS, isEquipment } from './artifacts.mjs';
 import { fitsField, simulate } from './simulate.mjs';
 import { PLAYER_ID } from './online.mjs';
@@ -88,6 +88,8 @@ export function validSave(save) {
   if (!plain(save.record) || !integer(save.record.wins, 0, 99) || !integer(save.record.losses, 0, 99)) return false;
   if (save.record.path !== undefined && (typeof save.record.path !== 'string' || !/^[WL]{0,99}$/.test(save.record.path))) return false;
   if (save.endReason !== null && !['life', 'boss'].includes(save.endReason)) return false;
+  // The commander each fight faced (2.17), by round; older runs have none.
+  if (save.foes !== undefined && (!Array.isArray(save.foes) || save.foes.length > 99 || !save.foes.every(id => id === null || isCommander(id)))) return false;
   if (save.mode !== 'expedition' && save.mode !== 'practice') return false;
   // A run from before planes has none; it plays by the plain rules to the end.
   if (save.plane !== undefined && save.plane !== null && !isPlane(save.plane)) return false;
@@ -214,8 +216,8 @@ function upgradeAutobattler(parsed) {
     }
     if (next.match.source === 'player') {
       next.match = { source: 'ai', id: null, seed: null };
-      next.opponent = buildOpponent(next.seed, next.round, next.mode, next.plane, next.lineup);
-      next.opponentLabel = next.opponent.boss ? 'Boss' : 'AI board';
+      next.opponent = roundOpponent(next);
+      next.opponentLabel = opponentLabelFor(next.opponent);
     }
     openEvolution(next);
     return next;
@@ -287,8 +289,8 @@ function restoreReplay(save) {
 // exist: it shows off the board and can't be fought. Swap in this round's AI board.
 function fitOpponent(storage, save) {
   if (save.phase === 'resolve' || !Array.isArray(save.opponent?.units) || fitsField(save.opponent)) return save;
-  const next = { ...save, opponent: buildOpponent(save.seed, save.round, save.mode, save.plane, save.lineup), match: { source: 'ai', id: null, seed: null } };
-  next.opponentLabel = next.opponent.boss ? 'Boss' : 'AI board';
+  const next = { ...save, opponent: roundOpponent(save), match: { source: 'ai', id: null, seed: null } };
+  next.opponentLabel = opponentLabelFor(next.opponent);
   return validSave(next) ? commit(storage, next) : save;
 }
 
