@@ -7,8 +7,8 @@
 // ratio again for phones that are still slow.
 export const LITE_STEPS = [
   null,
-  { shadows: false, outlines: false, cap: 1.25, budget: 900000, phone: 650000, idleFps: 24 },
-  { shadows: false, outlines: false, cap: 1, budget: 700000, phone: 430000, idleFps: 20 },
+  { shadows: false, outlines: false, cap: 1, budget: 570000, phone: 410000, idleFps: 24 },
+  { shadows: false, outlines: false, cap: .85, budget: 380000, phone: 250000, idleFps: 20 },
 ];
 export const MAX_LITE = LITE_STEPS.length - 1;
 

@@ -42,6 +42,7 @@
   <link rel="modulepreload" href="./arena/facets.mjs">
   <link rel="modulepreload" href="./arena/paint.mjs">
   <link rel="modulepreload" href="./arena/board-badge.mjs">
+  <link rel="modulepreload" href="./arena/choreography.mjs">
   <link rel="modulepreload" href="./arena/batch.mjs">
 </head>
 <body class="screen-game">
@@ -56,10 +57,10 @@
 
     <header class="hud" aria-label="Run status">
       <button type="button" id="open-home" class="hud-button" aria-label="Menu"><span aria-hidden="true">☰</span></button>
-      <div class="hud-round">
+      <button type="button" class="hud-round" title="Expedition route and boss preview">
         <span id="hud-round">Round 1</span>
         <span id="round-pips" class="round-pips" aria-hidden="true"></span>
-      </div>
+      </button>
       <span id="hud-life" class="hud-stat life">40 life</span>
       <span class="hud-stat mana flask-box" id="mana-box"><canvas id="mana-flask" aria-hidden="true"></canvas><span id="hud-mana">0 mana</span></span>
       <span id="hud-level" class="hud-stat level">Level 2</span>

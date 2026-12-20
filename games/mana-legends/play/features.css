@@ -240,3 +240,50 @@ body.no-motion .plane-reveal { animation: none; }
   .shop-tools .tool .wide { margin-right: 3px; }
   .cache-text.wide { display: block; }
 }
+
+/* The existing round meter doubles as a route map. */
+button.hud-round { pointer-events: auto; min-height: 40px; min-width: 44px; cursor: pointer; }
+.boss-scout { border: 1px solid #cda75b66; border-radius: 15px; padding: 14px; background: #281e31; margin-bottom: 12px; }
+.boss-scout h3, .boss-scout b, .route-steps [aria-current] { color: var(--gold); }
+.boss-scout summary { padding: 12px 0; cursor: pointer; }
+.route-steps { padding-left: 26px; }
+.route-steps li { padding: 7px 0; border-bottom: 1px solid #ffffff17; }
+.route-steps small { float: right; }
+
+.replay-link { min-height: 38px; display: inline-flex; align-items: center; gap: 6px; }
+.replay-life { display: block; color: #f0ede3; font-size: 11px; }
+.review-invite { margin: 6px 0; padding: 2px 10px; border: 1px solid #b99b5344; border-radius: 10px; }
+.review-invite summary { cursor: pointer; color: var(--gold); padding: 12px 0; }
+.review-invite textarea { background: #101722; border: 1px solid #ffffff40; color: #effaff; border-radius: 6px; padding: 8px; }
+
+/* Once the first Cache opens, keep both racks, the round and the plane
+   targets in separate rows above the units. Free the corners for placement. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .side .rack {
+    position: fixed; flex-direction: row; width: max-content; max-width: none;
+    padding: 2px; gap: 1px; border-radius: 13px;
+  }
+  .side-a .rack { top: calc(var(--hud-h) + 5px); left: 4px; }
+  .side-b .rack { top: calc(var(--hud-h) + 49px); right: 4px; background: #381b2b; }
+  .side .rack .rack-chip { width: 33px; height: 33px; min-height: 33px; padding: 0; border-radius: 10px; }
+  .side .rack-chip.cache .rack-text { display: none; }
+  body:has(.rack) .side-b .bond-open { right: 111px; top: calc(var(--hud-h) + 48px); }
+  body:has(.rack) .hud #hud-feats {
+    top: calc(var(--hud-h) + 54px); right: auto; left: 6px; flex-direction: row; gap: 3px;
+  }
+  body:has(.rack) .hud #hud-mode { top: calc(var(--hud-h) + 34px); left: 50%; transform: translateX(-50%); right: auto; }
+  .toast { width: max-content; max-width: calc(100vw - 24px); font-size: 13px; }
+}
+@media (orientation: portrait) and (max-width: 357px) {
+  .hud .plane-chip:not(.lineup-chip) b { display: none; }
+  .hud .plane-chip { min-width: 32px; justify-content: center; }
+  .hud .streak-chip { padding-inline: 5px; }
+}
+
+.spell-banner .spell-glyph { width: 36px; height: 36px; flex: none; color: var(--gold); }
+.spell-banner.side-B .spell-glyph { color: #ffa291; }
+@media (max-width: 600px) {
+  .spell-banner { width: max-content; max-width: 80vw; padding: 7px 12px; gap: 8px; }
+  .spell-banner img, .spell-banner .spell-glyph { width: 32px; height: 32px; }
+  .spell-banner b { font-size: 16px; }
+}

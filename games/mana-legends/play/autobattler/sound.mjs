@@ -22,7 +22,9 @@ const cues = {
   'hit-big': { noise: .12, band: 'lowpass', cutoff: 1400, noiseLevel: .09, notes: [220], wave: 'sawtooth', len: .14, level: .035, slide: .45, vary: .05, thump: { from: 120, to: 45, len: .2, level: .11 }, min: 90 },
   shot: { notes: [880, 660], wave: 'sine', len: .09, level: .025, gap: .03, vary: .06, min: 45 },
   ability: { notes: [880, 1174], wave: 'sine', len: .16, level: .04, min: 60 },
-  spell: { notes: [392, 523, 659, 784, 1047], wave: 'sawtooth', len: .3, level: .035, gap: .04, noise: .3, band: 'bandpass', cutoff: 600, sweep: 2400, noiseLevel: .025 },
+  critical: { notes: [659, 1320], wave: 'triangle', gap: .026, len: .13, level: .044, thump: { from: 180, to: 53, len: .19, level: .08 }, min: 100 },
+  summon: { notes: [369, 554], wave: 'sine', gap: .07, len: .21, level: .03, slide: 1.25, min: 120 },
+  spell: { min: 120, notes: [392, 523, 659, 784, 1047], wave: 'sawtooth', len: .3, level: .035, gap: .04, noise: .3, band: 'bandpass', cutoff: 600, sweep: 2400, noiseLevel: .025 },
   death: { notes: [196, 147, 110], wave: 'triangle', len: .18, level: .045, noise: .14, band: 'highpass', cutoff: 2600, noiseLevel: .05, shimmer: [1760, 2349], vary: .04, min: 70 },
   heal: { notes: [523, 659, 880], wave: 'sine', len: .2, level: .035, min: 80 },
   shield: { notes: [740, 988], wave: 'sine', len: .2, level: .03, min: 80 },
@@ -77,6 +79,27 @@ export function makeSound() {
   let track = null, nextBar = 0, bar = 0, timer = 0;
   let wanted = null;
   const lastPlayed = {};
+  // Track the scheduled notes as well as those already audible. Do not let
+  // stale bars play after a tab resumes or a new expedition starts.
+  const voices = new Map();
+  function watch(source, gain, bus, filter = null) {
+    const release = () => {
+      source.onended = null;
+      source.disconnect();
+      filter?.disconnect();
+      gain.disconnect();
+      voices.delete(source);
+    };
+    voices.set(source, { bus, release });
+    source.onended = release;
+  }
+  function silence(bus) {
+    for (const [source, voice] of voices) {
+      if (voice.bus !== bus) continue;
+      source.stop();
+      voice.release();
+    }
+  }
   function init() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return null;
@@ -103,6 +126,7 @@ export function makeSound() {
     gain.gain.exponentialRampToValueAtTime(.0001, at + duration);
     osc.connect(gain);
     gain.connect(bus);
+    watch(osc, gain, bus);
     osc.start(at);
     osc.stop(at + duration + .05);
   }
@@ -130,11 +154,12 @@ export function makeSound() {
     gain.gain.setValueAtTime(level, at);
     gain.gain.exponentialRampToValueAtTime(.0001, at + length);
     source.connect(filter); filter.connect(gain); gain.connect(sfxBus);
+    watch(source, gain, sfxBus, filter);
     source.start(at, Math.random() * (1 - length), length + .02);
   }
   // Schedules a bar or two ahead so the loop never stutters.
   function schedule() {
-    if (!track || !context || context.state !== 'running') return;
+    if (!track || !musicVolume || !context || context.state !== 'running') return;
     const def = TRACKS[track];
     const beat = 60 / def.bpm;
     while (nextBar < context.currentTime + 1.2) {
@@ -175,11 +200,13 @@ export function makeSound() {
     gain.gain.setValueAtTime(.0001, context.currentTime);
     gain.gain.setTargetAtTime(def.level, context.currentTime, .8);
     source.connect(filter); filter.connect(gain); gain.connect(musicBus);
+    source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
     source.start();
     air = { source, gain };
   }
   function startTrack(name) {
     if (track === name) return;
+    silence(musicBus);
     track = name;
     bar = 0;
     clearInterval(timer);
@@ -193,9 +220,14 @@ export function makeSound() {
   }
   return {
     setEnabled(value) {
+      if (enabled === (value === true)) return;
       enabled = value === true;
       if (enabled) { init(); const name = wanted; track = null; startTrack(name); }
-      else { clearInterval(timer); timer = 0; track = null; if (context) { stopAir(); context.suspend?.().catch(() => {}); } }
+      else {
+        startTrack(null);
+        silence(sfxBus);
+        context?.suspend?.().catch(() => {});
+      }
     },
     setVolume(value) {
       sfxVolume = Math.min(1, Math.max(0, Number(value) || 0));
@@ -204,6 +236,7 @@ export function makeSound() {
     setMusicVolume(value) {
       musicVolume = Math.min(1, Math.max(0, Number(value) || 0));
       if (musicBus) musicBus.gain.value = musicVolume;
+      if (!musicVolume) silence(musicBus);
     },
     music(name) {
       wanted = TRACKS[name] ? name : null;
@@ -214,7 +247,7 @@ export function makeSound() {
     // options.pitch multiplies every note (1 = as written), for rising runs.
     play(key, options) {
       const cue = cues[key];
-      if (!enabled || !cue || !init() || context.state !== 'running') return;
+      if (!enabled || !sfxVolume || !cue || !init() || context.state !== 'running') return;
       // Don't stack the same cue (a busy fight plays many hits a second).
       const stamp = context.currentTime * 1000;
       if (stamp - (lastPlayed[key] ?? -1e9) < (cue.min ?? 30)) return;

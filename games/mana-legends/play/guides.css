@@ -241,3 +241,30 @@ details.leaders[open] summary::before { content: '▾ '; }
 .shop-rates td, .shop-rates th { padding: 5px 0; }
 .shop-rates tr.current { color: #7affc8; background: #67e4cb19; }
 .shop-rates .note { padding-bottom: 12px; }
+
+/* Local creature mastery in Collection. Badges are purely cosmetic. */
+.locker-creatures .creature-record {
+  --medal: #baceeb;
+  background: #081731;
+  border-radius: 8px;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.creature-record[data-medal="Bronze"] { --medal: #ffb579; }
+.creature-record[data-medal="Silver"] { --medal: #d8e9ff; }
+.creature-record[data-medal="Gold"] { --medal: #ffdc74; }
+.creature-record summary {
+  cursor: pointer;
+  color: var(--medal);
+  min-height: 44px;
+  padding: 13px 7px;
+  border-radius: 8px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--medal) 15%, transparent), transparent);
+}
+.creature-record summary:focus-visible { outline: 2px solid var(--medal); }
+.creature-record dl, .creature-record p { margin: 0; padding: 6px 8px; }
+.creature-record dl > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+.creature-record dd { margin: 0; color: white; }
+.creature-record strong { display: block; padding: 5px 8px 0; border-top: 1px solid #ffffff25; color: var(--medal); }
+.creature-record p { color: #bbd5ff; }

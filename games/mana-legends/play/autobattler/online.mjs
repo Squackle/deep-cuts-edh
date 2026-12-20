@@ -2,7 +2,7 @@ import { validEvolutions } from './evolutions.mjs';
 import { boardSkin } from './boards.mjs';
 import { isCommander } from './commanders.mjs';
 import { ECONOMY, RULES_VERSION, capFor, cardById } from './roster.mjs';
-import { fitsField, simulate } from './simulate.mjs';
+import { simulate } from './simulate.mjs';
 import { teamTraits } from './traits.mjs';
 import { artifactAllowance, isEquipment, isRelic } from './artifacts.mjs';
 import { isPlane } from './planes.mjs';
@@ -109,15 +109,20 @@ export function validateBoard(input) {
 }
 
 export function pickOpponent(rows, playerId, round, level, rng = Math.random) {
-  // Only boards with a commander: the client shows both commanders and their
-  // spells, and a board recorded without one (older clients) left the enemy dais empty.
-  // Boards recorded on an older, larger field are skipped: their creatures stand on rows the field no longer has.
-  const eligible = rows.filter(row => (!row.board?.rulesVersion || row.board.rulesVersion === RULES_VERSION) && isCommander(row.board?.commander) && fitsField(row.board)
-    && row.playerId !== playerId && row.round === round && Math.abs(row.level - level) <= 1);
-  if (!eligible.length) return null;
-  eligible.sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level) || b.createdAt - a.createdAt);
-  const nearest = Math.abs(eligible[0].level - level);
-  const pool = eligible.filter(row => Math.abs(row.level - level) === nearest).slice(0, 15);
+  // A snapshot is selectable once per opponent. Repeated uploads cannot
+  // buy more chances in the draw. Prefer the nearest level, then freshness.
+  const candidates = rows.filter(row => row.playerId !== playerId && row.round === round &&
+    Math.abs(row.level - level) <= 1 && row.board?.rulesVersion === RULES_VERSION &&
+    row.board.round === round && row.board.level === row.level && isCommander(row.board.commander));
+  candidates.sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level) || b.createdAt - a.createdAt);
+  const seen = new Set(), pool = [];
+  for (const row of candidates) {
+    if (pool.length === 15 || (pool.length && Math.abs(row.level - level) > Math.abs(pool[0].level - level))) break;
+    if (seen.has(row.playerId) || !validateBoard(row.board).ok) continue;
+    seen.add(row.playerId);
+    pool.push(row);
+  }
+  if (!pool.length) return null;
   return pool[Math.floor(rng() * pool.length)] || null;
 }
 
