@@ -122,7 +122,7 @@ test('Classic is playable on the main route: map, stages, mana, stack controls a
     assert.ok(stars>=1,'won scenario saves stars locally');
     await page.reload({waitUntil:'domcontentloaded'});
     await inner.locator('#scenarioSelect option').nth(249).waitFor({state:'attached'});
-    assert.match(await inner.locator('#completed').innerText(),/[1-9]\d* \/ 250 SOLVED/,'progress survives reload');
+    assert.match(await inner.locator('#completed').innerText(),/[1-9]\d* \/ 250/,'progress survives reload');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'outer page has no horizontal overflow at '+width);
     assert.equal(errors.length,0,'no uncaught runtime errors: '+errors.join(', '));
    }finally{await context.close()}

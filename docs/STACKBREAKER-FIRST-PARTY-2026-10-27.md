@@ -8,6 +8,8 @@ Game UI source: `Squackle/deep-cuts-game-lab-` main commit `2125388d2f69170e15cb
 
 Main-site playable snapshot: `games/stackbreaker-play/index.html` (standalone HTML with bundled engine, scenarios, styles and visuals). Changes from Lab snapshot: remove Lab-only presence assets, use site favicon/noindex, enforce exact same-origin event messaging, adjust document title. No gameplay-engine or daily-manifest logic changes.
 
+Presentation update (Dec 18 2026): plain sentence-case wording from Lab main `ad177ee71309e8f4691784aea52a48b0753313b5` (#470) applied to the visible text of `games/stackbreaker-play/index.html`. Engine, scenarios, daily manifest and the ranked bridge are unchanged.
+
 Main-site shell continues at `/games/stackbreaker`; its same-origin iframe references `/games/stackbreaker-play/?daily=1&siteRanked=1`. Embedded subdocument is noindex and receives *only* same-origin framing permission. The universal anti-framing response headers remain for other routes. The classic unrestricted campaign remains at Game Lab; linking to it is not a runtime dependency for Daily.
 
 **Ranking authority is unchanged:** `functions/api/stackbreaker.js`, D1, `src/stackbreaker-verify/**` and `db/**` were not modified. The server remains pinned to older verified source SHA `9533987e5ec28cdbbbf07175a6cda5813b580d16`; the parent only relays moves and server-owned replay states. This new UI snapshot must **not** alter those pinned rules, accept client-declared wins, grant local scores, or migrate existing attempts.

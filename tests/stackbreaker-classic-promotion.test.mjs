@@ -20,7 +20,7 @@ test('Classic includes the playable 250-stage campaign, no Game Lab link depende
  assert.ok(game.length>400000,'full original compiled engine and campaign expected');
  for(const id of ['scenarioSelect','mapButton','worldMap','restartButton','undoButton','passButton','lands','hand','stackDrop','battlefield','playPrompt','galaxyTabs','worldTabs'])assert.ok(game.includes('id="'+id+'"'),id);
  for(const term of ['generateStages([...coreScenarios,...campaignExpansion])','const scenarios=[...coreScenarios,...campaignExpansion,...extraStages]','dc-stackbreaker-progress-v3','dc-stackbreaker-last-level','localStorage.setItem(progressKey','data-choose-target','applyLand','applyPass','changeCase'])assert.ok(game.includes(term),term);
- assert.ok(game.includes('250 SOLVED'));
+ assert.ok(game.includes('<b id="completed">0 / 250</b>'));
  assert.ok(game.includes('name="robots" content="noindex,follow"'));
  assert.ok(!game.includes('href="/lab/')&&!game.includes('src="/lab/'));
  assert.ok(!game.includes('href="./final-turn/"'));
