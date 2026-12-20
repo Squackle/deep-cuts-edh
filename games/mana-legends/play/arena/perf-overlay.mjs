@@ -12,9 +12,10 @@ export function formatStats(s, extra = {}) {
   if (!s) return '3D arena off (flat board)';
   const lines = [
     `FPS ${round(s.fps, 0)}  frame p50 ${round(s.p50ms)} p95 ${round(s.p95ms)} p99 ${round(s.p99ms)} ms`,
+    `simulate ${round(s.simulationMs, 2)} ms`,
     `update ${round(s.updateMs, 2)} ms (p95 ${round(s.updateP95, 2)})  render ${round(s.renderMs, 2)} ms (p95 ${round(s.renderP95, 2)})`,
     `draws ${s.calls}  triangles ${Math.round((s.triangles || 0) / 100) / 10}k  programs ${s.programs}`,
-    `actors ${s.actors}  particles ${s.particles}  effects ${s.effects}  floaters ${s.floaters}  objects ${s.objects}`,
+    `actors ${s.actors} (${s.visibleActors ?? s.actors} visible)  particles ${s.particles}  effects ${s.effects}  floaters ${s.floaters}  objects ${s.objects}`,
     `geometries ${s.geometries}  textures ${s.textures}  pixel ratio ${round(s.pixelRatio, 2)}`,
     `graphics ${s.quality}${s.lite ? ' (auto step ' + s.lite + ')' : ''}${s.fighting ? '  fighting' : ''}${extra.batch === false ? '  batching off' : ''}`,
   ];

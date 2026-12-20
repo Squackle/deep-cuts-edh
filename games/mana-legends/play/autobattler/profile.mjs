@@ -4,7 +4,9 @@
 // looks only. Rewards are earned by playing; nothing is for sale.
 import { BOARD_SKINS, boardSkin } from './boards.mjs';
 import { COMMANDERS, isCommander } from './commanders.mjs';
-import { ECONOMY, cardById } from './roster.mjs';
+import { ECONOMY, TRAIT_TABLE } from './roster.mjs';
+import { creatureTitles, recordBattle, recordMerges, validRecords } from './mastery.mjs';
+import { teamTraits } from './traits.mjs';
 import { mixSeed, mulberry32 } from './rng.mjs';
 
 export const PROFILE_KEY = 'mana-legends-profile';
@@ -114,6 +116,7 @@ export function freshProfile(seed = 1) {
     xp: 0,
     shards: 0,
     mastery: Object.fromEntries(COMMANDERS.map(commander => [commander.id, 0])),
+    creatures: {},
     wonWith: [],
     achievements: {},
     stats: { runs: 0, victories: 0, fights: 0, wins: 0, bestRecord: 0 },
@@ -129,6 +132,10 @@ export function freshProfile(seed = 1) {
 export function validProfile(profile) {
   if (!plain(profile) || profile.version !== PROFILE_VERSION) return false;
   if (!integer(profile.xp, 0, 1e8) || !integer(profile.shards, 0, 1e7)) return false;
+  // The two creature mastery fields are additive for existing v2 profiles.
+  if (profile.creatures !== undefined && !validRecords(profile.creatures)) return false;
+  const merge = profile.lastMerge;
+  if (merge !== undefined && (!plain(merge) || typeof merge.runId !== 'string' || !integer(merge.nextId, 1, Number.MAX_SAFE_INTEGER))) return false;
   if (!plain(profile.mastery)) return false;
   for (const [id, xp] of Object.entries(profile.mastery)) if (!isCommander(id) || !integer(xp, 0, 1e7)) return false;
   if (!Array.isArray(profile.wonWith) || profile.wonWith.some(id => !isCommander(id))) return false;
@@ -223,13 +230,15 @@ function own(profile, id, fresh) {
 // Opens every commander whose own unlock has been earned. Returns the ids that
 // opened just now; they wait in heroes.fresh until the app has revealed them.
 export function grantUnlocks(previous) {
+  const opened = Object.keys(COMMANDER_UNLOCKS).filter(id => {
+    if (commanderOwned(previous, id)) return false;
+    const progress = unlockProgress(previous, id);
+    return progress.have >= progress.need;
+  });
+  if (!opened.length) return { profile: previous, opened };
   const profile = structuredClone(previous);
-  const opened = [];
-  for (const id of Object.keys(COMMANDER_UNLOCKS)) {
-    const progress = unlockProgress(profile, id);
-    if (progress.have >= progress.need && own(profile, id, true)) opened.push(id);
-  }
-  return opened.length ? { profile, opened } : { profile: previous, opened };
+  for (const id of opened) own(profile, id, true);
+  return { profile, opened };
 }
 export function markRevealed(previous, id) {
   if (!previous.heroes.fresh.includes(id)) return previous;
@@ -238,7 +247,7 @@ export function markRevealed(previous, id) {
 
 // ----- rewards -----
 function unlock(profile, id, gained, at) {
-  if (profile.achievements[id]) return;
+  if (Object.hasOwn(profile.achievements, id)) return;
   profile.achievements[id] = at;
   const entry = ACHIEVEMENTS.find(item => item.id === id);
   profile.shards += entry.shards;
@@ -251,27 +260,33 @@ function remember(list, id) {
 }
 
 // After any change to a run: board and bench milestones.
-export function noteRun(previous, run, at = 0) {
-  const profile = structuredClone(previous);
+export function noteRun(previous, run, at = 0, merges = []) {
+  if (run.mode === 'practice') return { profile: previous, gained: [] };
+  // Placement is frequent. Copy only the small achievement map unless the
+  // shop delivered new merge receipts, and skip storage entirely on no-ops.
+  const profile = merges.length ? structuredClone(previous) : { ...previous, achievements: { ...previous.achievements } };
+  const merged = recordMerges(profile, run, merges);
   const gained = [];
   const owned = [...run.bench, ...run.board];
   if (owned.some(unit => unit.star >= 2)) unlock(profile, 'two-star', gained, at);
   if (owned.some(unit => unit.star >= 3)) unlock(profile, 'three-star', gained, at);
   if (run.board.length >= 5) unlock(profile, 'full-board', gained, at);
   if (run.phase === 'shop' && run.mana >= 30) unlock(profile, 'banker', gained, at);
-  const counts = {};
-  for (const unit of run.board) for (const color of cardById(unit.cardId).colors) counts[color] = (counts[color] || 0) + 1;
-  if (Object.values(counts).some(count => count >= 6)) unlock(profile, 'color-max', gained, at);
-  return { profile, gained };
+  if (!Object.hasOwn(previous.achievements, 'color-max') &&
+      teamTraits(run.board, run.commander).some(trait => trait.tier === TRAIT_TABLE[trait.color].thresholds.length)) {
+    unlock(profile, 'color-max', gained, at);
+  }
+  return { profile: merged || gained.length ? profile : previous, gained };
 }
 
 // After a fight. Counted once per run and round, so a reload cannot repeat it.
 export function noteFight(previous, run, at = 0) {
   const result = run.lastResult;
   const tag = run.runId + ':' + run.round;
-  if (!result || previous.noted.includes(tag)) return { profile: previous, gained: [], xp: 0, mastery: 0, opened: [] };
+  if (run.mode === 'practice' || !result || previous.noted.includes(tag)) return { profile: previous, gained: [], xp: 0, mastery: 0, opened: [] };
   const profile = structuredClone(previous);
   remember(profile.noted, tag);
+  recordBattle(profile, result);
   const gained = [];
   const won = result.winner === 'A';
   profile.stats.fights += 1;
@@ -295,7 +310,7 @@ export function noteFight(previous, run, at = 0) {
 // When a run ends (victory or defeat): shards for how far it went. Paid once
 // per run id.
 export function settleRun(previous, run, at = 0) {
-  if (run.phase !== 'victory' && run.phase !== 'defeat') return { profile: previous, gained: [], shards: 0, xp: 0, opened: [] };
+  if (run.mode === 'practice' || (run.phase !== 'victory' && run.phase !== 'defeat')) return { profile: previous, gained: [], shards: 0, xp: 0, opened: [] };
   if (previous.settled.includes(run.runId)) return { profile: previous, gained: [], shards: 0, xp: 0, opened: [], repeat: true };
   const profile = structuredClone(previous);
   remember(profile.settled, run.runId);
@@ -379,7 +394,7 @@ export function equip(previous, patch) {
 
 export function titlesFromMastery(profile) {
   return COMMANDERS.filter(commander => masteryLevel(profile.mastery[commander.id] || 0).level >= 3)
-    .map(commander => ({ id: 'mastery:' + commander.id, name: 'Title: ' + commander.name.split(',')[0] + ' adept' }));
+    .map(commander => ({ id: 'mastery:' + commander.id, name: 'Title: ' + commander.name.split(',')[0] + ' adept' })).concat(creatureTitles(profile));
 }
 
 export function titleName(profile) {

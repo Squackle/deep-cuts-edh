@@ -5,6 +5,7 @@
 // instead of modeled. Each card has its own recipe (arena/recipes.mjs); a model
 // is built once per card and star level, cached, and shared by every copy.
 import * as THREE from '../vendor/three.mjs';
+import { choreograph } from './choreography.mjs';
 import { figureRecipe } from './recipes.mjs';
 import { fieldAt, placePart, surfaceZ } from './sculpt.mjs';
 import { thopter, poseThopter } from './thopter.mjs';
@@ -1508,7 +1509,9 @@ export function instantiate(blueprint, { shadows = true, team = '#fff4e0' } = {}
       mesh.bind(mesh.matrixWorld);
     }
   }
-  return { root: bones.root, bones, material, materials, glowMaterial, skeletons, spec: blueprint.spec, dims: blueprint.dims, ghost };
+  const action = { attack: 1, hit: 0, cast: 0, cheer: 0, walking: 0, phase: 0 };
+  const curve = { wind: 0, strike: 0, impact: 0 };
+  return { root: bones.root, action, curve, bones, material, materials, glowMaterial, skeletons, spec: blueprint.spec, dims: blueprint.dims, ghost };
 }
 
 export function setRigOpacity(rig, value) {
@@ -1533,12 +1536,16 @@ const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 const outBack = t => { const s = 1.7; t -= 1; return t * t * ((s + 1) * t + s) + 1; };
 function set(bone, x = 0, y = 0, z = 0) { if (bone) bone.rotation.set(x, y, z); }
 // Attack phases: anticipation, a fast strike, then recovery.
-export function attackCurve(p) {
-  if (p >= 1 || p < 0) return { wind: 0, strike: 0, impact: 0 };
+export function attackCurve(p, curve = {}) {
+  if (p >= 1 || p < 0) {
+    curve.wind = curve.strike = curve.impact = 0;
+    return curve;
+  }
   const wind = p < .42 ? ease(p / .42) : p < .55 ? 1 - ease((p - .42) / .13) : 0;
   const strike = p < .42 ? 0 : p < .55 ? outBack(Math.min(1, (p - .42) / .13)) : 1 - ease((p - .55) / .45);
   const impact = p > .5 && p < .7 ? 1 - Math.abs(p - .6) / .1 : 0;
-  return { wind, strike, impact };
+  curve.wind = wind; curve.strike = strike; curve.impact = impact;
+  return curve;
 }
 
 const GAITS = {
@@ -1548,13 +1555,41 @@ const GAITS = {
   slither: { f: 8, amp: .4, bounce: 0 },
 };
 
+const WING_POSES = [['wingL', -1, 1], ['wingR', 1, 1], ['wingL2', -1, .7], ['wingR2', 1, .7]];
+const ARM_POSES = {
+  rest: [-.3, -1.6, .2],
+  swing: [-.3, -2.7, .35],
+  chop: [-.3, -2.7, .45],
+  slam: [-.3, -2.9, .5],
+  thrust: [-1.25, -.9, -1.55],
+  stab: [-.6, -.3, -1.4],
+  claw: [-.4, -2.2, .2],
+  cast: [-.35, -1.0, -1.5],
+  sting: [-.3, -1.2, -.6]
+};
+
+// Each arena actor owns its action state. A reduced-motion viewer still sees
+// targeting, spell colors and health changes with a steady neutral silhouette.
+export function poseActor(actor, t, hit, cast, cheer, motion) {
+  const action = actor.rig.action;
+  action.phase = actor.phase;
+  action.attack = motion ? actor.attack : 1;
+  action.hit = motion ? hit : 0;
+  action.cast = motion ? cast : 0;
+  action.walking = motion ? actor.walking : 0;
+  action.cheer = motion && !actor.commander ? cheer : 0;
+  pose(actor.rig, action, motion ? t : 0);
+  if (motion) choreograph(actor, t, cast, cheer);
+}
+
 // Pose a rig for one frame. a = { attack (0..1, 1 = idle), hit, cast, walking, phase, cheer, look, lift }.
 export function pose(rig, a, t) {
   const B = rig.bones, S = rig.spec;
   const gait = GAITS[S.gait] || GAITS.march;
   const phase = t * 2 + a.phase;
   const breath = Math.sin(phase);
-  const { wind, strike, impact } = attackCurve(a.attack);
+  const curve = attackCurve(a.attack, rig.curve);
+  const { wind, strike, impact } = curve;
   const walk = a.walking, cast = a.cast, hit = a.hit, cheer = a.cheer || 0;
   const step = Math.sin(t * gait.f + a.phase);
   const flying = S.flying;
@@ -1585,8 +1620,7 @@ export function pose(rig, a, t) {
   if (headBone && !B.neck0) headBone.rotation.set(-hit * .25 + Math.sin(phase * .7) * .04 - cheer * .3, Math.sin(phase * .27) * .22 * (1 - wind) + (a.look || 0), Math.sin(phase * .19) * .05);
   // Arms.
   if (B.armR) {
-    const swingArm = { swing: [-.3, -2.7, .35], chop: [-.3, -2.7, .45], slam: [-.3, -2.9, .5], thrust: [-1.25, -.9, -1.55], stab: [-.6, -.3, -1.4], claw: [-.4, -2.2, .2], cast: [-.35, -1.0, -1.5], sting: [-.3, -1.2, -.6] }[kind] || [-.3, -1.6, .2];
-    const [rest, up, down] = swingArm;
+    const [rest, up, down] = ARM_POSES[kind] || ARM_POSES.rest;
     let r = rest + (up - rest) * wind + (down - rest) * strike * (1 - wind);
     let l = -.25;
     if (kind === 'cast') { r = rest - cast * 1.1 + (up - rest) * wind + (down - rest) * strike; l = -.3 - cast * 1.2 - wind * .8 - strike * .9; }
@@ -1627,7 +1661,7 @@ export function pose(rig, a, t) {
       spark.rotation.x = -spark.parent.rotation.x - B.torso.rotation.x;
     }
   }
-  if (B.ember) posePyromancer(B, t, breath, { wind, strike }, a);
+  if (B.ember) posePyromancer(B, t, breath, curve, a);
   // Heads on necks and beasts: bite, gore, breath.
   if (B.neck0) {
     const rear = kind === 'breath' ? wind * .6 + cast * .3 : wind * .35;
@@ -1643,7 +1677,7 @@ export function pose(rig, a, t) {
   // Wings.
   const flapRate = S.plan === 'bird' || S.plan === 'fish' ? 9 : 4.5;
   const flap = flying ? Math.sin(t * flapRate + a.phase) * .55 + wind * .3 : Math.sin(phase) * .06 - .3;
-  for (const [name, side, scale] of [['wingL', -1, 1], ['wingR', 1, 1], ['wingL2', -1, .7], ['wingR2', 1, .7]]) {
+  for (const [name, side, scale] of WING_POSES) {
     if (B[name]) set(B[name], 0, side * (S.plan === 'biped' ? .85 : .45) * (flying ? 1 : 1.4), side * (flap * scale + .1));
   }
   if (B.cape) set(B.cape, .12 + walk * .25 + Math.sin(phase * 1.3) * .04 + hit * .2, 0, 0);

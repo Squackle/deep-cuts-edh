@@ -549,7 +549,7 @@ export function buy(previous, index) {
   const ledger = ensureLedger(state);
   ledger.buys[card.id] = (ledger.buys[card.id] || 0) + 1;
   noteStars(state);
-  return ok(state, mergeNotice(merges));
+  return { ...ok(state, mergeNotice(merges)), merges };
 }
 
 // What a reroll and a Level up cost on this run's plane.
@@ -764,7 +764,7 @@ export function chooseCommander(previous, id) {
   return ok(state);
 }
 
-export function fight(previous) {
+export function fight(previous, onSimulation) {
   if (!previous.board.length) return fail(previous, 'Place at least one creature.');
   if (previous.cache) return fail(previous, 'Choose an artifact from the Cache first.');
   if (previous.evolution) return fail(previous, 'Choose how your commander evolves first.');
@@ -774,7 +774,9 @@ export function fight(previous) {
   const combatSeed = state.match?.source === 'player' && Number.isInteger(state.match.seed)
     ? (state.match.seed >>> 0) || 1
     : mixSeed(state.seed, 400000 + state.round);
+  const start = onSimulation ? performance.now() : 0;
   const result = simulate(boardA, boardB, combatSeed);
+  if (onSimulation) onSimulation(performance.now() - start);
   state.lastResult = result;
   state.opponent = boardB;
   state.career.bestRound = Math.max(state.career.bestRound || 0, state.round);
@@ -844,6 +846,8 @@ export function nextRound(previous) {
 
 export function applyOpponent(previous, offer) {
   if (!offer?.opponent?.units?.length || typeof offer.matchId !== 'string' || !Number.isInteger(offer.seed)) return previous;
+  if (offer.opponent.rulesVersion !== RULES_VERSION || offer.opponent.round !== previous.round ||
+      !Number.isInteger(offer.opponent.level) || Math.abs(offer.opponent.level - previous.level) > 1) return previous;
   // A recorded board without a commander would leave the enemy dais empty: keep the AI opponent.
   if (!isCommander(offer.opponent.commander)) return previous;
   // A board recorded on an older, larger field would crash the fight: keep the AI opponent.

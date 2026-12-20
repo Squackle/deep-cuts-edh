@@ -18,11 +18,18 @@
     background: linear-gradient(#071226, #0b1c38); border-bottom: 2px solid #f0c46a66; box-shadow: 0 4px 12px #0008;
   }
   .hud-button { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; align-self: center; flex: none; }
-  #open-home { order: 0; }
-  #open-settings { order: 9; margin-left: auto; }
-  #toggle-sound { order: 9; margin-left: auto; }
-  #toggle-fullscreen { order: 9; margin-left: 0; }
-  #toggle-sound ~ #open-settings { margin-left: 0; }
+  /* Reserve a column on each side so every control clears the two commander cards. */
+  .hud .hud-button {
+    position: fixed; margin: 0; width: 36px; height: calc((var(--hud-base) - 10px) / 2);
+    top: max(4px, env(safe-area-inset-top)); padding: 0;
+  }
+  #open-home, #toggle-fullscreen { left: 3px; }
+  #open-settings, #toggle-sound { right: 3px; }
+  #toggle-fullscreen, #toggle-sound {
+    top: calc(max(4px, env(safe-area-inset-top)) + var(--hud-base) / 2 - 3px);
+  }
+  .hud:has(#toggle-fullscreen[hidden]) #open-home { height: calc(var(--hud-base) - 8px); }
+  .hud #hud-round { font-size: clamp(12px, 3.65vw, 18px); }
   /* The round and the phase hang under the strip, top right of the field. */
   .hud-round {
     position: fixed; top: calc(var(--hud-h) + 6px); right: 8px; align-items: flex-end; gap: 2px; padding: 0;
@@ -304,4 +311,87 @@
   .bench-row .bench-count { grid-column: 1 / -1; text-align: center; }
   .bench-row .bench-slot { width: 32px; height: 32px; }
   .bench-row .deploy { height: 28px; }
+}
+
+/* Keep the control strip below the notch. Only the empty inset grows. */
+@media (orientation: portrait) and (max-width: 600px) {
+  :root {
+    --hud-base: 74px;
+    --hud-h: calc(var(--hud-base) + max(0px, env(safe-area-inset-top, 0px) - 4px));
+    --fight-w: clamp(84px, 28vw, 112px);
+    --mana-w: clamp(48px, 16vw, 62px);
+  }
+  .side .commander-chip { height: calc(var(--hud-base) - 10px); }
+  .side-b .bond-open { top: calc(var(--hud-h) + 50px); }
+  .hud #hud-feats { top: calc(var(--hud-h) + 94px); }
+  .hud .plane-chip { min-height: 29px; font-size: 11px; }
+  .hud #hud-mode { right: 50px; top: calc(var(--hud-h) + 62px); }
+  .shop-row { grid-template-columns: minmax(0, 1fr) var(--mana-w) var(--fight-w); }
+  .hud #mana-box { width: var(--mana-w); right: calc(18px + var(--fight-w)); }
+  .shop-tools .level-up > span:first-child { flex-wrap: wrap; justify-content: center; gap: 0 3px; }
+  .shop-tools .tool { padding-inline: 1px; }
+  .offer .cell-name { text-wrap: balance; }
+  .offer-about { width: 30px; height: 30px; top: calc(61% - 30px); font-size: 14px; }
+  .offer .offer-colors { gap: 1px; right: auto; }
+  .offer .offer-colors .pip { width: 15px; height: 15px; font-size: 10px; }
+  .offer .hint:is(.merge,.pair,.match) { max-width: none; width: 24px; min-width: 0; margin: 0; left: auto; right: 2px; padding: 0; }
+  .bench-row .deploy { min-height: 29px; }
+}
+@media (orientation: portrait) and (max-width: 600px) and (max-height: 740px) {
+  :root { --hud-base: 68px; }
+  .hud #mana-box { right: calc(16px + var(--fight-w)); }
+  .offer-about { top: calc(66% - 30px); }
+  .hud #hud-feats { top: calc(var(--hud-h) + 54px); right: 52px; flex-direction: row; }
+  .hud #hud-mode { right: auto; left: 6px; top: calc(var(--hud-h) + 7px); }
+}
+@media (orientation: portrait) and (max-width: 370px) {
+  :root { --dais-room: 78px; }
+  .shop-row, .shop-tools, .shop { column-gap: 3px; }
+  .shop-tools .tool { font-size: 11px; }
+  .fight-box .mana-line { font-size: 10px; }
+  .offer .offer-colors .pip { width: 12px; height: 12px; font-size: 9px; }
+  .offer-about { width: 26px; height: 26px; }
+  .bench-row { grid-template-columns: minmax(0, 1fr) 40px; }
+}
+
+/* A flexible art well replaces the 22px strip on landscape phones. The
+   name and rule keep one line each, with full details on the info button. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .offer img.shop-print, .offer img.figure-art { flex: 1 1 0; height: auto; min-height: 39px; }
+  .offer .cell-name, .offer:has(.hint) .cell-name, .offer .offer-text {
+    width: 100%; display: block; padding: 0 4px; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; line-height: 16px; height: 16px; min-height: 0;
+  }
+  .offer .cell-name { font-size: 12px; }
+  .offer .offer-text { font-size: 11px; }
+  .offer .offer-colors { left: 2px; right: auto; top: auto; bottom: 34px; }
+  .offer .offer-colors .pip { width: 14px; height: 14px; font-size: 10px; }
+  .offer-about { width: 29px; height: 29px; top: 1px; right: 1px; bottom: auto; font-size: 13px; }
+  .offer .hint, .offer .offer-colors:has(i + i) + .hint {
+    top: 2px; left: 25px; right: auto; margin: 0; max-width: calc(100% - 54px); font-size: 10px;
+  }
+  .offer .hint:is(.merge,.pair,.match) { font-size: 0; }
+  .offer .hint:is(.merge,.pair,.match)::before { content: '2/3'; font: 900 10px/17px system-ui, sans-serif; }
+  .offer .hint.match::before { content: '×2'; }
+  .offer .hint.merge::before { content: '↑★'; }
+  .shop-tools { gap: 3px; }
+  .shop-tools .tool { padding-inline: 4px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
+  .offer .hint:not(.pair,.merge,.match) { display: none; }
+  .shop-tools { width: 76px; }
+  .fight-box { width: 86px; }
+}
+
+/* Pair badges leave the miniature visible in the short reserve tray. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .bench-slot .merge-badge { top: 0; right: 0; font: 800 9px/11px system-ui, sans-serif; padding: 0 2px; border-radius: 0 5px 0 4px; }
+  .bench-slot .cell-star { font-size: 8px; line-height: 9px; }
+  .offer .hint:not(.merge,.pair,.match) { display: none; }
+  .offer .hint:is(.merge,.pair,.match) { width: 20px; max-width: 20px; padding: 0; }
+}
+@media (orientation: portrait) and (max-width: 370px) {
+  .offer .cell-name { font-size: 10px; left: 1px; right: 1px; }
+  .bench-slot .merge-badge { padding: 0 3px; }
+  #fight-box .cache-ready { font-size: 14px; }
 }

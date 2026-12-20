@@ -329,3 +329,12 @@ button.bond-open { cursor:pointer; }
 }
 @media (prefers-reduced-motion:reduce) { .update-banner,.update-icon { animation:none; } }
 .no-motion .update-banner,.no-motion .update-icon { animation:none; }
+
+/* Tint the shared panorama with the active world's sky, behind the canvas. */
+.arena-wrap:has(#arena[data-arena*="-"]):not(.flat) {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--sky-top) 64%, transparent),
+    color-mix(in srgb, var(--sky-mid) 32%, transparent) 45%, #0b1436b0), var(--sky);
+}
+.arena-wrap:has(#arena[data-arena^="innistrad-"]) {
+  background: linear-gradient(150deg, #0b1232ba, #181a39d1), var(--sky);
+}

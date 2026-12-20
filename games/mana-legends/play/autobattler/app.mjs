@@ -1,3 +1,5 @@
+import { rememberFight, historyPanel } from './history.mjs';
+import { creatureMedal } from './mastery.mjs';
 import { browserStorage } from './storage.mjs';
 import { BONDS, formation } from './bonds.mjs';
 import { ARTISTS } from './artists.mjs';
@@ -14,6 +16,7 @@ import {
   dailyKey, dailyRun, dailySeed, relicsOf, rerollCost, restart, sell, runBoard, streakSummary, toggleLock, unequip,
   useAiOpponent,
 } from './economy.mjs';
+import { bossPreview, ROUND_TITLES } from './encounters.mjs';
 import { PLANES, planeById, planeFor, planeLabel } from './planes.mjs';
 import { lineupCards } from './lineup.mjs';
 import { COLOR_SHORT, COMMANDER_GUIDE, DIFFICULTY, EFFECT_LOOK, HOW_TO, ROLE_SHORT } from './guide.mjs';
@@ -73,7 +76,9 @@ let selected = null;
 let lastPlacement = null;
 // An enemy creature, shop offer or commander being looked at. Display only.
 let inspected = null;
-let playing = false;
+let playing = false, freshPlayback = false, simulationMs = 0;
+const timeSimulation = ms => { simulationMs = ms; };
+const arenaStats = () => arena ? { ...arena.stats(), simulationMs } : null;
 let screen = 'game';
 let pickMode = 'expedition';
 let pickId = 'edgar-markov';
@@ -90,6 +95,9 @@ let cacheSeen = '';
 // The commander's evolution offer opens by itself once too.
 let evolutionSeen = '';
 const meters = { A: null, B: null };
+let metersDirty = true;
+const spellArt = new Map();
+const spellIcons = { breath: 'flame', thirst: 'skull', proliferate: 'leaf', outburst: 'star', courage: 'swords', fling: 'shard' };
 applyAudioSettings();
 
 // replaceChildren() turns null into the text "null", so drop empty slots first.
@@ -368,7 +376,7 @@ async function createArena() {
       frame: frameBand,
       showcase: showcaseBox,
       gate: gateBox,
-      onLayout: info => { $('#arena-wrap').dataset.view = info?.layout || ''; placeCells(); },
+      onLayout: info => { metersDirty = true; $('#arena-wrap').dataset.view = info?.layout || ''; placeCells(); },
       onLost: () => {
         // The GPU dropped the page's WebGL context: fall back to the flat board.
         const was = playing;
@@ -378,8 +386,12 @@ async function createArena() {
         sceneKey = '';
         wrap.classList.add('flat');
         say('3D view lost. Showing the flat board.', 'error');
-        if (was) { playing = false; sceneKey = ''; render(); }
-        else render();
+        playing = false;
+        $('#spell-banner').hidden = true;
+        lifeShown = null;
+        render();
+        if (was && freshPlayback) fightEndCue(state);
+        freshPlayback = false;
       },
     });
   } catch (error) {
@@ -392,7 +404,7 @@ async function createArena() {
 await createArena();
 if (devParams.get('perf') === '1') {
   import('../arena/perf-overlay.mjs')
-    .then(({ mountPerfOverlay }) => mountPerfOverlay({ stats: () => arena?.stats?.() || null, batch: batching }))
+    .then(({ mountPerfOverlay }) => mountPerfOverlay({ stats: arenaStats, batch: batching }))
     .catch(error => console.warn('Mana Legends: performance overlay unavailable', error));
 }
 
@@ -461,7 +473,7 @@ function commanderScene() {
   const list = [];
   for (const [side, id] of [['A', state.commander], ['B', state.opponent?.commander]]) {
     const card = commanderCard(id);
-    if (card) list.push({ key: side + ':' + side + '-commander', card, commander: true, side, hp: 1, maxHp: 1, star: 1 });
+    if (card) list.push({ key: side + ':' + side + '-commander', card, commander: true, side, hp: 1, maxHp: 1, star: 1, rim: side === 'A' ? rimColor() : null });
   }
   return list;
 }
@@ -685,6 +697,7 @@ function roundWords(round) {
 function renderHud() {
   const kind = state.round >= BOSS_ROUND ? 'Boss · ' : state.opponent?.elite ? 'Elite · ' : state.opponent?.showdown ? 'Rematch · ' : '';
   $('#hud-round').textContent = kind + 'Round ' + state.round;
+  $('.hud-round').setAttribute('aria-label', 'Round ' + state.round + ' · ' + ROUND_TITLES[state.round - 1] + '. Expedition route and boss preview');
   const pipsNode = $('#round-pips');
   const results = roundHistory();
   fill(pipsNode, ...Array.from({ length: ECONOMY.roundsToWin }, (_, index) => {
@@ -735,11 +748,28 @@ function renderRunFeatures() {
     streak ? el('span', { class: 'streak-chip ' + streak.kind + (streak.bonus >= 2 ? ' hot' : ''), role: 'img', title: streak.label, 'aria-label': streak.label },
       el('i', { 'aria-hidden': 'true' }, streak.kind === 'win' ? '▲' : '▼'), el('b', {}, streak.short), el('small', { 'aria-hidden': 'true' }, '+' + streak.bonus)) : null);
 }
+$('.hud-round').addEventListener('click', () => { if (!playing) openRoute(); });
+function openRoute() {
+  const boss = bossPreview(state);
+  const results = roundHistory();
+  openPanel('Expedition route',
+    el('section', { class: 'boss-scout' },
+      el('h3', {}, 'Round 8 · ' + boss.name),
+      boss.move ? el('p', {}, el('b', {}, boss.move.name + ' · '), boss.move.text) : null, el('p', {}, boss.threat),
+      el('p', {}, el('b', {}, 'Counterplay · '), boss.counter),
+      el('details', {}, el('summary', {}, 'Scout the formation'), el('p', {}, boss.lineup),
+        ...boss.evolutions.map(e => el('p', {}, el('b', {}, e.name + ' · '), e.text)))),
+    el('ol', { class: 'route-steps' }, ...ROUND_TITLES.map((title, i) =>
+      el('li', { 'aria-current': state.round === i + 1 ? 'step' : null }, title,
+        el('small', {}, results[i] === 'win' ? 'Won' : results[i] ? 'Lost' : i + 1 === state.round ? 'Now' : '')))));
+}
+
 // Every plane and its rule, the run's own first.
 function openPlanes() {
   const here = planeById(state.plane);
   const order = here ? [here, ...PLANES.filter(plane => plane !== here)] : PLANES;
   openPanel('Planes',
+    el('button', { type: 'button', class: 'tool', onClick: openRoute }, 'Expedition route and boss preview'),
     el('p', { class: 'guide-lede' }, here ? 'One plane per run. It bends one rule.' : 'This run plays by the plain rules.'),
     el('ul', { class: 'plane-list' }, ...order.map(plane => el('li', { class: 'plane-row' + (plane === here ? ' here' : ''), 'data-plane': plane.id },
       el('span', { class: 'plane-sigil', 'aria-hidden': 'true' }, plane.icon),
@@ -1040,6 +1070,7 @@ function takeArtifact(id) {
   sound.play('reward');
   // Hand new equipment straight to the player: the next creature tapped wears it.
   if (isEquipment(id) && state.board.length + state.bench.length) { gearPicked = id; inspected = 'artifact:' + id; render(); }
+  queueMicrotask(maybeOpenCache);
 }
 function maybeOpenCache() {
   if (screen !== 'game' || state.phase !== 'shop' || playing || panelDialog.open) return;
@@ -1065,7 +1096,8 @@ function openEvolutionPanel() {
     })));
 }
 function takeEvolution(id) {
-  if (!commit(pickEvolution(state, id))) return;
+  const picked = pickEvolution(state, id);
+  if (!picked.ok || !commit({ ...picked, notice: '✦ ' + evolutionById(id).name })) return;
   panelDialog.close();
   sound.play('reward');
   render();
@@ -1433,6 +1465,7 @@ function renderResults() {
       result ? damageSummary(result) : null,
       ended ? runRecap() : null,
       rewards,
+      result ? el('button', { type: 'button', class: 'tool replay-link', onClick: () => openLeaderboard('history') }, icon('play'), 'Replays & sharing') : null,
       practice() && ended ? el('p', { class: 'note' }, 'Practice · no rewards') : null,
       state.match?.source === 'player' ? el('p', { class: 'unranked', title: 'A board another player recorded earlier. It is not live play, and nothing here is ranked.' }, 'Recorded board · unranked') : null),
     log.list,
@@ -1470,37 +1503,67 @@ function renderBattleBar() {
     el('button', { type: 'button', class: 'tool', 'aria-label': 'Speed ' + (state.settings.speed || 1) + '×', title: 'Fight speed', onClick: toggleSpeed }, wide('span', 'Speed '), (state.settings.speed || 1) + '×'),
     el('button', { type: 'button', class: 'tool', 'aria-label': 'Skip to result', title: 'Skip (Space)', 'aria-keyshortcuts': 'Space', onClick: skipFight }, '⏭', wide('span', ' Skip')));
 }
+// Keep only the current pair of cards. Spell playback reuses the loaded
+// image node or a local glyph. It never initiates a request at cast time.
+function prepareSpellArt() {
+  if (!motionOn()) return;
+  const ids = [state.commander, state.opponent?.commander];
+  for (const id of spellArt.keys()) if (!ids.includes(id)) spellArt.delete(id);
+  for (const id of ids) {
+    if (spellArt.has(id)) continue;
+    const art = commanderById(id)?.spell.art;
+    if (art) spellArt.set(id, el('img', { alt: '', decoding: 'async', fetchpriority: 'low', referrerpolicy: 'no-referrer', src: art }));
+  }
+}
 function makeMeters(result) {
+  metersDirty = true;
   overlay.replaceChildren();
   for (const side of ['A', 'B']) {
     const id = side === 'A' ? state.commander : state.opponent?.commander;
     const commander = commanderById(id);
     meters[side] = null;
     if (!commander) continue;
-    const bar = el('i', { style: 'width:0%' });
+    const bar = el('i', { style: 'transform:scaleX(0);transform-origin:left' });
     const node = el('div', { class: 'meter side-' + side }, el('b', {}, commander.spell.name), el('span', { class: 'ring' }, bar));
+    node.addEventListener('animationend', () => node.classList.remove('cast'));
     overlay.append(node);
     meters[side] = { node, bar, commander, attempts: result.commanders[side]?.attempts || [] };
   }
 }
+// A fixed camera keeps its projection between layout changes. Read both
+// bounding boxes before positioning either meter. Ordinary ticks change only
+// a compositor transform and the ready state.
+function placeMeters() {
+  const width = canvas.clientWidth || innerWidth;
+  const top = overlay.getBoundingClientRect().top;
+  const positions = [];
+  for (const side of ['A', 'B']) {
+    const meter = meters[side];
+    if (!meter) continue;
+    const point = arena.commanderPoint(side);
+    const panel = $(side === 'A' ? '#side-a' : '#side-b')?.getBoundingClientRect();
+    const floor = panel?.height ? panel.bottom - top + meter.node.offsetHeight + 4 : 0;
+    positions.push([meter.node, Math.max(62, Math.min(width - 62, point.x)), Math.max(floor, point.y)]);
+  }
+  for (const [node, x, y] of positions) {
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+  }
+  metersDirty = false;
+}
 function updateMeters(tick) {
   if (!arena) return;
+  if (metersDirty) placeMeters();
   for (const side of ['A', 'B']) {
     const meter = meters[side];
     if (!meter) continue;
     const spell = meter.commander.spell;
     const charge = spellCharge(meter.attempts, tick, meter.attempts.length ? spell.every : spell.first);
     const value = Math.max(0, Math.min(1, charge));
-    meter.bar.style.width = Math.round(value * 100) + '%';
-    meter.node.classList.toggle('ready', value >= 1);
-    const point = arena.commanderPoint(side);
-    // On a tight phone frame a dais can sit half off screen; keep its meter readable.
-    const width = canvas.clientWidth || innerWidth;
-    meter.node.style.left = Math.max(62, Math.min(width - 62, point.x)) + 'px';
-    // ...and below that side's commander panel, which it would otherwise slip under.
-    const panel = $(side === 'A' ? '#side-a' : '#side-b')?.getBoundingClientRect();
-    const floor = panel && panel.height ? panel.bottom - (overlay.getBoundingClientRect().top || 0) + meter.node.offsetHeight + 4 : 0;
-    meter.node.style.top = Math.max(floor, point.y) + 'px';
+    if (meter.value === value) continue;
+    meter.bar.style.transform = 'scaleX(' + value + ')';
+    if ((meter.value === 1) !== (value === 1)) meter.node.classList.toggle('ready', value === 1);
+    meter.value = value;
   }
 }
 let spellTimer = 0;
@@ -1509,8 +1572,10 @@ function spellBanner(event) {
   const commander = commanderById(event.side === 'A' ? state.commander : state.opponent?.commander);
   if (!commander || event.spellKind === 'spark') return;
   const meter = meters[event.side];
-  if (meter) { meter.node.classList.remove('cast'); void meter.node.offsetWidth; meter.node.classList.add('cast'); }
-  fill(node, el('img', { src: commander.spell.art || commander.art, alt: '' }),
+  meter?.node.classList.add('cast');
+  const image = spellArt.get(commander.id);
+  const art = image?.complete && image.naturalWidth ? image : icon(spellIcons[commander.spell.kind] || 'star', 'spell-glyph');
+  fill(node, art,
     el('span', {}, el('b', {}, commander.spell.name), el('small', {}, (event.side === 'A' ? 'Your ' : 'Enemy ') + shortName(commander.name) + ' casts')));
   node.className = 'spell-banner side-' + event.side;
   node.hidden = false;
@@ -1540,7 +1605,7 @@ function render() {
   if (screen === 'game') {
     renderHud();
     renderSides();
-    if (state.phase === 'shop') { renderBench(); renderShop(); }
+    if (state.phase === 'shop') { renderBench(); renderShop(); prepareSpellArt(); }
   }
   renderInfo();
   renderResults();
@@ -1579,7 +1644,7 @@ function commit(result) {
   const ringShare = manaFrom ? solRingShare(state, next, manaAfter - manaBefore) : null;
   persist(result.state);
   if (manaFrom) flyMana(ringShare ? [{ from: manaFrom, amount: manaAfter - manaBefore - ringShare.amount }, ringShare] : manaFrom, manaAfter - manaBefore, manaBefore);
-  noteProfile();
+  noteProfile(result.merges);
   // A new bond shows itself as its colors swirling around your commander; the
   // name goes to screen readers only.
   if (upgrade) {
@@ -1606,10 +1671,11 @@ function act(change) {
   gearPicked = null;
   return commit(change());
 }
-function noteProfile() {
+function noteProfile(merges) {
   if (practice()) return;
-  const { profile: next, gained } = noteRun(profile, state, Date.now());
-  if (gained.length) { saveProfile(next); celebrate(gained); }
+  const { profile: next, gained } = noteRun(profile, state, Date.now(), merges);
+  if (next !== profile) saveProfile(next);
+  if (gained.length) celebrate(gained);
 }
 function celebrate(gained) {
   for (const entry of gained) setTimeout(() => { say('🏆 ' + entry.name + ' · +' + entry.shards + ' shards', 'good'); sound.play('reward'); }, 300);
@@ -1648,13 +1714,13 @@ function onFight() {
   if (!state.board.length) { say('Recruit a creature first.', 'error'); return; }
   let result;
   try {
-    result = fight(state);
+    result = fight(state, timeSimulation);
   } catch (error) {
     // A recorded opponent that cannot be fought (say, from an older field) must
     // never leave Fight dead: face this round's AI board instead.
     console.error('Mana Legends: fight failed', error);
     if (state.match?.source === 'player') {
-      try { result = fight(useAiOpponent(state)); } catch (again) { console.error('Mana Legends: AI fight failed', again); }
+      try { result = fight(useAiOpponent(state), timeSimulation); } catch (again) { console.error('Mana Legends: AI fight failed', again); }
     }
     if (!result) { say('That fight could not start. Try again.', 'error'); return; }
   }
@@ -1666,7 +1732,7 @@ function onFight() {
   const outcome = result.state;
   persist(outcome);
   afterFightProfile();
-  if (!offline()) void reportFight(outcome);
+
   play(outcome.lastResult, true);
 }
 // While a fresh fight plays, the HUD keeps the life you had going in; the round's
@@ -1694,6 +1760,7 @@ function play(result, fresh) {
     if (fresh) fightEndCue(state);
     return;
   }
+  freshPlayback = fresh;
   playing = true;
   skipping = false;
   killRun = null; comboRun = null;
@@ -1719,16 +1786,18 @@ function play(result, fresh) {
       if (strike.phase === 'cast') sound.play('spell');
       else { sound.play(strike.to === 'A' ? 'defeat-hit' : 'shot'); if (strike.to === 'A' && lifeShown !== null) lifeStruck(strike.amount); }
     },
-    onEvent(event) {
-      if (skipping) return;
+    onImpact(event, crit) { sound.play(crit ? 'critical' : event.amount >= 40 ? 'hit-big' : event.via === 'shot' || event.via === 'spell' ? 'shot' : 'attack'); },
+    onDeath() { sound.play('death'); },
+    onEvent(event, skipped) {
+      if (skipping || skipped) return;
       escalate(event);
-      if (event.kind === 'damage') sound.play(event.amount >= 40 ? 'hit-big' : event.via === 'shot' || event.via === 'spell' ? 'shot' : 'attack'); // 40+: the arena's heavy hit
-      else if (event.kind === 'death') sound.play('death');
+      if (event.kind === 'spawn' && event.unit?.token) sound.play('summon');
       else if (event.kind === 'heal') sound.play('heal');
       else if (event.kind === 'shield') sound.play('shield');
       else if (event.kind === 'ability') sound.play('ability');
     },
     onDone() {
+      freshPlayback = false;
       playing = false;
       skipping = false;
       lifeShown = null;
@@ -1788,6 +1857,8 @@ function escalate(event) {
   }
 }
 function fightEndCue(saved) {
+  rememberFight(saved);
+  if (!offline(saved)) void reportFight(saved);
   if (saved.phase === 'victory') { sound.play('victory'); arena?.victoryBurst?.('A'); }
   else if (saved.phase === 'defeat') sound.play('defeat');
   else sound.play(saved.lastResult?.winner === 'A' ? 'round-win' : 'round-loss');
@@ -1796,6 +1867,7 @@ function fightEndCue(saved) {
 }
 function goNext() {
   if (state.phase !== 'resolve') return;
+  cancelBanner();
   sceneKey = '';
   if (!act(() => nextRound(state))) return;
   for (const id of ['sol-ring', 'mind-stone']) if (relicsOf(state).includes(id)) arena?.pulseArtifact?.('A', id);
@@ -2076,7 +2148,7 @@ function renderHome() {
       el('div', { class: 'rail-head', 'aria-hidden': 'true' }, gem('star', 'gold'), wide('b', 'Achievements'), el('span', { class: 'gate-count' }, String(done), el('small', {}, '/' + ACHIEVEMENTS.length))),
       el('span', { class: 'gauge gold', 'aria-hidden': 'true' }, el('i', { style: 'width:' + pct(done, ACHIEVEMENTS.length) + '%' })),
       wide('p', goal ? el('b', {}, goal.name + ': ') : null, goal ? goal.text : 'Every achievement earned')));
-  const tab = (name, label, onClick, badge, tone = '') => el('button', { type: 'button', class: 'nav-tab ' + tone, title: label, onClick },
+  const tab = (name, label, onClick, badge, tone = '') => el('button', { type: 'button', class: 'nav-tab ' + tone, 'aria-label': badge === undefined ? label : label + ' · ' + badge, title: label, onClick },
     gem(name, tone), el('span', { class: 'tab-label sr-only wide-show' }, label), badge === undefined ? null : el('span', { class: 'count' }, badge));
   fill($('#home-menu'),
     tab('crown', 'Commanders', () => openPick(null), profile.heroes.owned.length + '/' + COMMANDERS.length, 'gold'),
@@ -2224,7 +2296,7 @@ $('#close-panel').addEventListener('click', () => panelDialog.close());
 let collectionTab = 'cosmetics';
 const LOCKER_KINDS = [
   ['board', 'Board colors', 'Your half of the field. Players who meet your recording see it too.'],
-  ['rim', 'Figure rims', 'The base ring under each of your creatures.'],
+  ['rim', 'Figure rims', 'Creature bases and your commander’s entrance and victory colors.'],
   ['title', 'Titles', 'Shown beside your level.'],
 ];
 function lockerItem(item, owned, on, use, lockedNote) {
@@ -2282,7 +2354,7 @@ function openCollection(tab = collectionTab) {
         return el('div', { class: 'tile', 'data-color': card.colors[0] || 'C' },
           el('span', { class: 'portrait' }, portrait(card, true)),
           el('b', {}, card.name), el('span', { title: card.cost + ' mana · ' + role.name }, ...pips(card.colors), ' ' + card.cost, el('span', { class: 'sr-only' }, ' mana'), ' · ' + role.icon, el('span', { class: 'sr-only' }, ' ' + role.name)),
-          el('span', { class: 'note' }, describeCard(card, 1).short), el('span', { class: 'credit' }, 'Art: ' + (ARTISTS[card.id] || 'see Scryfall')));
+          el('span', { class: 'note' }, describeCard(card, 1).short), el('span', { class: 'credit' }, 'Art: ' + (ARTISTS[card.id] || 'see Scryfall')), creatureMedal(el, profile, card));
       })),
       el('h3', {}, 'Artifacts'),
       el('p', { class: 'note', title: 'Found only in the Artifact Cache after fights 2, 4 and 6, never in the shop.' }, 'Cache only · hold ' + MAX_ARTIFACTS),
@@ -2503,11 +2575,12 @@ let leaderCache = null;
 function openLeaderboard(tab = leaderTab) {
   // With no server (the Deep Cuts EDH copy) there is no players board, only your own records.
   const local = serverOff();
-  if (local) tab = 'mine';
+  if (local && tab === 'players') tab = 'mine';
   leaderTab = tab;
   const tabs = el('div', { class: 'locker-tabs', role: 'group', 'aria-label': 'Leaderboard sections' },
-    ...[['players', 'Lab players', 'trophy'], ['mine', 'My records', 'star']].filter(([id]) => !local || id === 'mine').map(([id, label, glyph]) =>
+    ...[['players', 'Lab players', 'trophy'], ['mine', 'My records', 'star'], ['history', 'Replays', 'play']].filter(([id]) => !local || id !== 'players').map(([id, label, glyph]) =>
       el('button', { type: 'button', 'aria-pressed': id === tab ? 'true' : 'false', onClick: () => openLeaderboard(id) }, icon(glyph), label)));
+  if (tab === 'history') return openPanel('Leaderboard', tabs, historyPanel(el));
   if (tab === 'mine') {
     const stats = profile.stats;
     const tile = (glyph, value, label) => el('div', { class: 'stat-tile' }, icon(glyph), el('b', {}, String(value)), el('span', {}, label));
@@ -2861,7 +2934,7 @@ installDrag(main, {
         if (id) {
           const placed = place(result.state, id, zone.col, zone.row);
           if (!placed.ok) { say(placed.error, 'error'); return; }
-          result = { ...placed, notice: result.notice };
+          result = { ...placed, notice: result.notice, merges: result.merges };
         }
       }
       if (commit(result)) sound.play('buy');
@@ -2891,4 +2964,4 @@ else if (commanderById(state.commander)) pickId = state.commander;
 render();
 // The 3D view frames the field after the first layout settles.
 requestAnimationFrame(() => { bandKey = ''; refreshBand(); placeCells(); });
-window.__manaLegends = { checkForUpdate: () => updates.check({ force: true }), stats: () => arena?.stats?.() || null, get state() { return state; }, get profile() { return profile; } };
+window.__manaLegends = { checkForUpdate: () => updates.check({ force: true }), stats: arenaStats, get state() { return state; }, get profile() { return profile; } };
