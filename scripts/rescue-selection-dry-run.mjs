@@ -3,7 +3,7 @@
 // named commanders score.
 //   node scripts/rescue-selection-dry-run.mjs [--dates 2026-11-27,2026-12-04] [--cases "Name;Name"] [--json out.json]
 import {appendFileSync,writeFileSync} from 'node:fs';
-import {selectCommander,scoreCandidate,loadCatalogs,newSetWindow,buildPackage,bentNote,SCRYFALL} from '../workers/weekly-rescue-selection.js';
+import {selectCommander,scoreCandidate,deepScore,loadCatalogs,newSetWindow,buildPackage,bentNote,SCRYFALL} from '../workers/weekly-rescue-selection.js';
 const WORKER='https://deep-cuts-weekly-publisher.logan-ottfamily.workers.dev';
 const UA={'User-Agent':'DeepCutsEDH-RescueDryRun/1.0 (+https://deepcutsedh.com/rescues)','Accept':'application/json'};
 const arg=name=>{const i=process.argv.indexOf('--'+name);return i>0?process.argv[i+1]:null};
@@ -61,7 +61,8 @@ if(caseNames.length){
   try{
    await new Promise(r=>setTimeout(r,600));
    const card=await fetchJson(SCRYFALL+'/cards/named?exact='+encodeURIComponent(name));
-   const r=await scoreCandidate(search,{card,source:'case'},catalogs,{window});
+   const first=await scoreCandidate(search,{card,source:'case'},catalogs,{window});
+   const r=first.cards?await deepScore(search,first,{window}):first;
    const pkg=r.entries?buildPackage(r.entries,r.themeDefs):null;
    out(`- ${r.passed?'✓':'✗'} **${card.name}** ${r.score} [rank ${card.edhrec_rank??'n/a'}] ${(r.themes||[]).map(t=>t.label).join(' + ')} · ${r.signals?fmtSignals(r.signals):''}${r.reasons?.length?' · '+r.reasons.join(', '):''}`);
    if(pkg)out(`  - swaps: ${pkg.bentStaples.map(x=>x.name+' ('+x.role+(x.spellRole?'/'+x.spellRole:'')+')').join(', ')||'none'}`);
