@@ -5,7 +5,11 @@
  * because every 10:00 attempt failed one outline check and nothing retried).
  * No access to production identity, billing, game data or their database.
  * Sources: Scryfall public card records; originality is editorial, never a measured EDHREC deck percentage.
+ * Since Dec 21 2026 code picks the commander and its cards (weekly-rescue-selection.js):
+ * it scores core cards and themed land/ramp/draw/removal swaps, reading both card faces.
+ * The AI only explains the package it is given.
  */
+import {selectCommander,buildPackage,bentNote,selectionRecord} from './weekly-rescue-selection.js';
 export const MODEL='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const SOURCE='https://api.scryfall.com';
 const headers={'User-Agent':'DeepCutsEDH-WeeklyRescue/1.0 (+https://deepcutsedh.com/rescues)','Accept':'application/json'};
@@ -38,24 +42,12 @@ export const verifiedCardImageUrl=card=>{
 const scryfallLink=url=>{try{const u=new URL(String(url||''));u.searchParams.delete('utm_source');return u.href}catch{return null}};
 const eligible=x=>x&&x.lang==='en'&&x.legalities?.commander==='legal'&&x.games?.includes('paper')&&Array.isArray(x.color_identity)&&x.color_identity.length<=5&&!!(x.oracle_text||x.card_faces?.[0]?.oracle_text);
 const cardMini=x=>({name:x.name,oracle:clean(x.oracle_text||x.card_faces?.map(f=>f.oracle_text).join(' // ')||'',1100),type:clean(x.type_line,120),colors:x.color_identity,rank:Number.isInteger(x.edhrec_rank)?x.edhrec_rank:null,scryfall:scryfallLink(x.scryfall_uri),price:Number.isFinite(Number(x.prices?.usd))?Number(x.prices.usd):null,imageUrl:verifiedCardImageUrl(x)});
-const numericHash=s=>{let n=2166136261;for(const c of s){n^=c.charCodeAt(0);n=Math.imul(n,16777619)}return n>>>0};
-const pickPages=date=>{const week=Math.floor(Date.parse(date+'T00:00:00Z')/604800000);return week%4===0?[3,4,5]:week%4===1?[5,7,9]:week%4===2?[2,6,10]:[4,8,10]};
-async function fromScryfall(url){const response=await fetch(url,{headers,signal:AbortSignal.timeout(16000)});if(!response.ok)fail('Scryfall request failed '+response.status);return response.json()}
-async function candidates(date){const results=[];const pages=pickPages(date);for(let i=0;i<pages.length;i++){
- const query=new URL(SOURCE+'/cards/search');query.searchParams.set('q','is:commander legal:commander game:paper');query.searchParams.set('order','edhrec');query.searchParams.set('dir','asc');query.searchParams.set('unique','cards');query.searchParams.set('page',String(pages[i]));
- const data=await fromScryfall(query);const pool=(data.data||[]).filter(x=>eligible(x)&&verifiedCardImageUrl(x));
- if(!pool.length)fail('No eligible commander candidates');
- const start=numericHash(date+':'+i)%pool.length;
- let selected=null;for(let j=0;j<pool.length;j++){const x=pool[(start+j)%pool.length];if(!results.some(v=>v.name===x.name)&&x.oracle_text?.length>=65){selected=x;break}}
- if(!selected)fail('Candidate selection exhausted');results.push(cardMini(selected));await sleep(200);
- }return results}
-async function verifyCards(names,commander){
- const unique=[...new Set(names.map(n=>clean(n,130)))].filter(Boolean).slice(0,14);
- if(unique.length<7)fail('Fewer than seven proposed evidence cards');
- const response=await fetch(SOURCE+'/cards/collection',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({identifiers:unique.map(name=>({name}))}),signal:AbortSignal.timeout(16000)});
- if(!response.ok)fail('Scryfall card collection unavailable '+response.status);
- const data=await response.json();const verified=new Map();for(const x of data.data||[]){if(!eligible(x))continue;if(!x.color_identity.every(c=>commander.colors.includes(c)))continue;const item=cardMini(x);verified.set(x.name.toLowerCase(),item)}
- if(verified.size<6)fail('Insufficient Commander-legal, color-compatible evidence cards');return [...verified.values()];
+// One JSON request to Scryfall or the site's public nominations board.
+async function fetchJson(url,{method='GET',body,allow404=false}={}){
+ const response=await fetch(url,{method,headers:method==='POST'?{...headers,'Content-Type':'application/json'}:headers,body,signal:AbortSignal.timeout(16000)});
+ if(allow404&&response.status===404)return null;
+ if(!response.ok)fail('Source request failed '+response.status);
+ return response.json();
 }
 async function think(env,messages,max_tokens){if(!env.AI)fail('Workers AI binding missing');const response=await env.AI.run(MODEL,{messages,max_tokens,temperature:0.35});return jsonFromModel(response)}
 const editorialSystem=`You are a careful Magic: The Gathering Commander researcher. Use ONLY supplied Scryfall Oracle descriptions and candidate data as established facts. Do not invent EDHREC commander deck counts, adoption rates, test results, prices, unsupported rules, or citations. Avoid definitive combo or infinite-loop claims. Distinguish original strategic hypotheses from verified Oracle text. Return a single valid JSON object and no markdown.`;
@@ -63,6 +55,7 @@ const editorialSystem=`You are a careful Magic: The Gathering Commander research
 // vague verbs, a placeholder headline, and card notes that misread Oracle text.
 const STYLE=`House style: write like a sharp Commander columnist talking to a friend. Short, concrete sentences. Every claim about a card must follow directly from its supplied Oracle text; never say a card makes a type or color of mana its text does not mention. Explain HOW each card connects to the commander's own text, naming the exact words that make it work. Never use the words utilize, leverage, synergy, synergize, advantage, unique, or "game-changing". The headline is a punchy full sentence about the strategy (not "<Commander> Rescue Report", not just the commander's name). The theme is 2 to 6 words and never promises infinite mana or combos.`;
 // Measurable editorial floor. A report that fails is rewritten, never published.
+const BANNED=/\b(infinite combo|guaranteed (?:win|kill)|always win|100%|according to EDHREC|\d+% of (?:decks|players)|playtested|proven in testing)\b/i;
 const VAGUE=/\b(utiliz\w*|leverag\w*|synerg\w*|game-changing)\b/i;
 export function qualityIssues(report){
  const issues=[];const s=report?.sections||{};const name=String(report?.commander?.name||'');
@@ -77,6 +70,8 @@ export function qualityIssues(report){
  for(const x of syn)if(String(x?.why||'').length<70)issues.push('the note for '+x?.name+' is too short; explain how it works with the commander');
  const prose=Object.values(s).join(' ');
  const cited=syn.filter(x=>x?.name&&prose.includes(x.name)).length;if(cited<3)issues.push('the strategy sections must name at least three of the key cards');
+ const swaps=Array.isArray(report?.package?.bentStaples)?report.package.bentStaples:[];
+ if(swaps.length>=2&&!swaps.some(x=>x?.name&&prose.includes(x.name)))issues.push('the prescription must name at least two of the themed staple swaps and the slot each replaces');
  if(VAGUE.test(prose+' '+syn.map(x=>x?.why).join(' ')+' '+String(report?.hook||'')))issues.push('replace vague words (utilize, leverage, synergy) with what the cards actually do');
  return issues;
 }
@@ -98,7 +93,7 @@ export function tidyProposal(proposal){
  return next;
 }
 // Reject an invalid outline before spending card lookup or article tokens.
-export function proposalIssues(proposal,pool){
+export function proposalIssues(proposal,pool,allowed=null){
  const issues=[];
  if(!pool.some(x=>x.name===proposal?.commander))issues.push('Model selected nonexistent candidate');
  for(const [field,limit] of [['usualBuild',70],['theme',80],['hook',210],['selectionReason',220]]){
@@ -109,27 +104,56 @@ export function proposalIssues(proposal,pool){
  if(/\binfinite\b/i.test(String(proposal?.theme||'')+' '+String(proposal?.hook||'')))issues.push('theme or hook promises infinite effects');
  const names=Array.isArray(proposal?.supportCards)?proposal.supportCards.map(n=>clean(n,130).toLowerCase()).filter(Boolean):[];
  if(new Set(names).size<7||names.length>14)issues.push('Invalid evidence card list');
+ if(allowed){const ok=new Set([...allowed].map(n=>n.toLowerCase()));const extra=names.filter(n=>!ok.has(n));if(extra.length)issues.push('supportCards must come from the supplied package; not in it: '+extra.slice(0,4).join(', '))}
  return issues;
 }
+const lowerId=c=>(Array.isArray(c)?c:[]).map(x=>String(x).toLowerCase()).join('')||'c';
+const daysBetween=(a,b)=>Math.abs(Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/864e5;
+// Published commanders are never picked again; the last five weeks also steer
+// the pick away from repeating a color identity or theme.
+async function recentContext(env,date){
+ const list=await readIndex(env);const recent=[];
+ for(const row of list.filter(r=>r.date<date&&daysBetween(r.date,date)<=35).slice(0,5)){
+  try{const a=await readArticle(env,row.date);if(a)recent.push({name:a.commander.name,identity:lowerId(a.commander.identity),themeIds:(a.selection?.themes||[]).map(t=>t.id)})}catch{}
+ }
+ let failed=[];try{failed=JSON.parse(await env.REPORTS.get('failed:'+date)||'[]')}catch{}
+ return {recent,exclude:new Set([...list.map(r=>r.commander),...(Array.isArray(failed)?failed:[])])};
+}
+async function rememberFailure(env,date,name){
+ try{const raw=await env.REPORTS.get('failed:'+date);const list=JSON.parse(raw||'[]');if(!list.includes(name))list.push(name);await env.REPORTS.put('failed:'+date,JSON.stringify(list),{expirationTtl:14*86400})}catch{}
+}
+const brief=x=>({name:x.name,type:x.type,role:x.role==='core'?undefined:x.role,otherFace:x.spellRole||undefined,oracle:clean(x.oracle,300)});
 async function research(env,date){
- const pool=await candidates(date);
- const proposalMessages=[{role:'system',content:editorialSystem},{role:'user',content:`For these three Commander-legal cards, choose the strongest UNUSUAL but strategically plausible alternative to a conventional build. A moderately popular commander with a genuinely different strategy is good. This week's candidate set is ordered across Scryfall EDHREC card-use rank bands, NOT commander deck popularity. Never claim numeric theme adoption. Propose 10-13 EXISTING exact English Magic card names whose effects could support the theme; they will be checked against Scryfall. Return JSON with: "commander" (exact candidate name), "usualBuild" (max 70 chars; label as approximate), "theme" (max 80 chars), "hook" (max 210 chars), "supportCards" (array of 10-13 exact names), "selectionReason" (max 220 chars). ${STYLE} Candidates: ${JSON.stringify(pool)}` }];
+ const {recent,exclude}=await recentContext(env,date);
+ const {ranked,window}=await selectCommander({fetchJson,kv:env.REPORTS,date,recent,exclude,log:m=>console.log('Rescue selection',m)});
+ const pick=ranked.find(r=>r.passed);
+ if(!pick)fail('No commander passed the package check ('+ranked.length+' scored)');
+ const commander=cardMini(pick.card);
+ const pkg=buildPackage(pick.entries,pick.themeDefs);
+ const packageNames=[...pkg.core,...pkg.bentStaples].map(x=>x.name);
+ try{return await write(env,date,{pick,ranked,window,commander,pkg,packageNames})}
+ catch(e){await rememberFailure(env,date,commander.name);throw e}
+}
+async function write(env,date,{pick,ranked,window,commander,pkg,packageNames}){
+ const themes=pick.themes.map(t=>t.label);
+ const facts={themes,coreCards:pkg.core.length,themedSwaps:pkg.bentStaples.length,swapsByRole:pick.signals.bent,listedPriceUsd:pkg.cost.usd};
+ const proposalMessages=[{role:'system',content:editorialSystem},{role:'user',content:`Our code picked this week's commander because its own text reshapes the deck: it has a real core of cards that only work with it, and it bends the slots most decks fill with the same staples (lands, ramp, draw, removal) toward its theme. Double-faced cards with a land on one face count as land slots. You do not choose the commander or the cards. Write the outline for this package. Never claim numeric theme adoption. Return JSON with: "usualBuild" (max 70 chars; label as approximate), "theme" (max 80 chars), "hook" (max 210 chars), "selectionReason" (max 220 chars; say what makes the deck different, naming at least one themed land, ramp, draw or removal swap), "supportCards" (array of 8-12 exact names taken ONLY from the package below that best show the plan). ${STYLE} Commander: ${JSON.stringify(commander)}. Found by code: ${JSON.stringify(facts)}. Core cards: ${JSON.stringify(pkg.core.map(brief))}. Themed staple swaps: ${JSON.stringify(pkg.bentStaples.map(brief))}`}];
  let proposal,problems=[];
  for(let attempt=0;attempt<3;attempt++){
-  const messages=problems.length?proposalMessages.map((message,i)=>i===proposalMessages.length-1?{...message,content:message.content+'\nThe previous outline was rejected: '+problems.join('; ')+'. Return a corrected outline using the same supplied candidates.'}:message):proposalMessages;
-  try{proposal=tidyProposal(await think(env,messages,1550));problems=proposalIssues(proposal,pool)}
+  const messages=problems.length?proposalMessages.map((message,i)=>i===proposalMessages.length-1?{...message,content:message.content+'\nThe previous outline was rejected: '+problems.join('; ')+'. Return a corrected outline using only the supplied package.'}:message):proposalMessages;
+  try{proposal=tidyProposal({...await think(env,messages,1550),commander:commander.name});problems=proposalIssues(proposal,[commander],packageNames)}
   catch(e){problems=[clean(e?.message,140)||'unreadable outline']}
   if(!problems.length)break;
   await sleep(300);
  }
  if(problems.length)fail('Editorial outline rejected: '+problems.join('; '));
- const commander=pool.find(x=>x.name===proposal.commander);
- await sleep(220);const verified=await verifyCards(proposal.supportCards,commander);
- const articlePrompt=`Write an honest original Commander Rescue Report for an unusual strategic hypothesis, anchored STRICTLY to these verified English Scryfall Oracle texts. Only cite names supplied here and do not state a precise rule interaction without direct support. No deck is playtested; do not claim verified combos, a 100-card list, prices for full decks or measured archetype adoption. Return JSON ONLY with string fields: "headline" (max 95 chars), "diagnosis" (max 500 chars), "prescription" (max 650 chars), "earlyGame" (max 360 chars), "midGame" (max 360 chars), "lateGame" (max 360 chars), "risks" (max 450 chars), "verdict" (max 380 chars), and "synergies" array of at least FIVE objects {"name":"exact evidence card name", "why":"explanation up to 240 chars"}. Commander: ${JSON.stringify(commander)}. Hypothesis: ${JSON.stringify({usualBuild:proposal.usualBuild,theme:proposal.theme,hook:proposal.hook,selectionReason:proposal.selectionReason})}. Verified evidence cards: ${JSON.stringify(verified.map(x=>({name:x.name,oracle:x.oracle,type:x.type,colors:x.colors})))}\n${STYLE}`;
- const validByName=new Map(verified.map(x=>[x.name.toLowerCase(),x]));
+ const evidence=[...pkg.core,...pkg.bentStaples];
+ const validByName=new Map(evidence.map(x=>[x.name.toLowerCase(),x]));
+ const featured=proposal.supportCards.map(n=>validByName.get(clean(n,130).toLowerCase())).filter(Boolean);
+ const articlePrompt=`Write an honest original Commander Rescue Report for this package, anchored STRICTLY to these English Scryfall Oracle texts. Our code found the cards; explain how they work with the commander. Only cite names supplied here and do not state a precise rule interaction without direct support. No deck is playtested; do not claim verified combos, a 100-card list, prices or measured archetype adoption. In the prescription, name at least two of the themed staple swaps and say which ordinary slot each replaces. Return JSON ONLY with string fields: "headline" (max 95 chars), "diagnosis" (max 500 chars), "prescription" (max 650 chars), "earlyGame" (max 360 chars), "midGame" (max 360 chars), "lateGame" (max 360 chars), "risks" (max 450 chars), "verdict" (max 380 chars), a "synergies" array of at least SIX objects {"name":"exact card name from the featured cards","why":"explanation up to 240 chars"}, and a "swapNotes" array with one object per themed staple swap {"name":"exact swap name","why":"up to 180 chars: which ordinary slot it fills and why it is better here"}. Commander: ${JSON.stringify(commander)}. Hypothesis: ${JSON.stringify({usualBuild:proposal.usualBuild,theme:proposal.theme,hook:proposal.hook,selectionReason:proposal.selectionReason})}. Featured cards: ${JSON.stringify(featured.map(brief))}. Themed staple swaps: ${JSON.stringify(pkg.bentStaples.map(brief))}. Rest of the core (names only): ${JSON.stringify(pkg.core.map(x=>x.name).filter(n=>!featured.some(f=>f.name===n)))}\n${STYLE}`;
  let feedback='';let lastIssues=[];
  for(let attempt=0;attempt<3;attempt++){
-  const article=await think(env,[{role:'system',content:editorialSystem},{role:'user',content:articlePrompt+feedback}],2750);
+  const article=await think(env,[{role:'system',content:editorialSystem},{role:'user',content:articlePrompt+feedback}],3400);
   let item;try{item=assemble(article)}catch(e){lastIssues=[clean(e?.message,140)];feedback=`\nYour previous draft was rejected: ${lastIssues.join('; ')}. Fix every point.`;continue}
   lastIssues=qualityIssues(item);
   if(!lastIssues.length)return item;
@@ -138,12 +162,16 @@ async function research(env,date){
  }
  fail('Editorial quality floor not met: '+lastIssues.slice(0,3).join('; '));
  function assemble(article){
- if(!Array.isArray(article.synergies))fail('No synergies');let examples=[];for(const row of article.synergies){const v=validByName.get(clean(row.name,130).toLowerCase());if(v&&!examples.some(x=>x.name===v.name)&&clean(row.why).length>=25)examples.push({name:v.name,why:clean(row.why,240),oracle:v.oracle,url:v.scryfall})}
+ if(!Array.isArray(article.synergies))fail('No synergies');let examples=[];for(const row of article.synergies){const v=validByName.get(clean(row?.name,130).toLowerCase());if(v&&!examples.some(x=>x.name===v.name)&&clean(row.why).length>=25)examples.push({name:v.name,why:clean(row.why,240),oracle:v.oracle,url:v.url})}
  if(examples.length<5)fail('Not enough verified named synergy cards');
  const keys=['headline','diagnosis','prescription','earlyGame','midGame','lateGame','risks','verdict'];const sections={};for(const key of keys){sections[key]=clean(article[key],key==='prescription'?650:500);if(sections[key].length<(key==='headline'?18:55))fail('Incomplete researched section '+key)}
- const banned=/\b(infinite combo|guaranteed (?:win|kill)|always win|100%|according to EDHREC|\d+% of (?:decks|players)|playtested|proven in testing)\b/i;
- if([Object.values(sections).join(' '),examples.map(x=>x.why).join(' ')].some(x=>banned.test(x)))fail('Unsafe or unsupported editorial certainty');
- return {version:1,date,createdAt:new Date().toISOString(),commander:{name:commander.name,identity:commander.colors,oracle:commander.oracle,scryfall:commander.scryfall,edhrecCardUseRank:commander.rank,imageUrl:commander.imageUrl},theme:clean(proposal.theme,80),usualBuild:clean(proposal.usualBuild,70),hook:clean(proposal.hook,210),selectionReason:clean(proposal.selectionReason,220),sections,synergies:examples.slice(0,8),methodology:'AI-assisted editorial strategy hypothesis using live Scryfall Oracle text and card-legality checks. The EDHREC card-use rank is NOT the commander-as-leader deck count. Strategy adoption was not independently measured; interaction interpretations and playtesting have not been judge-certified.',status:'AI-assisted and source-checked; not independently playtested'};
+ const notes=new Map((Array.isArray(article.swapNotes)?article.swapNotes:[]).map(x=>[clean(x?.name,130).toLowerCase(),fitText(x?.why,180)]));
+ const bentStaples=pkg.bentStaples.map(x=>{const note=notes.get(x.name.toLowerCase())||'';const ok=note.length>=40&&!VAGUE.test(note)&&!BANNED.test(note);return {name:x.name,role:x.role,otherFace:x.spellRole||null,url:x.url,price:x.price,why:ok?note:bentNote(x,pick.themeDefs)}});
+ if([Object.values(sections).join(' '),examples.map(x=>x.why).join(' ')].some(x=>BANNED.test(x)))fail('Unsafe or unsupported editorial certainty');
+ return {version:3,date,createdAt:new Date().toISOString(),commander:{name:commander.name,identity:commander.colors,oracle:commander.oracle,scryfall:commander.scryfall,edhrecCardUseRank:commander.rank,imageUrl:commander.imageUrl},theme:clean(proposal.theme,80),usualBuild:clean(proposal.usualBuild,70),hook:clean(proposal.hook,210),selectionReason:clean(proposal.selectionReason,220),sections,synergies:examples.slice(0,8),
+  package:{core:pkg.core.map(x=>({name:x.name,url:x.url,price:x.price})),bentStaples,fillNote:pkg.fillNote,cost:{...pkg.cost,asOf:date,source:'Scryfall listed USD price of the printing Scryfall shows; cheaper printings may exist'}},
+  selection:selectionRecord(pick,ranked,window),
+  methodology:'Commander and cards picked by code from live Scryfall searches: it scores the cards that only work with this commander plus themed swaps for the usual lands, ramp, draw and removal, reading both faces of double-faced cards. The AI wrote the explanations from Oracle text. The EDHREC card-use rank is NOT the commander-as-leader deck count. Strategy adoption was not measured; interactions have not been playtested or judge-certified.',status:'AI-assisted and source-checked; not independently playtested'};
  }
 }
 export const localReleaseWindow=now=>{const p=chicago(now);return p.weekday==='Fri'&&Number(p.hour)===10};
