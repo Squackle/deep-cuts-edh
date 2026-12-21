@@ -9,7 +9,7 @@
  * it scores core cards and themed land/ramp/draw/removal swaps, reading both card faces.
  * The AI only explains the package it is given.
  */
-import {selectCommander,buildPackage,bentNote,selectionRecord} from './weekly-rescue-selection.js';
+import {selectCommander,buildPackage,bentNote,selectionRecord,SITE_ORIGIN} from './weekly-rescue-selection.js';
 export const MODEL='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const SOURCE='https://api.scryfall.com';
 const headers={'User-Agent':'DeepCutsEDH-WeeklyRescue/1.0 (+https://deepcutsedh.com/rescues)','Accept':'application/json'};
@@ -117,24 +117,33 @@ async function recentContext(env,date){
   try{const a=await readArticle(env,row.date);if(a)recent.push({name:a.commander.name,identity:lowerId(a.commander.identity),themeIds:(a.selection?.themes||[]).map(t=>t.id)})}catch{}
  }
  let failed=[];try{failed=JSON.parse(await env.REPORTS.get('failed:'+date)||'[]')}catch{}
- return {recent,exclude:new Set([...list.map(r=>r.commander),...(Array.isArray(failed)?failed:[])])};
+ // Anonymous reads, shares and Moxgate clicks per report (site D1, via its public API).
+ let history=null;
+ try{
+  const data=await fetchJson(SITE_ORIGIN+'/api/rescue-signals');
+  const signals=Array.isArray(data?.reports)?data.reports:[];
+  const articles=[];
+  for(const row of list.filter(r=>r.date<date&&signals.some(s=>s.date===r.date)).slice(0,30)){try{const a=await readArticle(env,row.date);if(a)articles.push(a)}catch{}}
+  history={signals,articles};
+ }catch(e){console.log('Rescue signals unavailable',clean(e?.message,120))}
+ return {recent,history,exclude:new Set([...list.map(r=>r.commander),...(Array.isArray(failed)?failed:[])])};
 }
 async function rememberFailure(env,date,name){
  try{const raw=await env.REPORTS.get('failed:'+date);const list=JSON.parse(raw||'[]');if(!list.includes(name))list.push(name);await env.REPORTS.put('failed:'+date,JSON.stringify(list),{expirationTtl:14*86400})}catch{}
 }
 const brief=x=>({name:x.name,type:x.type,role:x.role==='core'?undefined:x.role,otherFace:x.spellRole||undefined,oracle:clean(x.oracle,300)});
 async function research(env,date){
- const {recent,exclude}=await recentContext(env,date);
- const {ranked,window}=await selectCommander({fetchJson,kv:env.REPORTS,date,recent,exclude,log:m=>console.log('Rescue selection',m)});
+ const {recent,exclude,history}=await recentContext(env,date);
+ const {ranked,window,learned}=await selectCommander({fetchJson,kv:env.REPORTS,date,recent,exclude,history,log:m=>console.log('Rescue selection',m)});
  const pick=ranked.find(r=>r.passed);
  if(!pick)fail('No commander passed the package check ('+ranked.length+' scored)');
  const commander=cardMini(pick.card);
  const pkg=buildPackage(pick.entries,pick.themeDefs);
  const packageNames=[...pkg.core,...pkg.bentStaples].map(x=>x.name);
- try{return await write(env,date,{pick,ranked,window,commander,pkg,packageNames})}
+ try{return await write(env,date,{pick,ranked,window,learned,commander,pkg,packageNames})}
  catch(e){await rememberFailure(env,date,commander.name);throw e}
 }
-async function write(env,date,{pick,ranked,window,commander,pkg,packageNames}){
+async function write(env,date,{pick,ranked,window,learned,commander,pkg,packageNames}){
  const themes=pick.themes.map(t=>t.label);
  const facts={themes,coreCards:pkg.core.length,themedSwaps:pkg.bentStaples.length,swapsByRole:pick.signals.bent,listedPriceUsd:pkg.cost.usd};
  const proposalMessages=[{role:'system',content:editorialSystem},{role:'user',content:`Our code picked this week's commander because its own text reshapes the deck: it has a real core of cards that only work with it, and it bends the slots most decks fill with the same staples (lands, ramp, draw, removal) toward its theme. Double-faced cards with a land on one face count as land slots. You do not choose the commander or the cards. Write the outline for this package. Never claim numeric theme adoption. Return JSON with: "usualBuild" (max 70 chars; label as approximate), "theme" (max 80 chars), "hook" (max 210 chars), "selectionReason" (max 220 chars; say what makes the deck different, naming at least one themed land, ramp, draw or removal swap), "supportCards" (array of 8-12 exact names taken ONLY from the package below that best show the plan). ${STYLE} Commander: ${JSON.stringify(commander)}. Found by code: ${JSON.stringify(facts)}. Core cards: ${JSON.stringify(pkg.core.map(brief))}. Themed staple swaps: ${JSON.stringify(pkg.bentStaples.map(brief))}`}];
@@ -170,7 +179,7 @@ async function write(env,date,{pick,ranked,window,commander,pkg,packageNames}){
  if([Object.values(sections).join(' '),examples.map(x=>x.why).join(' ')].some(x=>BANNED.test(x)))fail('Unsafe or unsupported editorial certainty');
  return {version:3,date,createdAt:new Date().toISOString(),commander:{name:commander.name,identity:commander.colors,oracle:commander.oracle,scryfall:commander.scryfall,edhrecCardUseRank:commander.rank,imageUrl:commander.imageUrl},theme:clean(proposal.theme,80),usualBuild:clean(proposal.usualBuild,70),hook:clean(proposal.hook,210),selectionReason:clean(proposal.selectionReason,220),sections,synergies:examples.slice(0,8),
   package:{core:pkg.core.map(x=>({name:x.name,url:x.url,price:x.price})),bentStaples,fillNote:pkg.fillNote,cost:{...pkg.cost,asOf:date,source:'Scryfall listed USD price of the printing Scryfall shows; cheaper printings may exist'}},
-  selection:selectionRecord(pick,ranked,window),
+  selection:selectionRecord(pick,ranked,window,learned),
   methodology:'Commander and cards picked by code from live Scryfall searches: it scores the cards that only work with this commander plus themed swaps for the usual lands, ramp, draw and removal, reading both faces of double-faced cards. The AI wrote the explanations from Oracle text. The EDHREC card-use rank is NOT the commander-as-leader deck count. Strategy adoption was not measured; interactions have not been playtested or judge-certified.',status:'AI-assisted and source-checked; not independently playtested'};
  }
 }

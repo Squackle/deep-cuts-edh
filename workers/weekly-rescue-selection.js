@@ -298,7 +298,7 @@ export function classify(cards,commander,themes,{newSince=null}={}){
 }
 const WEIGHTS={land:3,removal:2,ramp:1.5,draw:1.5,protection:1};
 const CAPS={land:5,removal:5,ramp:5,draw:5,protection:3};
-export function scorePackage({commander,themes,entries,total,votes=0,recent=[]}){
+export function scorePackage({commander,themes,entries,total,votes=0,recent=[],learned=null}){
  const core=entries.filter(e=>e.role==='core');
  const bent=entries.filter(e=>e.role!=='core'&&!e.staple&&e.strong);
  const byRole=Object.fromEntries(ROLES.map(r=>[r,bent.filter(e=>e.role===r).length]));
@@ -323,9 +323,45 @@ export function scorePackage({commander,themes,entries,total,votes=0,recent=[]})
   if(r.identity===id)variety*=0.7;
   if(Array.isArray(r.themeIds)&&used.some(t=>r.themeIds.includes(t.id)))variety*=0.6;
  }
+ const learnedX=learnedMultiplier(used,learned);
  const base=0.25*depth+0.45*bentNorm*themeWeight+0.10*specificity+0.08*obscurity+0.07*newSupport+0.05*nomination;
- const score=Math.round(1000*base*variety)/10;
- return {score,passed:!reasons.length,reasons,signals:{core:core.length,bent:byRole,bentTotal:bent.length,total,specificity:+specificity.toFixed(2),themeWeight:+themeWeight.toFixed(2),obscurity:+obscurity.toFixed(2),newCards:entries.filter(e=>e.isNew).length,votes,variety:+variety.toFixed(2)},themes:used.map(t=>({id:t.id,label:t.label}))};
+ const score=Math.round(1000*base*variety*learnedX)/10;
+ return {score,passed:!reasons.length,reasons,signals:{core:core.length,bent:byRole,bentTotal:bent.length,total,specificity:+specificity.toFixed(2),themeWeight:+themeWeight.toFixed(2),obscurity:+obscurity.toFixed(2),newCards:entries.filter(e=>e.isNew).length,votes,variety:+variety.toFixed(2),learned:+learnedX.toFixed(3)},themes:used.map(t=>({id:t.id,label:t.label,kind:t.kind}))};
+}
+
+// ---------- learning from reads, shares and Moxgate clicks ----------
+// signals: [{date,read,share,moxgate}] from the site's anonymous counts.
+// reports: [{date,themes:[{id,kind}]}] for past Rescues.
+// Each report's engagement is compared with the median; themes and theme
+// kinds that drew more than usual nudge similar picks up a little (at most
+// 10% either way), so the package check still decides.
+export function engagementWeights(signals,reports){
+ const usable=[];
+ for(const s of Array.isArray(signals)?signals:[]){
+  const read=Number(s?.read)||0;if(read<15)continue;
+  const rep=(reports||[]).find(r=>r.date===s.date);if(!rep||!rep.themes?.length)continue;
+  usable.push({e:read+3*(Number(s.share)||0)+5*(Number(s.moxgate)||0),themes:rep.themes});
+ }
+ if(usable.length<4)return null;
+ const sorted=usable.map(x=>x.e).sort((a,b)=>a-b);const median=Math.max(1,sorted[Math.floor(sorted.length/2)]);
+ const byId=new Map(),byKind=new Map();const add=(m,k,v)=>{if(!k)return;const a=m.get(k)||[];a.push(v);m.set(k,a)};
+ for(const x of usable){const v=Math.max(-2,Math.min(2,Math.log2(Math.max(1,x.e)/median)));for(const t of x.themes){add(byId,t.id,v);add(byKind,t.kind,v)}}
+ const avg=m=>new Map([...m].map(([k,a])=>[k,{n:a.length,v:a.reduce((s,y)=>s+y,0)/a.length}]));
+ return {byId:avg(byId),byKind:avg(byKind),reports:usable.length,median};
+}
+export function learnedMultiplier(themes,weights){
+ if(!weights||!themes?.length)return 1;
+ const vals=themes.map(t=>{const i=weights.byId.get(t.id);if(i&&i.n>=2)return i.v;const k=weights.byKind.get(t.kind);return k&&k.n>=2?k.v:0});
+ const m=vals.reduce((s,x)=>s+x,0)/vals.length;
+ return Math.max(0.9,Math.min(1.1,1+0.05*m));
+}
+// Themes of a past report: stored with v3 reports, derived from the stored
+// Oracle text for older ones.
+export function reportThemes(article,catalogs=FALLBACK_CATALOGS){
+ const stored=article?.selection?.themes;
+ if(Array.isArray(stored)&&stored.length&&stored.every(t=>t?.id&&t?.kind))return stored.map(t=>({id:t.id,kind:t.kind}));
+ const c=article?.commander;if(!c?.oracle)return [];
+ return detectThemes({name:c.name,oracle_text:c.oracle,type_line:'Legendary Creature'},catalogs).map(t=>({id:t.id,kind:t.kind}));
 }
 
 // ---------- the report's package ----------
@@ -447,29 +483,31 @@ export function themeQueries(commander,themes){
  return themes.map(t=>(t.typalBridge?`(${t.query} or (t:land (o:"creature type" or o:"reveal a")))`:t.query)+base);
 }
 // Triage: one combined search per candidate.
-export async function scoreCandidate(search,cand,catalogs,{recent=[],window=null}={}){
+export async function scoreCandidate(search,cand,catalogs,{recent=[],window=null,learned=null}={}){
  const commander=cand.card;const themes=detectThemes(commander,catalogs);
  if(!themes.length)return {...cand,score:0,passed:false,reasons:['no theme in its text'],themes:[]};
  const {cards,total}=await search(packageQuery(commander,themes));
  const entries=classify(cards,commander,themes,{newSince:window?.since||null});
- const result=scorePackage({commander,themes,entries,total,votes:cand.votes||0,recent});
+ const result=scorePackage({commander,themes,entries,total,votes:cand.votes||0,recent,learned});
  return {...cand,...result,themeDefs:themes,entries,cards,total};
 }
 // Final look for the best few: one search per theme, so cards for a narrow
 // theme (reveal lands, a rare creature type) are not crowded out by a broad one.
-export async function deepScore(search,scored,{recent=[],window=null}={}){
+export async function deepScore(search,scored,{recent=[],window=null,learned=null}={}){
  const commander=scored.card;const seen=new Set(scored.cards.map(c=>c.name));const cards=[...scored.cards];
  for(const query of themeQueries(commander,scored.themeDefs)){
   const {cards:found}=await search(query);
   for(const c of found)if(!seen.has(c.name)){seen.add(c.name);cards.push(c)}
  }
  const entries=classify(cards,commander,scored.themeDefs,{newSince:window?.since||null});
- const result=scorePackage({commander,themes:scored.themeDefs,entries,total:scored.total,votes:scored.votes||0,recent});
+ const result=scorePackage({commander,themes:scored.themeDefs,entries,total:scored.total,votes:scored.votes||0,recent,learned});
  return {...scored,...result,entries,deep:true};
 }
-export async function selectCommander({fetchJson,kv=null,date,recent=[],exclude=new Set(),log=()=>{}}){
+export async function selectCommander({fetchJson,kv=null,date,recent=[],exclude=new Set(),history=null,log=()=>{}}){
  const search=makeSearch(fetchJson);
  const catalogs=await loadCatalogs(fetchJson,kv);
+ const learned=history?engagementWeights(history.signals,(history.articles||[]).map(a=>({date:a.date,themes:reportThemes(a,catalogs)}))):null;
+ if(learned)log('learning from '+learned.reports+' reports');
  const skip=new Set([...exclude,...recent.map(r=>r.name)]);
  let window=null;
  try{const sets=await fetchJson(SCRYFALL+'/sets');window=newSetWindow(sets?.data,date)}catch{}
@@ -480,23 +518,23 @@ export async function selectCommander({fetchJson,kv=null,date,recent=[],exclude=
  try{const fresh=await newSetCandidates(search,date,window,catalogs,skip);hooks=fresh.hooks;add(fresh.candidates)}catch(e){log('new set check skipped: '+e.message)}
  const scored=[];
  for(const cand of pool.slice(0,15)){
-  try{scored.push(await scoreCandidate(search,cand,catalogs,{recent,window}))}catch(e){log('score failed for '+cand.card.name+': '+e.message)}
+  try{scored.push(await scoreCandidate(search,cand,catalogs,{recent,window,learned}))}catch(e){log('score failed for '+cand.card.name+': '+e.message)}
  }
  // Reach deeper when the package check filtered out most of the pool.
  if(scored.filter(s=>s.passed).length<3){
   const more=(await rankBandCandidates(search,date,new Set([...skip,...pool.map(p=>p.card.name)]),deeperPages(date),2)).slice(0,4);
-  for(const cand of more)try{scored.push(await scoreCandidate(search,cand,catalogs,{recent,window}))}catch(e){log('score failed for '+cand.card.name+': '+e.message)}
+  for(const cand of more)try{scored.push(await scoreCandidate(search,cand,catalogs,{recent,window,learned}))}catch(e){log('score failed for '+cand.card.name+': '+e.message)}
  }
  const byScore=(a,b)=>(b.passed-a.passed)||b.score-a.score||a.card.name.localeCompare(b.card.name);
  scored.sort(byScore);
  const finals=[];
- for(const s of scored.filter(x=>x.passed).slice(0,3)){try{finals.push(await deepScore(search,s,{recent,window}))}catch(e){log('deep score failed for '+s.card.name+': '+e.message)}}
+ for(const s of scored.filter(x=>x.passed).slice(0,3)){try{finals.push(await deepScore(search,s,{recent,window,learned}))}catch(e){log('deep score failed for '+s.card.name+': '+e.message)}}
  const ranked=[...finals.sort(byScore),...scored.filter(s=>!finals.some(f=>f.card.name===s.card.name))];
- return {ranked,window,hooks,catalogs};
+ return {ranked,window,hooks,catalogs,learned};
 }
 // A compact record of why a commander was picked, kept with the report.
-export function selectionRecord(pick,ranked,window){
- return {score:pick.score,source:pick.source,themes:pick.themes,signals:pick.signals,
+export function selectionRecord(pick,ranked,window,learned=null){
+ return {score:pick.score,learnedFrom:learned?learned.reports:0,source:pick.source,themes:pick.themes,signals:pick.signals,
   newSet:window?{since:window.since,sets:window.sets.map(s=>s.code)}:null,
   runnersUp:ranked.filter(r=>r!==pick&&r.passed).slice(0,3).map(r=>({name:r.card.name,score:r.score})),
   method:'Scored by code from Scryfall card searches: core cards plus themed land, ramp, draw, removal and protection swaps, both card faces read.'};

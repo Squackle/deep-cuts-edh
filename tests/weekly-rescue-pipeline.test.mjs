@@ -15,7 +15,7 @@ function allowedRoute(raw){
  try{
   const u=new URL(String(raw));
   if(u.username||u.password||u.hash||u.port)return false;
-  if(u.origin==='https://deepcutsedh.com')return u.pathname==='/api/nominations'&&!u.search;
+  if(u.origin==='https://deepcutsedh.com')return ['/api/nominations','/api/rescue-signals'].includes(u.pathname)&&!u.search;
   if(u.origin!=='https://api.scryfall.com')return false;
   if(u.pathname==='/cards/search'){const q=u.searchParams;return [...q.keys()].sort().join()==='dir,order,page,q,unique'&&q.get('unique')==='cards'&&/^\d+$/.test(q.get('page'))}
   return (u.pathname==='/cards/collection'||u.pathname==='/sets'||/^\/catalog\/[a-z-]+$/.test(u.pathname))&&!u.search;
@@ -53,7 +53,9 @@ test('Friday 10 a.m. Central publishes once, with the code-picked package and no
  assert.equal(list[0].imageUrl,report.commander.imageUrl);
  const output=reportHtml(report);assert.equal(report.commander.scryfall,LORD.scryfall_uri);assert.ok(commanderLink(output,LORD.scryfall_uri));assert.ok(output.includes('STRATEG'));assert.ok(!output.includes('<script>alert'));
  assert.match(output,/03 \/ The package/);assert.match(output,/06 \/ Our provisional verdict/);
- assert.match(output,/<b>3<\/b> staple swaps/);assert.match(output,/Fill the other \d+ with your usual lands/);
+ assert.match(output,/<b>3<\/b> staple swaps/);
+ assert.match(output,/data-rescue-date="2026-10-30"/);assert.match(output,/src="\/weekly-signals\.mjs"/);assert.match(output,/class="weekly-moxgate" href="https:\/\/www\.moxgate\.com\/"/);
+ assert.equal(report.selection.learnedFrom,0);assert.match(output,/Fill the other \d+ with your usual lands/);
  assert.ok(seen.every(allowedRoute));
  // The proposal prompt hands the AI the package; it never picks the commander.
  assert.match(ai.prompts[0],/You do not choose the commander or the cards/);
