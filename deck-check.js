@@ -1,6 +1,6 @@
 /* Deck Check page. Card data: Scryfall (browser, batched, rate-limited). Combo and land-denial flags:
    Commander Spellbook through /api/external. The pasted list is kept only in this browser. */
-import {parseDeckText,interpretImport,DECK_URL,key,canCommand,bracketCheck,healthCheck,readSpellbook,swapCandidates,allSwapAlts,pickSwaps,shareText,BRACKETS} from "./deck-check-core.js";
+import {parseDeckText,interpretImport,DECK_URL,key,canCommand,bracketCheck,pressureCheck,healthCheck,readSpellbook,swapCandidates,allSwapAlts,pickSwaps,shareText,BRACKETS,GC_CATEGORY_NAMES,winLines,canonicalText,encodeDeck,decodeDeck,podHash,readPodHash} from "./deck-check-core.js";
 import {GAME_CHANGERS_SOURCE} from "./game-changers.js";
 import {requestJson} from "./tool-request.js";
 import {supporterLevel,makeSnapshot,readVault,saveSnapshot,removeSnapshot,compareSnapshots,landOdds,pct} from "./deck-check-vault.js";
@@ -11,7 +11,7 @@ const STORE="deepcuts-deckcheck-v1";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const front=n=>String(n||"").split(" // ")[0];
 const say=t=>{$("dcStatus").textContent=t};
-let run=0,state=null;
+let run=0,state=null,fromLink=false;
 
 /* ---------- Scryfall ---------- */
 const cache=new Map();
@@ -42,7 +42,8 @@ $("dcForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const id=++run,text=$("dcInput").value.trim();
  if(!text){say("Paste a decklist first.");return}
- try{localStorage.setItem(STORE,text.slice(0,20000))}catch{}
+ const shared=fromLink;fromLink=false;
+ if(!shared)try{localStorage.setItem(STORE,text.slice(0,20000))}catch{}
  $("dcCheck").disabled=true;$("dcResults").hidden=true;
  try{
   let parsed;
@@ -62,7 +63,7 @@ $("dcForm").addEventListener("submit",async e=>{
   if(!commanders.length&&parsed.trailing.length&&parsed.trailing.every(n=>canCommand(card(n)))){
    commanders=parsed.trailing;
   }
-  state={parsed,missing,commanders:commanders.map(n=>card(n).name),spellbook:null,swapsReady:false};
+  state={parsed,missing,commanders:commanders.map(n=>card(n).name),spellbook:null,swapsReady:false,shared};
   render();
   await Promise.allSettled([loadSpellbook(id),loadSwaps(id)]);
   if(id!==run)return;
@@ -132,40 +133,73 @@ function stat(icon,label,value,tone,title){
 }
 function renderBracket(){
  const b=state.bracket=bracketCheck(entries(true),state.spellbook||{});
+ const p=state.pressure=pressureCheck(entries(true),b,state.spellbook||{});
  const root=$("dcBracket");root.replaceChildren();
  const head=mk("div","dc-bracket-head");
  const num=mk("div","dc-bracket-num",b.floor);num.setAttribute("aria-hidden","true");
  const title=mk("div");
  title.append(mk("h2",null,"Bracket "+b.floor+" · "+b.name),mk("p","dc-muted",(b.maybeOne?"Or 1, Exhibition, if it's built around a theme. ":"")+"Expect "+b.turns+(b.floor<5?" of setup before someone loses.":".")));
+ if(p.level!=="top")title.append(mk("p","dc-level dc-level-"+p.level,({up:"▲▲ ",strong:"▲ ",light:"▼ ",typical:"● "})[p.level]+p.label));
  head.append(num,title);root.append(head);
  const stats=mk("div","dc-stats");
- const sb=state.spellbook;
+ const sb=state.spellbook,tutorCount=p.tutors.length+(b.byCategory.tutors?.length||0);
  stats.append(
   stat("💎","Game Changers",b.gcs.length,b.gcs.length>3?"warn":b.gcs.length?"note":"",b.gcs.map(g=>g.name).join(", ")||"None"),
-  stat("⚡","Fast mana",b.fast.length,b.fast.length?"warn":""),
-  stat("🔗","2-card combos",sb?.combosChecked?b.twoCard.length:"?",b.twoCard.length?"warn":"",sb?.combosChecked?"Commander Spellbook":"Combo check unavailable"),
-  stat("⏩","Extra turns",b.extraTurnCards.length,b.extraTurnCards.length>1?"warn":""),
-  stat("🏚","Land denial",b.mld.length?"Yes":"No",b.mld.length?"low":"")
+  stat("⚡","Fast mana",b.fast.length,b.fast.length?"warn":"",b.fast.map(g=>g.name).join(", ")||"No fast mana Game Changers"),
+  stat("🔗","2-card combos",sb?.combosChecked?b.twoCard.length:"?",b.twoCard.length?"warn":"",sb?.combosChecked?"From Commander Spellbook":"Combo check unavailable"),
+  stat("🔍","Tutors",tutorCount,tutorCount>=6?"warn":"","Cards that find a nonland card. Land searches don't count."),
+  stat("⏩","Extra turns",b.extraTurnCards.length,b.extraTurnCards.length>1?"warn":"",b.extraTurnCards.join(", ")||"None"),
+  stat("🏚","Land denial",b.mld.length?"Yes":"No",b.mld.length?"low":"",b.mld.join(", ")||"None")
  );
  root.append(stats);
- if(b.top.length&&b.floor>2){
-  const why=mk("ul","dc-why");
-  for(const r of b.top.slice(0,4))why.append(mk("li",null,r.text+": "+[...new Set(r.cards)].slice(0,4).join(", ")));
-  root.append(why);
+ // Every rule the deck crosses, then what pushes it inside its bracket.
+ const why=mk("ul","dc-why");
+ for(const r of b.reasons){const li=mk("li");li.append(mk("span","dc-pill",r.bracket),document.createTextNode(r.text));why.append(li)}
+ for(const s of p.signals){const li=mk("li","dc-why-signal");li.append(mk("span","dc-pill dc-pill-up","▲"),document.createTextNode(s.text));why.append(li)}
+ if(!b.reasons.length&&!p.signals.length)why.append(mk("li",null,"No Game Changers, two-card combos, chained extra turns or land denial."));
+ root.append(why);
+ const cats=Object.entries(b.byCategory);
+ if(cats.length){
+  const gc=mk("p","dc-small");
+  gc.append(mk("span",null,"💎 "));
+  cats.forEach(([k,names],i)=>{if(i)gc.append(document.createTextNode(" · "));gc.append(mk("b",null,GC_CATEGORY_NAMES[k]+": "),document.createTextNode(names.join(", ")))});
+  root.append(gc);
  }
- if(b.gcs.length&&b.floor<=3)root.append(mk("p","dc-small","💎 "+b.gcs.map(g=>g.name).join(", ")));
- if(b.lower)root.append(mk("p","dc-small","To reach "+b.lower.bracket+" ("+BRACKETS[b.lower.bracket].name+"): cut "+b.lower.cut.slice(0,5).join(", ")+"."));
+ for(const step of b.ladder.slice(0,2))if(step.cut.length)root.append(mk("p","dc-small dc-cut","To play "+step.bracket+" "+step.name+": cut "+step.cut.slice(0,5).join(", ")+(step.cut.length>5?" +"+(step.cut.length-5):"")+"."));
+ const wins=winLines(sb);
+ if(wins.length){
+  const ul=mk("ul","dc-wins");
+  for(const c of wins.slice(0,5)){
+   const li=mk("li");
+   const label=c.cards.join(" + ")+(c.effects.length?" → "+c.effects.slice(0,2).join(", "):"");
+   if(c.id){const a=mk("a",null,label);a.href="https://commanderspellbook.com/combo/"+encodeURIComponent(c.id)+"/";a.target="_blank";a.rel="noopener noreferrer";li.append(a)}else li.append(document.createTextNode(label));
+   ul.append(li);
+  }
+  if(wins.length>5)ul.append(mk("li","dc-muted","+"+(wins.length-5)+" more"));
+  const box=mk("div","dc-wins-box");box.append(mk("h3",null,"🔗 Win lines"),ul);root.append(box);
+ }
  if(b.arguable.length)root.append(mk("p","dc-small","Debatable 2-card combo: "+b.arguable[0].join(" + ")+". Mention it to your table."));
  const actions=mk("div","dc-actions");
- const shareBtn=mk("button","dc-btn","Share card");shareBtn.type="button";shareBtn.addEventListener("click",shareCard);
+ const shareBtn=mk("button","dc-btn","Rule 0 card");shareBtn.type="button";shareBtn.addEventListener("click",shareCard);
+ const linkBtn=mk("button","dc-btn dc-btn-quiet","Copy pod link");linkBtn.type="button";
+ linkBtn.title="A link that opens this check for anyone in your pod";
+ linkBtn.addEventListener("click",()=>copy(linkBtn,async()=>await podLink(),"Copy pod link"));
  const copyBtn=mk("button","dc-btn dc-btn-quiet","Copy text");copyBtn.type="button";
- copyBtn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(currentShareText());copyBtn.textContent="Copied"}catch{copyBtn.textContent="Copy failed"}setTimeout(()=>copyBtn.textContent="Copy text",1800)});
- actions.append(shareBtn,copyBtn);root.append(actions);
- const fine=mk("p","dc-fine","Brackets also depend on intent, so talk it over before you play. ");
+ copyBtn.addEventListener("click",()=>copy(copyBtn,async()=>await currentShareText(),"Copy text"));
+ actions.append(shareBtn,linkBtn,copyBtn);root.append(actions);
+ const fine=mk("p","dc-fine","Cards set the floor; how you play sets the rest, so talk it over before you play. ");
  const a=mk("a",null,"Wizards' rules, Dec 14 2026");a.href=GAME_CHANGERS_SOURCE;a.target="_blank";a.rel="noopener noreferrer";
  fine.append(a);root.append(fine);
 }
-const currentShareText=()=>shareText({commanders:state.commanders,bracket:state.bracket,health:state.health});
+async function copy(btn,get,label){
+ try{await navigator.clipboard.writeText(await get());btn.textContent="Copied"}catch{btn.textContent="Copy failed"}
+ setTimeout(()=>btn.textContent=label,1800);
+}
+async function podLink(){
+ const text=canonicalText(state.commanders,entries(false).map(e=>({name:e.name,qty:e.qty})));
+ return location.origin+"/deck-check"+podHash(await encodeDeck(text));
+}
+const currentShareText=async()=>shareText({commanders:state.commanders,bracket:state.bracket,health:state.health,pressure:state.pressure,link:await podLink().catch(()=>null)});
 
 function renderHealth(){
  const h=state.health=healthCheck(entries(true),state.commanders.map(card));
@@ -233,25 +267,30 @@ function wrap(ctx,text,x,y,width,lh,maxLines){
  return y+lh;
 }
 function drawCard(){
- const b=state.bracket,h=state.health,W=1080,H=1080;
+ const b=state.bracket,h=state.health,p=state.pressure,W=1080,H=1350;
  const cv=document.createElement("canvas");cv.width=W;cv.height=H;
  const x=cv.getContext("2d");
  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#1e342b");g.addColorStop(1,"#0d1410");
  x.fillStyle=g;x.fillRect(0,0,W,H);
  x.strokeStyle="#cfb179";x.lineWidth=4;x.strokeRect(36,36,W-72,H-72);
- x.fillStyle="#cfb179";x.font="800 28px system-ui,sans-serif";x.fillText("DEEP CUTS EDH · DECK CHECK",80,110);
+ x.fillStyle="#cfb179";x.font="800 28px system-ui,sans-serif";x.fillText("RULE 0 · DEEP CUTS EDH",80,110);
  x.fillStyle="#f7edda";x.font="700 54px Georgia,serif";
  let y=wrap(x,state.commanders.join(" + ")||"Commander deck",80,190,920,62,2);
- // Bracket badge
  x.beginPath();x.arc(190,y+120,105,0,Math.PI*2);x.fillStyle="#e2c488";x.fill();
  x.fillStyle="#1e342b";x.font="700 140px Georgia,serif";x.textAlign="center";x.fillText(String(b.floor),190,y+168);x.textAlign="left";
- x.fillStyle="#f7edda";x.font="700 60px Georgia,serif";x.fillText(b.name,330,y+100);
- x.fillStyle="#d8d6c4";x.font="400 34px system-ui,sans-serif";x.fillText((b.maybeOne?"or 1 Exhibition · ":"")+b.turns,330,y+150);
- y+=280;
- const row=(icon,label,value)=>{x.fillStyle="#cfb179";x.font="700 34px system-ui,sans-serif";x.fillText(icon+"  "+label,80,y);x.fillStyle="#f7edda";x.textAlign="right";x.fillText(String(value),1000,y);x.textAlign="left";y+=58};
- row("💎","Game Changers",b.gcs.length);
- if(b.gcs.length){x.fillStyle="#d8d6c4";x.font="400 28px system-ui,sans-serif";y=wrap(x,b.gcs.map(g=>g.name).join(", "),120,y-10,880,38,3)+6}
- row("🔗","Two-card combos",b.combosChecked?b.twoCard.length:"not checked");
+ x.fillStyle="#f7edda";x.font="700 60px Georgia,serif";x.fillText(b.name,330,y+88);
+ x.fillStyle="#d8d6c4";x.font="400 34px system-ui,sans-serif";x.fillText((b.maybeOne?"or 1 Exhibition · ":"")+b.turns,330,y+140);
+ if(p&&p.level!=="top"){x.fillStyle=p.level==="up"||p.level==="strong"?"#e8c77a":"#a9d8a0";x.font="700 32px system-ui,sans-serif";wrap(x,p.label,330,y+190,670,38,2)}
+ y+=300;
+ const row=(icon,label,value,detail)=>{
+  x.fillStyle="#cfb179";x.font="700 34px system-ui,sans-serif";x.fillText(icon+"  "+label,80,y);
+  x.fillStyle="#f7edda";x.textAlign="right";x.fillText(String(value),1000,y);x.textAlign="left";y+=50;
+  if(detail){x.fillStyle="#d8d6c4";x.font="400 28px system-ui,sans-serif";y=wrap(x,detail,120,y-6,880,38,2)+8}else y+=8;
+ };
+ const wins=winLines(state.spellbook);
+ row("💎","Game Changers",b.gcs.length,b.gcs.map(g=>g.name).join(", "));
+ row("🔗","Win combos",b.combosChecked?wins.length:"not checked",wins.slice(0,3).map(c=>c.cards.join(" + ")).join(" · "));
+ row("🔍","Tutors",p?p.tutors.length+(b.byCategory.tutors?.length||0):"?");
  row("⏩","Extra-turn cards",b.extraTurnCards.length);
  row("🏚","Mass land denial",b.mld.length?"yes":"no");
  if(h)row("⛰","Lands · avg MV",h.metrics.lands+" · "+(h.metrics.avgMV??"?"));
@@ -264,13 +303,13 @@ async function shareCard(){
  const cv=drawCard();
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
  if(!blob){say("Couldn't make the image on this device.");return}
- const file=new File([blob],"deck-check.png",{type:"image/png"});
+ const file=new File([blob],"rule-0.png",{type:"image/png"});
  try{
-  if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text:currentShareText()});return}
+  if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text:await currentShareText()});return}
  }catch(e){if(e?.name==="AbortError")return}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="deck-check.png";document.body.append(a);a.click();a.remove();
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rule-0.png";document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
- say("Saved deck-check.png.");
+ say("Saved rule-0.png.");
 }
 
 /* ---------- Supporter extras ---------- */
@@ -288,7 +327,7 @@ async function loadLevel(){
 }
 const storage=()=>{try{return window.localStorage}catch{return null}};
 function autoSave(){
- if(!(level>=1)||!state?.commanders?.length||!storage())return;
+ if(!(level>=1)||!state?.commanders?.length||state.shared||!storage())return;
  try{
   saveSnapshot(storage(),makeSnapshot({commanders:state.commanders,cards:entries(true).map(e=>({name:e.name,qty:e.qty})),bracket:state.bracket,health:state.health,text:state.text}));
   renderVault();
@@ -379,6 +418,15 @@ function renderCompare([older,newer]){
 }
 
 /* ---------- Start ---------- */
-try{const saved=localStorage.getItem(STORE);if(saved&&!$("dcInput").value)$("dcInput").value=saved}catch{}
-$("dcClear").addEventListener("click",()=>{$("dcInput").value="";try{localStorage.removeItem(STORE)}catch{}run++;$("dcResults").hidden=true;say("");$("dcInput").focus()});
+// A pod link opens with the shared list and checks it right away, without replacing your own saved list.
+async function openPodLink(){
+ const code=readPodHash(location.hash);if(!code)return false;
+ const text=await decodeDeck(code);
+ if(!text){say("That pod link is damaged. Ask for a new one.");return false}
+ fromLink=true;$("dcInput").value=text;$("dcForm").requestSubmit();
+ return true;
+}
+openPodLink().then(opened=>{if(opened)return;try{const saved=localStorage.getItem(STORE);if(saved&&!$("dcInput").value)$("dcInput").value=saved}catch{}});
+addEventListener("hashchange",openPodLink);
+$("dcClear").addEventListener("click",()=>{$("dcInput").value="";if(location.hash)history.replaceState(null,"",location.pathname);try{localStorage.removeItem(STORE)}catch{}run++;$("dcResults").hidden=true;say("");$("dcInput").focus()});
 loadLevel();
