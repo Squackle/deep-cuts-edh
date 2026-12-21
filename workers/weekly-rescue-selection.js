@@ -26,7 +26,7 @@ export const ROLE_LABELS={land:'Land',ramp:'Ramp',draw:'Card draw',removal:'Remo
 export const ROLES=Object.keys(ROLE_LABELS);
 // Cards played in nearly every deck (Sol Ring, Swords to Plowshares...) are
 // staples anyway, so they never count as a themed swap.
-export const STAPLE_RANK=250;
+export const STAPLE_RANK=400;
 const SEARCH_GAP_MS=550; // Scryfall allows 2 searches per second.
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -127,7 +127,7 @@ export const pluralType=t=>IRREGULAR[t]||(/(?:s|x|ch|sh)$/.test(t)?t+'es':/[^aei
 // rarely bend the 99, so only race-like types count as "own type" typal.
 const CLASS_TYPES=new Set('Advisor Ally Archer Artificer Assassin Bard Berserker Citizen Cleric Coward Detective Druid Employee Knight Mercenary Monk Noble Ninja Peasant Pilot Performer Pirate Rebel Rogue Samurai Scout Shaman Soldier Survivor Warlock Warrior Wizard Human God Child Wall'.split(' '));
 // Keywords that are everywhere, or that every deck does anyway.
-const COMMON_KEYWORDS=new Set('activate attach cast counter create destroy discard double exchange exile fight play reveal sacrifice search shuffle tap untap transform convert flying first strike double strike deathtouch defender flash haste hexproof indestructible lifelink menace reach trample vigilance ward protection enchant equip landfall mill scry vote meld assemble partner companion choose time travel open an attraction roll to visit'.split(' '));
+const COMMON_KEYWORDS=new Set([...'activate attach cast counter create destroy discard double exchange exile fight play reveal sacrifice search shuffle tap untap transform convert flying first strike double strike deathtouch defender flash haste hexproof indestructible lifelink menace reach trample vigilance ward protection enchant equip landfall mill scry vote meld assemble partner companion choose time travel open an attraction roll to visit'.split(' '),'partner with','friends forever','choose a background','doctor\'s companion','more than meets the eye','living weapon','for mirrodin!','backup','food','treasure','clue','blood','map']);
 
 const q=s=>`"${String(s).replace(/"/g,'')}"`;
 const has=(card,re)=>re.test(lower(noReminder(oracleText(card))));
@@ -168,7 +168,7 @@ const RULES=[
  {id:'big-power',label:'Big creatures',weight:0.65,detect:/\bpower (?:\d+) or greater\b|\bgreatest power\b|\btotal power\b/,query:'pow>=4',test:card=>Number(faces(card)[0]?.power??card?.power)>=4},
  {id:'toughness',label:'Toughness and walls',weight:0.85,detect:/\btoughness rather than\b|\btoughness greater than its power\b|\bdefender\b/,query:'(kw:defender or o:"toughness rather than its power" or tou>pow)',test:card=>keywords(card).includes('defender')||has(card,/toughness rather than/)||Number(card?.toughness)>Number(card?.power)},
  {id:'x-spells',label:'X spells',weight:0.8,detect:/\{x\}|\bx spells?\b|\bvalue of x\b/,query:'(o:"{X}" or m:{X})',test:card=>/\{X\}/.test(oracleText(card))||/\{X\}/.test(String(card?.mana_cost||faces(card).map(f=>f.mana_cost).join('')))},
- {id:'colorless',label:'Colorless spells',weight:0.75,detect:/\bcolorless\b|\{c\}/,query:'((c:c -t:land) or o:"{C}")',test:card=>(Array.isArray(card?.colors)&&!card.colors.length&&!hasLandFace(card))||/\{C\}/.test(oracleText(card))},
+ {id:'colorless',label:'Colorless spells',weight:0.75,detect:/\bcolorless (?:spells?|creatures?|permanents?|mana)\b|\{c\}/,query:'(o:"{C}" or t:eldrazi or o:"colorless spell")',test:card=>/\{C\}|colorless spell/.test(oracleText(card))||hasType(card,'Eldrazi')},
  {id:'snow',label:'Snow',weight:0.95,detect:/\bsnow\b/,query:'(t:snow or o:snow)',test:card=>/\bSnow\b/.test(typeLine(card))||has(card,/\bsnow\b/)},
  {id:'energy',label:'Energy',weight:0.95,detect:/\{e\}|\benergy\b/,query:'o:"{E}"',test:card=>/\{E\}/.test(oracleText(card))},
  {id:'dice',label:'Dice rolling',weight:0.95,detect:/\broll(?:s)? (?:a|one or more|two)? ?(?:d\d+|dice|die)\b|\bd20\b/,query:'(o:"roll a" or o:"d20" or o:"roll one or more")',test:/roll a\b|\bd20\b|roll one or more/},
@@ -196,6 +196,8 @@ const ruleTest=rule=>typeof rule.test==='function'?rule.test:(card=>has(card,rul
 // does not read as a Merfolk payoff.
 function commanderTextFor(card){
  let text=noReminder(oracleText(card));
+ // Its own keyword phrases ("More Than Meets the Eye", "Partner with X") are not themes or types.
+ for(const kw of Array.isArray(card?.keywords)?card.keywords:[])if(COMMON_KEYWORDS.has(lower(kw)))text=text.replace(new RegExp('\\b'+escapeRe(kw)+'\\b[^\\n]*','gi'),' ');
  const names=[card?.name,...faces(card).map(f=>f?.name)].filter(Boolean);
  for(const n of names){for(const part of [n,String(n).split(',')[0]])if(part&&part.length>2)text=text.split(part).join('CARDNAME')}
  return text;
@@ -216,7 +218,7 @@ export function detectThemes(commander,catalogs=FALLBACK_CATALOGS){
  // Its own creature type, when that type is a race rather than a job: few such
  // cards exist, so changelings fill the deck (Nephilim, Treefolk...).
  if(isCreature(commander))for(const type of subtypes(commander).filter(t=>types.has(t)&&!CLASS_TYPES.has(t)&&!mentioned.has(t)).slice(0,1)){
-  themes.push({id:'typal-'+lower(type),label:type+' typal',kind:'own-typal',type,weight:0.55,query:typalQuery(type),test:typalTest(type),typalBridge:true,at:5e8});
+  themes.push({id:'typal-'+lower(type),label:type+' typal',kind:'own-typal',type,weight:0.6,query:typalQuery(type),test:typalTest(type),typalBridge:true,at:5e8});
  }
  // Artifact, enchantment, land and spell subtypes (Saga, Room, Desert, Food...).
  const sub=[...(catalogs.artifactTypes||[]),...(catalogs.enchantmentTypes||[]),...(catalogs.landTypes||[]).filter(t=>!['Plains','Island','Swamp','Mountain','Forest'].includes(t)),...(catalogs.spellTypes||[])];
@@ -234,7 +236,7 @@ export function detectThemes(commander,catalogs=FALLBACK_CATALOGS){
  }
  // Mechanics the text names (ninjutsu, investigate, connive...).
  for(const kw of catalogs.keywords||[]){
-  const k=lower(kw);if(k.length<4||COMMON_KEYWORDS.has(k)||themes.some(t=>t.id==='kw-'+k||t.query.includes(k)))continue;
+  const k=lower(kw);if(k.length<4||COMMON_KEYWORDS.has(k)||themes.some(t=>t.id==='kw-'+k||t.id==='sub-'+k||t.query.includes(k)))continue;
   const re=new RegExp('\\b'+escapeRe(k)+'(?:s|ed|ing)?\\b');const m=low.search(re);if(m<0)continue;
   themes.push({id:'kw-'+k,label:kw[0].toUpperCase()+kw.slice(1),kind:'mechanic',weight:0.9,query:`(kw:${q(k)} or o:${q(k)})`,test:card=>keywords(card).includes(k)||has(card,re),at:m});
  }
@@ -279,21 +281,26 @@ export function classify(cards,commander,themes,{newSince=null}={}){
   const typeLand=info.role==='land'&&!info.spellRole&&TYPE_LAND.test(oracleText(card));
   if(!matched.length&&!typeLand)continue;
   if(isChangeling(card))changelings++;
+  // Only specific themes make a staple slot a real swap. A land that only
+  // "counts" because the commander likes lands is just a land.
+  const strongThemes=matched.filter(id=>{const t=themes.find(x=>x.id===id);return t&&t.weight>=0.6&&!(id==='lands'&&info.role==='land'&&!info.spellRole)});
   const rank=Number.isInteger(card.edhrec_rank)?card.edhrec_rank:null;
   const released=String(card.released_at||'');
-  entries.push({card,name:card.name,role:info.role,spellRole:info.spellRole||null,themes:matched,typeLand,rank,
+  entries.push({card,name:card.name,role:info.role,spellRole:info.spellRole||null,themes:matched,strong:strongThemes.length>0,typeLand,rank,
    staple:rank!==null&&rank<=STAPLE_RANK,isNew:!!newSince&&released>=newSince&&card.reprint===false,
    price:Number.isFinite(Number(card.prices?.usd))?Number(card.prices.usd):null});
  }
  // Type-caring lands only bend when the deck really can reveal any type.
  const bridge=themes.some(t=>t.typalBridge)&&changelings>=6;
- return entries.filter(e=>e.themes.length||(e.typeLand&&bridge)).map(e=>({...e,bridge:e.typeLand&&!e.themes.length}));
+ return entries.filter(e=>e.themes.length||(e.typeLand&&bridge)).map(e=>({...e,bridge:e.typeLand&&!e.themes.length,strong:e.strong||(e.typeLand&&bridge)}))
+  // A land matched only by "lands matter" is neither core nor a swap.
+  .filter(e=>!(e.role==='land'&&!e.strong&&!e.spellRole));
 }
 const WEIGHTS={land:3,removal:2,ramp:1.5,draw:1.5,protection:1};
 const CAPS={land:5,removal:5,ramp:5,draw:5,protection:3};
 export function scorePackage({commander,themes,entries,total,votes=0,recent=[]}){
  const core=entries.filter(e=>e.role==='core');
- const bent=entries.filter(e=>e.role!=='core'&&!e.staple);
+ const bent=entries.filter(e=>e.role!=='core'&&!e.staple&&e.strong);
  const byRole=Object.fromEntries(ROLES.map(r=>[r,bent.filter(e=>e.role===r).length]));
  const bentRaw=ROLES.reduce((s,r)=>s+Math.min(byRole[r],CAPS[r])*WEIGHTS[r],0);
  const breadth=ROLES.filter(r=>byRole[r]>=2).length;
@@ -330,7 +337,7 @@ export function buildPackage(entries,themes){
  const byFit=(a,b)=>b.themes.length-a.themes.length||firstTheme(a)-firstTheme(b)||(a.rank??1e6)-(b.rank??1e6);
  const core=entries.filter(e=>e.role==='core').sort(byFit).slice(0,22);
  const perRole={};const bent=[];
- for(const e of entries.filter(e=>e.role!=='core'&&!e.staple).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||byFit(a,b))){
+ for(const e of entries.filter(e=>e.role!=='core'&&!e.staple&&e.strong).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||byFit(a,b))){
   perRole[e.role]=(perRole[e.role]||0)+1;if(perRole[e.role]<=3&&bent.length<10)bent.push(e);
  }
  const priced=[...core,...bent].filter(e=>e.price!==null);
@@ -342,11 +349,11 @@ export function buildPackage(entries,themes){
 }
 // Plain fallback note for a bent staple when the AI's note is missing or weak.
 export function bentNote(staple,themes){
- const labels=themes.filter(t=>(staple.themes||[]).includes(t.id)).map(t=>t.label.toLowerCase());
- const why=labels.length?`it also counts for ${labels.join(' and ')}`:'changelings let it reveal any creature type';
- if(staple.spellRole&&staple.spellRole!=='spell')return `Takes a land slot, and its other face is ${staple.spellRole==='removal'?'removal':staple.spellRole==='protection'?'protection':ROLE_LABELS[staple.spellRole]?.toLowerCase()||'a spell'} when you need it${labels.length?'; '+why:''}.`;
- if(staple.spellRole)return `Takes a land slot, and its other face is a spell; ${why}.`;
- return `${ROLE_LABELS[staple.role]||'A staple'} slot that pulls double duty: ${why}.`;
+ const labels=themes.filter(t=>(staple.themes||[]).includes(t.id)).map(t=>t.label);
+ const works=labels.length?`it also works with ${labels.join(' and ')}`:'changelings let it reveal any creature type';
+ const face={removal:'removal',protection:'protection',draw:'card draw',ramp:'ramp'}[staple.spellRole];
+ if(staple.spellRole)return `Takes a land slot, and its other face is ${face||'a spell'} when you need it${labels.length?'; '+works:''}.`;
+ return `${ROLE_LABELS[staple.role]||'A staple'} slot, but ${works}.`;
 }
 
 // ---------- candidate pool ----------
@@ -432,13 +439,30 @@ export async function newSetCandidates(search,date,window,catalogs,exclude,limit
 }
 
 // ---------- whole selection ----------
+export function themeQueries(commander,themes){
+ const base=` id<=${identity(commander)} legal:commander game:paper -t:basic`;
+ return themes.map(t=>(t.typalBridge?`(${t.query} or (t:land (o:"creature type" or o:"reveal a")))`:t.query)+base);
+}
+// Triage: one combined search per candidate.
 export async function scoreCandidate(search,cand,catalogs,{recent=[],window=null}={}){
  const commander=cand.card;const themes=detectThemes(commander,catalogs);
  if(!themes.length)return {...cand,score:0,passed:false,reasons:['no theme in its text'],themes:[]};
  const {cards,total}=await search(packageQuery(commander,themes));
  const entries=classify(cards,commander,themes,{newSince:window?.since||null});
  const result=scorePackage({commander,themes,entries,total,votes:cand.votes||0,recent});
- return {...cand,...result,themeDefs:themes,entries};
+ return {...cand,...result,themeDefs:themes,entries,cards,total};
+}
+// Final look for the best few: one search per theme, so cards for a narrow
+// theme (reveal lands, a rare creature type) are not crowded out by a broad one.
+export async function deepScore(search,scored,{recent=[],window=null}={}){
+ const commander=scored.card;const seen=new Set(scored.cards.map(c=>c.name));const cards=[...scored.cards];
+ for(const query of themeQueries(commander,scored.themeDefs)){
+  const {cards:found}=await search(query);
+  for(const c of found)if(!seen.has(c.name)){seen.add(c.name);cards.push(c)}
+ }
+ const entries=classify(cards,commander,scored.themeDefs,{newSince:window?.since||null});
+ const result=scorePackage({commander,themes:scored.themeDefs,entries,total:scored.total,votes:scored.votes||0,recent});
+ return {...scored,...result,entries,deep:true};
 }
 export async function selectCommander({fetchJson,kv=null,date,recent=[],exclude=new Set(),log=()=>{}}){
  const search=makeSearch(fetchJson);
@@ -457,10 +481,14 @@ export async function selectCommander({fetchJson,kv=null,date,recent=[],exclude=
  }
  // Reach deeper when the package check filtered out most of the pool.
  if(scored.filter(s=>s.passed).length<3){
-  const more=await rankBandCandidates(search,date,new Set([...skip,...pool.map(p=>p.card.name)]),deeperPages(date),3);
+  const more=(await rankBandCandidates(search,date,new Set([...skip,...pool.map(p=>p.card.name)]),deeperPages(date),2)).slice(0,4);
   for(const cand of more)try{scored.push(await scoreCandidate(search,cand,catalogs,{recent,window}))}catch(e){log('score failed for '+cand.card.name+': '+e.message)}
  }
- const ranked=scored.sort((a,b)=>(b.passed-a.passed)||b.score-a.score||a.card.name.localeCompare(b.card.name));
+ const byScore=(a,b)=>(b.passed-a.passed)||b.score-a.score||a.card.name.localeCompare(b.card.name);
+ scored.sort(byScore);
+ const finals=[];
+ for(const s of scored.filter(x=>x.passed).slice(0,3)){try{finals.push(await deepScore(search,s,{recent,window}))}catch(e){log('deep score failed for '+s.card.name+': '+e.message)}}
+ const ranked=[...finals.sort(byScore),...scored.filter(s=>!finals.some(f=>f.card.name===s.card.name))];
  return {ranked,window,hooks,catalogs};
 }
 // A compact record of why a commander was picked, kept with the report.

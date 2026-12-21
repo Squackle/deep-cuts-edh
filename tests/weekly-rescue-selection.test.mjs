@@ -97,3 +97,12 @@ test('selectCommander: code picks the strongest package from a mixed pool, with 
  assert.equal(ranked[0].card.name,'Test Nephilim');assert.equal(ranked[0].passed,true);
  assert.ok(ranked.some(r=>r.source==='nomination'&&r.votes===4));
 });
+
+test('lands that only "count" for a lands commander are not swaps, and own keyword phrases are not creature types',()=>{
+ const lf=commander('Test Landfall','Landfall — Whenever a land you control enters, create a 1/1 Plant creature token.',{colors:['G']});
+ const themes=detectThemes(lf,catalogs);
+ const plainLand=card('Plain Green Land',{type:'Land',oracle:'Plain Green Land enters tapped. When it enters, you gain 1 life.\n{T}: Add {G}. Lands you control are fine.',colors:['G']});
+ assert.equal(classify([plainLand],lf,themes).length,0);
+ const bot=commander('Test Robot','More Than Meets the Eye {2}{U}\nWhenever you cast an artifact spell, scry 1.',{colors:['U'],keywords:['More Than Meets the Eye'],subtype:'Robot'});
+ assert.ok(!detectThemes(bot,{...catalogs,creatureTypes:[...catalogs.creatureTypes,'Eye']}).some(t=>t.id==='typal-eye'));
+});
