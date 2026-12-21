@@ -106,3 +106,13 @@ test('lands that only "count" for a lands commander are not swaps, and own keywo
  const bot=commander('Test Robot','More Than Meets the Eye {2}{U}\nWhenever you cast an artifact spell, scry 1.',{colors:['U'],keywords:['More Than Meets the Eye'],subtype:'Robot'});
  assert.ok(!detectThemes(bot,{...catalogs,creatureTypes:[...catalogs.creatureTypes,'Eye']}).some(t=>t.id==='typal-eye'));
 });
+
+test('reveal lands unlocked by changelings lead the land swaps in the package',()=>{
+ const neph=commander('Test Nephilim','Whenever Test Nephilim deals combat damage to a player, draw a card for each creature you control.',{subtype:'Nephilim',colors:['U']});
+ const themes=detectThemes(neph,catalogs);
+ const named=Array.from({length:4},(_,i)=>card('Nephilim Land '+i,{type:'Land',oracle:'{T}: Add {U}. Spend this mana only on Nephilim spells.',rank:5000}));
+ const cards=[...Array.from({length:14},(_,i)=>changeling(i)),...named,reveal('Wanderwine Hub','Merfolk')];
+ const pkg=buildPackage(classify(cards,neph,themes),themes);
+ assert.equal(pkg.bentStaples[0].name,'Wanderwine Hub');
+ assert.match(bentNote(pkg.bentStaples[0],themes),/changelings let it reveal any creature type/);
+});

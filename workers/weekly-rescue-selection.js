@@ -337,7 +337,10 @@ export function buildPackage(entries,themes){
  const byFit=(a,b)=>b.themes.length-a.themes.length||firstTheme(a)-firstTheme(b)||(a.rank??1e6)-(b.rank??1e6);
  const core=entries.filter(e=>e.role==='core').sort(byFit).slice(0,22);
  const perRole={};const bent=[];
- for(const e of entries.filter(e=>e.role!=='core'&&!e.staple&&e.strong).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||byFit(a,b))){
+ // Within a role, the surprising swaps lead: reveal lands that changelings
+ // unlock, then two-faced lands whose spell side fits a theme.
+ const distinct=e=>(e.bridge?2:0)+(e.spellRole&&e.themes.some(t=>t!=='lands'&&t!=='spells')?1:0);
+ for(const e of entries.filter(e=>e.role!=='core'&&!e.staple&&e.strong).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||distinct(b)-distinct(a)||byFit(a,b))){
   perRole[e.role]=(perRole[e.role]||0)+1;if(perRole[e.role]<=3&&bent.length<10)bent.push(e);
  }
  const priced=[...core,...bent].filter(e=>e.price!==null);
