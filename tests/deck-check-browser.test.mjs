@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {launchBrowser} from './helpers/browser.mjs';
+import {encodeDeck,podHash} from '../deck-check-core.js';
 const origin='http://deckcheck.test';
 const types={'.html':'text/html','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.svg':'image/svg+xml','.png':'image/png'};
 const card=(name,o={})=>({name,cmc:3,type_line:'Creature — Bear',oracle_text:'Trample',color_identity:['G'],legalities:{commander:'legal'},prices:{usd:'0.50'},edhrec_rank:5000,...o});
@@ -55,7 +56,11 @@ test('Deck Check shows bracket, health and swaps for a pasted list on a phone',{
   assert.match(await page.locator('#dcCommander').textContent(),/Test Commander/);
   assert.match(await page.locator('#dcNotes').textContent(),/Mystery Card/);
   const bracket=await page.locator('#dcBracket').textContent();
-  assert.match(bracket,/Bracket 4/);assert.match(bracket,/Ancient Tomb/);
+  assert.match(bracket,/Bracket 4/);assert.match(bracket,/Ancient Tomb is Permanent Fast Mana\. Clash allows none\./);
+  assert.match(bracket,/Plays like 3 Clash apart from Ancient Tomb/);
+  assert.match(bracket,/To play 3 Clash: cut Ancient Tomb\./);
+  assert.equal(await page.getByRole('button',{name:'Rule 0 card'}).count(),1);
+  assert.equal(await page.getByRole('button',{name:'Copy pod link'}).count(),1);
   const health=await page.locator('#dcHealth').textContent();
   assert.match(health,/36\/36/);
   assert.ok(await page.locator('#dcHealth .dc-fixes li').count()>=1);
@@ -89,5 +94,24 @@ test('Deck Check asks which commander when the list does not say',{timeout:45000
   await page.locator('#dcCommander strong',{hasText:'Test Commander'}).waitFor();
   await page.waitForFunction(()=>document.querySelector('#dcBracket')?.textContent.includes('Bracket'));
   assert.deepEqual(calls.external,['combos']);
+ }finally{await browser.close()}
+});
+
+test('A pod link opens and checks the shared list without replacing the saved one',{timeout:45000},async()=>{
+ const browser=await launchBrowser();
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:850}});
+  const calls={scryfall:0,external:[]};
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await fixture(page,calls);
+  await page.goto(origin+'/deck-check',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>localStorage.setItem('deepcuts-deckcheck-v1','my own list'));
+  const hash=podHash(await encodeDeck(decklist));
+  await page.goto(origin+'/deck-check'+hash,{waitUntil:'domcontentloaded'});
+  await page.locator('#dcStatus').filter({hasText:/^Done\.$/}).waitFor();
+  assert.match(await page.locator('#dcCommander').textContent(),/Test Commander/);
+  assert.match(await page.locator('#dcBracket').textContent(),/Bracket 4/);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('deepcuts-deckcheck-v1')),'my own list');
+  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });

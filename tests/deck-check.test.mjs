@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {parseDeckText,interpretImport,DECK_URL,roles,isLand,bracketCheck,healthCheck,readSpellbook,pickSwaps,swapCandidates,SWAPS,shareText,key,landTarget} from "../deck-check-core.js";
+import {parseDeckText,interpretImport,DECK_URL,roles,isLand,bracketCheck,healthCheck,readSpellbook,pickSwaps,swapCandidates,SWAPS,shareText,key,landTarget,isTutor,isRitual,isCheapMana,isFreeSpell,pressureCheck,canCommand,encodeDeck,decodeDeck,readPodHash,podHash,canonicalText} from "../deck-check-core.js";
 import {GAME_CHANGER_NAMES,GAME_CHANGER_CATEGORIES,gameChangerInfo,GAME_CHANGERS_AS_OF} from "../game-changers.js";
 import {GAME_CHANGERS} from "../shared.js";
 
@@ -159,4 +159,89 @@ test("Deck Check page uses the site template, is listed and avoids unsafe HTML",
  assert.doesNotMatch(js,/innerHTML|insertAdjacentHTML|document\.write/);
  assert.match(fs.readFileSync("sitemap.xml","utf8"),/\/deck-check<\/loc>/);
  assert.match(fs.readFileSync("header-profile.js","utf8"),/\["Deck Check","\/deck-check"\]/);
+});
+
+test("bracket reasons are plain sentences and name what to cut",()=>{
+ const tomb=bracketCheck(deckOf([C("Ancient Tomb",{type_line:"Land"}),C("Rhystic Study")]).rows);
+ assert.equal(tomb.top[0].text,"Ancient Tomb is Permanent Fast Mana. Clash allows none.");
+ assert.ok(tomb.reasons.some(r=>r.text==="2 Game Changers: Ancient Tomb, Rhystic Study. Brackets 1 and 2 allow none."));
+ assert.deepEqual(tomb.ladder.map(l=>[l.bracket,l.cut]),[[3,["Ancient Tomb"]],[2,["Ancient Tomb","Rhystic Study"]]]);
+ assert.deepEqual(tomb.byCategory,{fastMana:["Ancient Tomb"],resources:["Rhystic Study"]});
+ const sb={available:true,combosChecked:true,twoCard:[["Thassa's Oracle","Demonic Consultation"]],extraTurnCards:["Time Warp","Temporal Manipulation"],mldCards:["Armageddon"],extraTurnCombos:[],mldCombos:[]};
+ const big=bracketCheck(deckOf([C("Demonic Consultation")]).rows,sb);
+ assert.equal(big.floor,5);
+ assert.equal(big.top[0].text,"Armageddon is mass land denial. Only Unlimited allows it.");
+ assert.ok(big.reasons.some(r=>r.text==="Thassa's Oracle + Demonic Consultation is a two-card combo. Clash and below allow none."));
+ assert.ok(big.reasons.some(r=>/^2 extra-turn cards: Time Warp, Temporal Manipulation\. Clash and below expect one at most\.$/.test(r.text)));
+ assert.deepEqual(big.ladder[0].cut,["Armageddon"],"High-Power keeps combos and extra turns");
+ assert.deepEqual(big.ladder[1].cut,["Armageddon","Thassa's Oracle + Demonic Consultation","1 extra-turn card"]);
+ assert.deepEqual(big.ladder[2].cut,["Armageddon","Thassa's Oracle + Demonic Consultation","1 extra-turn card","Demonic Consultation"]);
+});
+
+test("tutors, rituals, cheap mana and free spells are read from rules text",()=>{
+ const T=(name,text,o={})=>C(name,{oracle_text:text,...o});
+ assert.ok(isTutor(T("Diabolic Intent","As an additional cost to cast this spell, sacrifice a creature.\nSearch your library for a card, put that card into your hand, then shuffle.")));
+ assert.ok(isTutor(T("Eladamri's Call","Search your library for a creature card, reveal that card, put it into your hand, then shuffle.")));
+ assert.ok(isTutor(T("Stoneforge Mystic","When Stoneforge Mystic enters, you may search your library for an Equipment card, reveal it, put it into your hand, then shuffle.",{type_line:"Creature — Kor Artificer"})));
+ assert.ok(!isTutor(T("Cultivate","Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.")),"land ramp isn't a tutor");
+ assert.ok(!isTutor(T("Farseek","Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle.")));
+ assert.ok(!isTutor(T("Expedition Map","{2}, {T}, Sacrifice Expedition Map: Search your library for a land card, reveal it, put it into your hand, then shuffle.",{type_line:"Artifact"})));
+ assert.ok(!isTutor(T("Squadron Hawk","When Squadron Hawk enters, you may search your library for up to three cards named Squadron Hawk, reveal them, put them into your hand, then shuffle.",{type_line:"Creature — Bird"})));
+ assert.ok(!isTutor(T("Misty Rainforest","{T}, Pay 1 life, Sacrifice Misty Rainforest: Search your library for a Forest or Island card, put it onto the battlefield, then shuffle.",{type_line:"Land"})));
+ assert.ok(isRitual(T("Dark Ritual","Add {B}{B}{B}.",{cmc:1})));
+ assert.ok(isRitual(T("Seething Song","Add {R}{R}{R}{R}{R}.",{cmc:3})));
+ assert.ok(!isRitual(T("Pyretic Ritual","Add {R}{R}{R}.",{cmc:3})));
+ assert.ok(isCheapMana(T("Llanowar Elves","{T}: Add {G}.",{cmc:1,type_line:"Creature — Elf Druid"})));
+ assert.ok(!isCheapMana(T("Sol Ring","{T}: Add {C}{C}.",{cmc:1,type_line:"Artifact"})),"Sol Ring is in every deck");
+ assert.ok(!isCheapMana(T("Arcane Signet","{T}: Add one mana of any color in your commander's color identity.",{cmc:2,type_line:"Artifact"})));
+ assert.ok(isFreeSpell(T("Force of Negation","If it's not your turn, you may exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target noncreature spell.")));
+ assert.ok(isFreeSpell(T("Deflecting Swat","If you control a commander, you may cast this spell without paying its mana cost.\nYou may choose new targets for target spell or ability.")));
+ assert.ok(!isFreeSpell(T("Counterspell","Counter target spell.")));
+ assert.ok(canCommand(C("Raised by Giants",{type_line:"Legendary Enchantment — Background"})),"Backgrounds can be commanders");
+});
+
+test("pressure says where a deck sits inside its bracket",()=>{
+ const plain=deckOf();
+ const b2=bracketCheck(plain.rows);
+ assert.equal(pressureCheck(plain.rows,b2).level,"typical");
+ const tutor=n=>C(n,{type_line:"Sorcery",cmc:2,oracle_text:"Search your library for a card, put that card into your hand, then shuffle."});
+ const rit=n=>C(n,{cmc:1,oracle_text:"Add {B}{B}{B}."});
+ const dork=n=>C(n,{cmc:1,type_line:"Creature — Elf",oracle_text:"{T}: Add {G}."});
+ const tuned=deckOf([...["T1","T2","T3","T4","T5","T6"].map(tutor),...["R1","R2","R3"].map(rit),...["D1","D2","D3"].map(dork)]);
+ const tb=bracketCheck(tuned.rows);
+ assert.equal(tb.floor,2,"no Game Changers, so the rules floor stays at 2");
+ const p=pressureCheck(tuned.rows,tb);
+ assert.equal(p.level,"strong");assert.equal(p.label,"Strong for Battlecruiser");
+ assert.match(p.signals[0].text,/^6 tutors that aren't Game Changers: T1, T2, T3 \+3\.$/);
+ const combos=[{cards:["A","B","C"],effects:["Infinite mana"]},{cards:["D","E","F"],effects:["Win the game"]},{cards:["G","H","I"],effects:["Infinite death triggers"]},{cards:["J","K","L"],effects:["Draw a card"]}];
+ const up=pressureCheck(tuned.rows,tb,{combos});
+ assert.equal(up.level,"up");assert.equal(up.label,"Plays like 3 Clash");assert.equal(up.winCombos.length,3);
+ const tomb=deckOf([C("Ancient Tomb",{type_line:"Land"})]);
+ const lb=bracketCheck(tomb.rows);
+ assert.equal(pressureCheck(tomb.rows,lb).label,"Plays like 3 Clash apart from Ancient Tomb");
+ const capped=deckOf(["Demonic Tutor","Rhystic Study","Smothering Tithe"].map(n=>C(n)));
+ assert.ok(pressureCheck(capped.rows,bracketCheck(capped.rows)).signals.some(s=>s.text==="Uses all 3 Game Changers Clash allows."));
+});
+
+test("pod links round-trip a list in the URL hash",async()=>{
+ const text=canonicalText(["Chainer, Dementia Master"],[{name:"Sol Ring",qty:1},{name:"Swamp",qty:35},{name:"Lim-Dûl's Vault",qty:1}]);
+ const code=await encodeDeck(text);
+ assert.match(code,/^[zt]\.[A-Za-z0-9_-]+$/);
+ assert.equal(readPodHash(podHash(code)),code);
+ assert.equal(await decodeDeck(code),text);
+ const parsed=parseDeckText(text);
+ assert.deepEqual(parsed.commanders,["Chainer, Dementia Master"]);
+ assert.equal(parsed.cards.find(c=>c.name==="Swamp").qty,35);
+ assert.equal(await decodeDeck("z.@@@"),null);
+ assert.equal(readPodHash("#deck=<script>"),null);
+ const long=canonicalText(["Cmd"],Array.from({length:99},(_,i)=>({name:"Some Card Name "+i,qty:1})));
+ assert.ok((await encodeDeck(long)).length<1500,"a 100-card list fits a short link");
+});
+
+test("share text carries the Rule 0 basics",()=>{
+ const d=deckOf([C("Ancient Tomb",{type_line:"Land"})]);
+ const b=bracketCheck(d.rows,{combosChecked:true,twoCard:[]});
+ const text=shareText({commanders:["Test Commander"],bracket:b,health:healthCheck(d.rows,[d.cmd]),pressure:pressureCheck(d.rows,b),link:"https://deepcutsedh.com/deck-check#deck=t.YQ"});
+ assert.match(text,/^Rule 0: Test Commander\nBracket 4 High-Power · ~5 turns · Plays like 3 Clash apart from Ancient Tomb/);
+ assert.match(text,/No win combos found/);assert.match(text,/#deck=t\.YQ$/);
 });
