@@ -13,6 +13,10 @@ on:
       - 'tests/weekly-rescue-*.test.mjs'
       - 'tests/helpers/strong-article.mjs'
       - 'workers/weekly-rescue-publisher.js'
+      - 'workers/weekly-rescue-selection.js'
+      - 'tests/weekly-rescue-selection.test.mjs'
+      - 'tests/helpers/fake-scryfall.mjs'
+      - 'tests/helpers/rescue-world.mjs'
       - 'tests/weekly-rescue-schedule.test.mjs'
       - 'tests/weekly-rescue-publisher-reliability.test.mjs'
       - 'tests/weekly-publisher-reliability.test.mjs'
@@ -30,6 +34,10 @@ on:
       - 'tests/weekly-rescue-*.test.mjs'
       - 'tests/helpers/strong-article.mjs'
       - 'workers/weekly-rescue-publisher.js'
+      - 'workers/weekly-rescue-selection.js'
+      - 'tests/weekly-rescue-selection.test.mjs'
+      - 'tests/helpers/fake-scryfall.mjs'
+      - 'tests/helpers/rescue-world.mjs'
       - 'tests/weekly-rescue-schedule.test.mjs'
       - 'tests/weekly-rescue-publisher-reliability.test.mjs'
       - 'tests/weekly-publisher-reliability.test.mjs'
@@ -49,5 +57,6 @@ jobs:
       - name: Verify Friday Cron schedules, publisher quality floor, archive and homepage feature
         run: |
           node --test tests/weekly-rescue-schedule.test.mjs tests/weekly-rescue-publisher-reliability.test.mjs tests/weekly-publisher-reliability.test.mjs
-          node --import ./tests/helpers/offline.mjs --test tests/weekly-rescue-pipeline.test.mjs tests/weekly-rescue-archive.test.mjs
+          node --import ./tests/helpers/offline.mjs --test tests/weekly-rescue-pipeline.test.mjs tests/weekly-rescue-archive.test.mjs tests/weekly-rescue-selection.test.mjs
           node --check workers/weekly-rescue-publisher.js
+          node --check workers/weekly-rescue-selection.js

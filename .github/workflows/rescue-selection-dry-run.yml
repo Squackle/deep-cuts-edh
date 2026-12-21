@@ -1,0 +1,43 @@
+name: Weekly Rescue picker dry run
+# Live Scryfall dry run of the commander picker: no AI, no writes. Informational
+# only (network-dependent), so it never blocks a merge.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'workers/weekly-rescue-selection.js'
+      - 'scripts/rescue-selection-dry-run.mjs'
+      - '.github/workflows/rescue-selection-dry-run.yml'
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: 'Comma-separated Fridays (blank = every Friday since Oct 30 2026)'
+        required: false
+      cases:
+        description: 'Semicolon-separated commander names to score'
+        required: false
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Score commanders against live Scryfall
+        env:
+          DATES: ${{ github.event.inputs.dates }}
+          CASES: ${{ github.event.inputs.cases }}
+        run: |
+          DEFAULT_CASES="Ink-Treader Nephilim;Yore-Tiller Nephilim;Glint-Eye Nephilim;Dune-Brood Nephilim;Witch-Maw Nephilim;Tatyova, Benthic Druid;Aesi, Tyrant of Gyre Strait;Lumra, Bellow of the Woods;Sythis, Harvest's Hand;Edgar Markov"
+          node scripts/rescue-selection-dry-run.mjs ${DATES:+--dates "$DATES"} --cases "${CASES:-$DEFAULT_CASES}" --json dry-run.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rescue-picker-dry-run
+          path: dry-run.json
+          if-no-files-found: ignore

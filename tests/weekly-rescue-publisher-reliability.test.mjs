@@ -1,6 +1,7 @@
 import test from 'node:test';
 import {strongArticle} from './helpers/strong-article.mjs';
 import assert from 'node:assert/strict';
+import {worldFetch,worldAI} from './helpers/rescue-world.mjs';
 import publisher,{jsonFromModel,localReleaseWindow,publish,scheduledRun,verifiedCardImageUrl} from '../workers/weekly-rescue-publisher.js';
 
 function memoryKV(seed={}){
@@ -50,39 +51,13 @@ test('Index is repaired after a partial published article write; AI not re-invok
 });
 test('Validated research commits one real report with an index and a published status',async()=>{
  const REPORTS=memoryKV();
- const candidates=Array.from({length:12},(_,i)=>({
-  name:'Test Commander '+(i+1),lang:'en',legalities:{commander:'legal'},games:['paper'],color_identity:['B'],
-  oracle_text:'This is a fictional candidate test Oracle text long enough to pass the input validation rule. Card '+i,
-  type_line:'Legendary Creature',scryfall_uri:'https://scryfall.com/cards/test/'+i,edhrec_rank:8000+i,
-  image_uris:{normal:'https://cards.scryfall.io/normal/front/1/1/11111111-1111-4111-8111-111111111111.jpg?1700000000'},
-  prices:{usd:'0.25'}
- }));
- const supports=Array.from({length:10},(_,i)=>({
-  name:'Test Support '+i,lang:'en',legalities:{commander:'legal'},games:['paper'],color_identity:['B'],
-  oracle_text:'When this creature enters, draw a card. This is an isolated offline test fixture.',
-  type_line:'Creature',scryfall_uri:'https://scryfall.com/cards/test/support'+i
- }));
  const oldFetch=globalThis.fetch;
- globalThis.fetch=async (url,opts={})=>{
-  const s=String(url);
-  if(s.includes('/cards/search'))return new Response(JSON.stringify({data:candidates}),{status:200});
-  if(s.includes('/cards/collection'))return new Response(JSON.stringify({data:supports}),{status:200});
-  throw Error('Unexpected external network access '+s);
- };
- let calls=0;
- const AI={run:async (_model,query)=>{
-  calls++;
-  if(calls===1){
-   const raw=query.messages[1].content;
-   const pool=JSON.parse(raw.slice(raw.indexOf('Candidates: ')+12));
-   return {response:{commander:pool[0].name,usualBuild:'Typical creature strategies',theme:'Creature type laboratory experiment',hook:'A practical unusual strategy hypothesis.',selectionReason:'Play a less conventional card engine.',supportCards:supports.map(x=>x.name)}};
-  }
-  return {response:strongArticle(supports.map(x=>x.name),'How a forgotten test creature can anchor an interesting value plan')};
- }};
+ globalThis.fetch=worldFetch();
+ const ai=worldAI();
  try{
-  const result=await scheduledRun({scheduledTime:friday.getTime()}, {REPORTS,AI});
-  assert.equal(result.status,'published');
-  assert.equal(calls,2);
+  const result=await scheduledRun({scheduledTime:friday.getTime()}, {REPORTS,AI:ai.AI});
+  assert.equal(result.status,'published',JSON.stringify(result));
+  assert.equal(ai.calls,2);
   const article=JSON.parse(REPORTS.m.get('article:2026-11-06'));
   assert.equal(article.synergies.length,6);
   assert.equal(article.commander.imageUrl,'https://cards.scryfall.io/normal/front/1/1/11111111-1111-4111-8111-111111111111.jpg?1700000000');
@@ -91,6 +66,19 @@ test('Validated research commits one real report with an index and a published s
   assert.equal(JSON.parse(REPORTS.m.get('index')).length,1);
   assert.equal(JSON.parse(REPORTS.m.get('last-status')).status,'published');
   assert.equal(JSON.parse(REPORTS.m.get('last-run')).status,'published');
+  assert.ok(REPORTS.m.has('catalogs:v1'),'catalogs are cached for a week');
+ }finally{globalThis.fetch=oldFetch}
+});
+test('A commander whose report fails is skipped by the catch-up retry, which picks the next best package',async()=>{
+ const REPORTS=memoryKV();
+ const oldFetch=globalThis.fetch;globalThis.fetch=worldFetch();
+ try{
+  const bad=await publish({REPORTS,AI:{async run(){return {response:'{}'}}}},friday);
+  assert.equal(bad.status,'held_for_review');
+  assert.deepEqual(JSON.parse(REPORTS.m.get('failed:2026-11-06')),['Test Merfolk Lord']);
+  const retry=await publish({REPORTS,AI:{async run(){return {response:'{}'}}}},new Date('2026-11-06T17:15:00Z'));
+  assert.equal(retry.status,'held_for_review');
+  assert.match(retry.reason,/No commander passed the package check/,'the failed commander is not tried again that day');
  }finally{globalThis.fetch=oldFetch}
 });
 

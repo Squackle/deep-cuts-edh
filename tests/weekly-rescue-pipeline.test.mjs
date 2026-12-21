@@ -8,24 +8,20 @@ import {strongArticle} from './helpers/strong-article.mjs';
 
 const mem=()=>{const map=new Map();return {map,async get(k,mode){const v=map.get(k);return mode==='json'&&v?JSON.parse(v):v||null},async put(k,v){map.set(k,v)}}};
 const paper=(name,oracle,colors=['U'],edhrec_rank=4000)=>({name,oracle_text:oracle,type_line:'Legendary Creature — Human Wizard',color_identity:colors,legalities:{commander:'legal'},lang:'en',games:['paper'],edhrec_rank,scryfall_uri:'https://scryfall.com/card/set/1/'+encodeURIComponent(name),image_uris:{normal:'https://cards.scryfall.io/normal/front/1/1/11111111-1111-4111-8111-111111111111.jpg?1700000000'},prices:{usd:'0.30'}});
-const candidates=[paper('Three One','Whenever you cast a noncreature spell, draw a card. This ability triggers only during your turn.'),paper('Three Two','Whenever you cast a spell, scry 1. This ability triggers only once per spell you cast.'),paper('Three Three','Sacrifice an artifact: draw a card. Activate this ability only as a sorcery.')];
-const evidence=['Evidence Alpha','Evidence Beta','Evidence Gamma','Evidence Delta','Evidence Epsilon','Evidence Zeta','Evidence Eta','Evidence Theta'];
+import {worldFetch,worldAI,LORD,SWAPS} from './helpers/rescue-world.mjs';
 const sourceFetch=globalThis.fetch;
-const model=()=>({AI:{async run(_name,{messages}){if(messages.at(-1).content.includes('choose the strongest UNUSUAL'))return {response:JSON.stringify({commander:'Three One',usualBuild:'Spellslinger',theme:'Artifact-token value',hook:'Try casting noncreature engines',supportCards:evidence,selectionReason:'Offbeat synergy hypothesis'})};return {response:JSON.stringify(strongArticle(evidence))}}}});
-function mockRoute(raw){
+// Only public Scryfall API routes and the site's public nominations board.
+function allowedRoute(raw){
  try{
   const u=new URL(String(raw));
-  if(u.origin!=='https://api.scryfall.com'||u.username||u.password||u.hash)return null;
-  if(u.pathname==='/cards/search'){
-   const q=u.searchParams;
-   if([...q].length!==5||q.get('q')!=='is:commander legal:commander game:paper'||q.get('order')!=='edhrec'||q.get('dir')!=='asc'||q.get('unique')!=='cards'||!['2','3','4','5','6','7','8','9','10'].includes(q.get('page')))return null;
-   return 'search';
-  }
-  if(u.pathname==='/cards/collection'&&!u.search)return 'collection';
-  return null;
- }catch{return null}
+  if(u.username||u.password||u.hash||u.port)return false;
+  if(u.origin==='https://deepcutsedh.com')return u.pathname==='/api/nominations'&&!u.search;
+  if(u.origin!=='https://api.scryfall.com')return false;
+  if(u.pathname==='/cards/search'){const q=u.searchParams;return [...q.keys()].sort().join()==='dir,order,page,q,unique'&&q.get('unique')==='cards'&&/^\d+$/.test(q.get('page'))}
+  return (u.pathname==='/cards/collection'||u.pathname==='/sets'||/^\/catalog\/[a-z-]+$/.test(u.pathname))&&!u.search;
+ }catch{return false}
 }
-async function withMock(fn){globalThis.fetch=async(url,options)=>{const route=mockRoute(url);if(route==='search'&&(!options?.method||options.method==='GET'))return {ok:true,json:async()=>({data:candidates})};if(route==='collection'&&options?.method==='POST')return {ok:true,json:async()=>({data:evidence.map(name=>paper(name,'Create a 1/1 artifact creature token.'))})};throw Error('Unexpected fixture request '+String(url))};try{await fn()}finally{globalThis.fetch=sourceFetch}}
+async function withMock(fn){const inner=worldFetch();const seen=[];globalThis.fetch=async(url,options)=>{seen.push(String(url));if(!allowedRoute(url))throw Error('Unexpected fixture request '+String(url));return inner(url,options)};try{await fn(seen)}finally{globalThis.fetch=sourceFetch}}
 const commanderLink=(html,uri)=>html.includes('<a href="'+uri+'" target="_blank" rel="noopener noreferrer">View commander oracle ↗</a>');
 test('Weekly source assertions require exact commander link and API routes',()=>{
  const uri='https://scryfall.com/card/set/1/Three%20One';
@@ -33,24 +29,34 @@ test('Weekly source assertions require exact commander link and API routes',()=>
  assert.equal(commanderLink(link(uri),uri),true);
  for(const bad of ['https://evil.example/?next='+uri,uri+'/extra','https://scryfall.com.evil.example/card/set/1/Three%20One','https://scryfall.com@evil.example/card/set/1/Three%20One'])assert.equal(commanderLink(link(bad),uri),false);
  const search='https://api.scryfall.com/cards/search?q=is%3Acommander+legal%3Acommander+game%3Apaper&order=edhrec&dir=asc&unique=cards&page=3';
- assert.equal(mockRoute(search),'search');
- for(const bad of [search+'&extra=1',search+'&page=4',search.replace('page=3','page=0'),search.replace('order=edhrec','order=name'),search.replace('dir=asc','dir=desc'),search.replace('https:','http:'),search+'#extra','not a URL'])assert.equal(mockRoute(bad),null);
- assert.equal(mockRoute('https://api.scryfall.com/cards/collection'),'collection');
- for(const bad of ['https://evil.example/cards/search','https://api.scryfall.com.evil.example/cards/search','https://api.scryfall.com/cards/search-extra','https://api.scryfall.com:8443/cards/collection','https://user@api.scryfall.com/cards/search','https://api.scryfall.com/cards/collection?extra=1'])assert.equal(mockRoute(bad),null);
+ assert.equal(allowedRoute(search),true);
+ for(const bad of [search+'&extra=1',search.replace('unique=cards','unique=prints'),search.replace('https:','http:'),search+'#extra','not a URL','https://deepcutsedh.com/api/nominations?x=1','https://deepcutsedh.com/api/profile'])assert.equal(allowedRoute(bad),false);
+ for(const ok of ['https://api.scryfall.com/cards/collection','https://api.scryfall.com/sets','https://api.scryfall.com/catalog/creature-types','https://deepcutsedh.com/api/nominations'])assert.equal(allowedRoute(ok),true);
+ for(const bad of ['https://evil.example/cards/search','https://api.scryfall.com.evil.example/cards/search','https://api.scryfall.com/cards/search-extra','https://api.scryfall.com:8443/cards/collection','https://user@api.scryfall.com/cards/search','https://api.scryfall.com/cards/collection?extra=1'])assert.equal(allowedRoute(bad),false);
 });
 
-test('Friday 10 a.m. Central publishes once, with verified named cards and no member DB',async()=>{await withMock(async()=>{const kv=mem(),env={REPORTS:kv,...model()};let running;const event={waitUntil(x){running=x}};
+test('Friday 10 a.m. Central publishes once, with the code-picked package and no member DB',async()=>{await withMock(async(seen)=>{const kv=mem(),ai=worldAI(),env={REPORTS:kv,AI:ai.AI};let running;const event={waitUntil(x){running=x}};
  await publisher.scheduled({scheduledTime:Date.parse("2026-10-28T15:00:00Z")},env,event);await running; // a Wednesday: the cron guard must not publish outside the window, whatever the real clock says
+ assert.equal(seen.length,0);
  const {publish}=await import('../workers/weekly-rescue-publisher.js');
- assert.equal(typeof publish,'function');
  const r=await publish(env,new Date('2026-10-30T15:00:00Z'));
  assert.equal(r.status,'published',JSON.stringify(r));assert.equal(r.date,'2026-10-30');
  const again=await publish(env,new Date('2026-10-30T15:00:00Z'));assert.equal(again.status,'already_published');
- const list=JSON.parse(kv.map.get('index'));assert.equal(list.length,1);assert.equal(list[0].commander,'Three One');
+ const list=JSON.parse(kv.map.get('index'));assert.equal(list.length,1);assert.equal(list[0].commander,LORD.name);
  const report=JSON.parse(kv.map.get('article:2026-10-30'));assert.equal(report.synergies.length,6);assert.equal(report.status,'AI-assisted and source-checked; not independently playtested');
- assert.equal(report.commander.imageUrl,candidates[0].image_uris.normal);
+ assert.equal(report.version,3);
+ assert.ok(report.package.core.length>=12);
+ assert.deepEqual(report.package.bentStaples.map(x=>x.name).sort(),SWAPS.map(x=>x.name).sort());
+ assert.match(report.package.bentStaples.find(x=>x.name==='Wanderwine Hub').why,/untapped whenever you hold any Merfolk/);
+ assert.equal(report.selection.themes[0].id,'typal-merfolk');
+ assert.equal(report.commander.imageUrl,LORD.image_uris.normal);
  assert.equal(list[0].imageUrl,report.commander.imageUrl);
- const output=reportHtml(report);assert.equal(report.commander.scryfall,candidates[0].scryfall_uri);assert.ok(commanderLink(output,candidates[0].scryfall_uri));assert.ok(output.includes('STRATEG'));assert.ok(!output.includes('<script>alert'));
+ const output=reportHtml(report);assert.equal(report.commander.scryfall,LORD.scryfall_uri);assert.ok(commanderLink(output,LORD.scryfall_uri));assert.ok(output.includes('STRATEG'));assert.ok(!output.includes('<script>alert'));
+ assert.match(output,/03 \/ The package/);assert.match(output,/06 \/ Our provisional verdict/);
+ assert.match(output,/<b>3<\/b> staple swaps/);assert.match(output,/Fill the other \d+ with your usual lands/);
+ assert.ok(seen.every(allowedRoute));
+ // The proposal prompt hands the AI the package; it never picks the commander.
+ assert.match(ai.prompts[0],/You do not choose the commander or the cards/);
 })});
 
 test('DST and standard time both select 10 Central, not UTC midnight',async()=>{const {localReleaseWindow}=await import('../workers/weekly-rescue-publisher.js');assert.equal(localReleaseWindow(new Date('2026-10-30T15:00:00Z')),true);assert.equal(localReleaseWindow(new Date('2026-11-06T16:00:00Z')),true);assert.equal(localReleaseWindow(new Date('2026-11-06T15:00:00Z')),false);assert.equal(localReleaseWindow(new Date('2026-10-30T16:00:00Z')),false);assert.equal(localReleaseWindow(new Date('2026-11-05T16:00:00Z')),false)})

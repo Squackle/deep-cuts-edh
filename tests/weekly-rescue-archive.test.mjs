@@ -1,3 +1,4 @@
+import {worldFetch,worldAI,SUPPORT} from './helpers/rescue-world.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -96,26 +97,19 @@ test('The weak November 20 automated draft would now be rejected and rewritten',
 });
 
 test('Publisher rewrites a weak draft instead of publishing it',async()=>{
- const names=['Card A1','Card B2','Card C3','Card D4','Card E5','Card F6','Card G7'];
- const card=(name,extra={})=>({name,lang:'en',legalities:{commander:'legal'},games:['paper'],color_identity:['G'],oracle_text:'Whenever this creature attacks, draw a card and then put a +1/+1 counter on it.',type_line:'Legendary Creature',scryfall_uri:'https://scryfall.com/card/t/1/x?utm_source=api',image_uris:{normal:'https://cards.scryfall.io/normal/front/1/1/11111111-1111-4111-8111-111111111111.jpg?1700000000'},...extra});
  const old=globalThis.fetch;const store=new Map();
- globalThis.fetch=async url=>{const s=String(url);
-  if(s.includes('/cards/search'))return Response.json({data:Array.from({length:6},(_,i)=>card('Commander '+i))});
-  if(s.includes('/cards/collection'))return Response.json({data:names.map(n=>card(n))});
-  throw Error('unexpected '+s)};
- let calls=0;const prompts=[];
- const AI={run:async(_m,{messages})=>{calls++;prompts.push(messages.at(-1).content);
-  if(calls===1)return {response:{commander:'Commander 0',usualBuild:'Approximate: stompy',theme:'Counters on attack',hook:'A plan',selectionReason:'Because',supportCards:names}};
-  if(calls===2)return {response:{...strongArticle(names),headline:'Commander 0 Rescue Report'}};
-  return {response:strongArticle(names)}}};
+ globalThis.fetch=worldFetch();
+ const ai=worldAI({onArticle:calls=>calls===2?{...strongArticle(SUPPORT),headline:'Test Merfolk Lord Rescue Report'}:strongArticle(SUPPORT)});
  try{
-  const r=await publish({AI,REPORTS:{get:async(k,t)=>{const v=store.get(k);return t==='json'&&v?JSON.parse(v):v??null},put:async(k,v)=>store.set(k,v)}},new Date('2026-12-04T16:00:00Z'));
+  const r=await publish({AI:ai.AI,REPORTS:{get:async(k,t)=>{const v=store.get(k);return t==='json'&&v?JSON.parse(v):v??null},put:async(k,v)=>store.set(k,v)}},new Date('2026-12-04T16:00:00Z'));
   assert.equal(r.status,'published',JSON.stringify(r));
-  assert.equal(calls,3);
-  assert.match(prompts[2],/rejected by the editor: headline is a placeholder/);
+  assert.equal(ai.calls,3);
+  assert.match(ai.prompts[2],/rejected by the editor: headline is a placeholder/);
   const article=JSON.parse(store.get('article:2026-12-04'));
   assert.doesNotMatch(article.commander.scryfall,/utm_source/);
-  assert.match(prompts[0],/House style/);
+  assert.match(ai.prompts[0],/House style/);
+  // No AI swap note was given this time, so every swap carries the plain fallback.
+  assert.ok(article.package.bentStaples.every(x=>x.why.length>=40));
  }finally{globalThis.fetch=old}
 });
 
