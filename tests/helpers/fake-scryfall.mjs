@@ -15,6 +15,7 @@ export function fakeFetch(routes,log=[]){
   const u=new URL(String(url));log.push(u.pathname+(u.search?'?'+u.searchParams.get('q'):''));
   const ok=data=>new Response(JSON.stringify(data),{status:200,headers:{'Content-Type':'application/json'}});
   if(u.origin==='https://deepcutsedh.com'&&u.pathname==='/api/nominations')return ok({candidates:routes.nominations||[]});
+  if(u.origin==='https://deepcutsedh.com'&&u.pathname==='/api/rescue-signals')return ok({reports:routes.signals||[]});
   if(u.origin!=='https://api.scryfall.com')throw Error('Unexpected fixture request '+u.href);
   if(u.pathname.startsWith('/catalog/'))return ok({data:CATALOGS[u.pathname.slice(9)]||[]});
   if(u.pathname==='/sets')return ok({data:routes.sets||[]});
