@@ -49,6 +49,12 @@ export const FAMILIAR_WEIGHT = 3;
 // still lets a single roll make a 2-star; a third copy goes to another creature.
 export const SHOP_COPY_CAP = 2;
 
+// From round CHASE_ROUND, each shop roll has CHASE_CHANCE to put a copy of your
+// costliest 2-star creature in the last slot, so a 3-star stays reachable late
+// in a run. A cost 4 or 5 chase shows a pair (2.21).
+export const CHASE_ROUND = 5;
+export const CHASE_CHANCE = 0.5;
+
 function offerFrom(rng, pool, level, held = new Set(), cards = UNITS, full = new Set()) {
   const first = pickTier(rng, level);
   for (let step = 0; step < 5; step++) {
@@ -94,6 +100,7 @@ export function rollShop(state) {
   // complete a pair the player actually kept. Never print extra pool copies.
   const seen = new Set(state.shop.map(offer => offer.cardId));
   let target;
+  let pair = false;
   if (state.round === 1 && state.shopRolls === 0 && seen.size === ECONOMY.shopSize) {
     target = state.shop[0].cardId;
   } else if (state.shopRolls === 0 && (state.round === 2 ||
@@ -103,10 +110,23 @@ export function rollShop(state) {
     const held = [...state.board, ...state.bench].filter(unit => unit.star === 1);
     target = held.find(unit => !seen.has(unit.cardId) && held.filter(other => other.cardId === unit.cardId).length === 2)?.cardId;
   }
+  if (!target && state.round >= CHASE_ROUND) {
+    const chase = [...state.board, ...state.bench].filter(unit => unit.star === 2)
+      .map(unit => cardById(unit.cardId))
+      .filter(card => state.pool[card.id] > 0 && !seen.has(card.id) && cards.some(entry => entry.id === card.id))
+      .sort((a, b) => b.cost - a.cost || (a.id < b.id ? -1 : 1))[0];
+    if (chase && rng() < CHASE_CHANCE) { target = chase.id; pair = chase.cost >= 4; }
+  }
   if (target && state.pool[target] > 0) {
     restoreOffer(state, state.shop.at(-1));
     state.pool[target]--;
     state.shop[state.shop.length - 1] = { cardId: target, sold: false };
+  }
+  // A cost 4 or 5 chase shows a pair, in the last two slots.
+  if (pair && state.pool[target] > 0) {
+    restoreOffer(state, state.shop.at(-2));
+    state.pool[target]--;
+    state.shop[state.shop.length - 2] = { cardId: target, sold: false };
   }
   return state;
 }

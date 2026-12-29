@@ -1,6 +1,6 @@
 // Roster and balance for Mana Legends. The Pages Functions bundler on this project cannot import JSON.
 export default {
-  "rulesVersion": "mana-legends-2.13.0-combos",
+  "rulesVersion": "mana-legends-2.21.0-balance",
   "balance": {
     "hpPerToughness": 60,
     "atkPerPower": 8,
@@ -119,8 +119,8 @@ export default {
       "1": 15,
       "2": 12,
       "3": 9,
-      "4": 6,
-      "5": 4
+      "4": 10,
+      "5": 9
     },
     "lineup": {
       "1": 4,
@@ -137,18 +137,18 @@ export default {
       "thresholds": [
         {
           "count": 2,
-          "shield": 36,
-          "label": "Shield 36"
+          "shield": 38,
+          "label": "Shield 38"
         },
         {
           "count": 4,
-          "shield": 80,
-          "label": "Shield 80"
+          "shield": 85,
+          "label": "Shield 85"
         },
         {
           "count": 6,
-          "shield": 140,
-          "label": "Shield 140"
+          "shield": 150,
+          "label": "Shield 150"
         }
       ]
     },
@@ -158,18 +158,18 @@ export default {
       "thresholds": [
         {
           "count": 2,
-          "abilityHaste": 0.15,
-          "label": "Abilities 15% sooner"
+          "abilityHaste": 0.1,
+          "label": "Abilities 10% sooner"
         },
         {
           "count": 4,
-          "abilityHaste": 0.3,
-          "label": "Abilities 30% sooner"
+          "abilityHaste": 0.22,
+          "label": "Abilities 22% sooner"
         },
         {
           "count": 6,
-          "abilityHaste": 0.45,
-          "label": "Abilities 45% sooner"
+          "abilityHaste": 0.34,
+          "label": "Abilities 34% sooner"
         }
       ]
     },
@@ -179,19 +179,20 @@ export default {
       "thresholds": [
         {
           "count": 2,
-          "lifesteal": 0.15,
-          "label": "Lifesteal 15%"
+          "lifesteal": 0.25,
+          "label": "Lifesteal 25%"
         },
         {
           "count": 4,
-          "lifesteal": 0.3,
-          "label": "Lifesteal 30%"
+          "lifesteal": 0.4,
+          "execute": 0.1,
+          "label": "Lifesteal 40% and execute below 10%"
         },
         {
           "count": 6,
-          "lifesteal": 0.3,
+          "lifesteal": 0.45,
           "execute": 0.2,
-          "label": "Lifesteal 30% and execute below 20%"
+          "label": "Lifesteal 45% and execute below 20%"
         }
       ]
     },
@@ -223,13 +224,13 @@ export default {
       "thresholds": [
         {
           "count": 2,
-          "health": 0.12,
-          "label": "+12% health"
+          "health": 0.14,
+          "label": "+14% health"
         },
         {
           "count": 4,
-          "health": 0.28,
-          "label": "+28% health"
+          "health": 0.3,
+          "label": "+30% health"
         },
         {
           "count": 6,

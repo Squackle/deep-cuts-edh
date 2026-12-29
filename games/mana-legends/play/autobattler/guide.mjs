@@ -24,7 +24,7 @@ export const COMMANDER_GUIDE = {
   atraxa: {
     difficulty: 2,
     style: 'Keyword value',
-    strengths: ['+32% attack on creatures with keywords', 'Proliferate grows every shield', 'Strong late game'],
+    strengths: ['+30% attack on creatures with keywords', 'Proliferate grows every shield', 'Strong late game'],
     weaknesses: ['Shield breakers like Qasali Pridemage', 'Slow start without keyword creatures'],
     recommended: ['serra-angel', 'vampire-nighthawk', 'typhoid-rats', 'healers-hawk'],
     team: ['serra-angel', 'healers-hawk', 'typhoid-rats', 'vampire-nighthawk', 'ice-fang-coatl'],
@@ -33,7 +33,7 @@ export const COMMANDER_GUIDE = {
   'niv-mizzet': {
     difficulty: 3,
     style: 'Ability engine',
-    strengths: ['Every ability your creatures use deals extra damage', 'Abilities recharge 35% faster', 'Sparks charge a bigger back-row blast'],
+    strengths: ['Every ability your creatures use deals extra damage', 'Abilities recharge 42% faster', 'Sparks charge a bigger back-row blast'],
     weaknesses: ['Plain fighters add nothing to the engine', 'Fragile casters need a front line'],
     recommended: ['siren-stormtamer', 'viashino-pyromancer', 'aether-adept', 'mulldrifter'],
     team: ['adanto-vanguard', 'viashino-pyromancer', 'aether-adept', 'siren-stormtamer', 'mulldrifter'],
@@ -42,7 +42,7 @@ export const COMMANDER_GUIDE = {
   rafiq: {
     difficulty: 2,
     style: 'Go tall',
-    strengths: ['Up to +48% life and attack with open space', 'Unflinching Courage turns one creature into a threat', 'Rewards merging stars'],
+    strengths: ['Up to +45% life and attack with open space', 'Unflinching Courage turns one creature into a threat', 'Rewards merging stars'],
     weaknesses: ['Few creatures means one removal hurts', 'Swarm boards can surround you'],
     recommended: ['centaur-courser', 'rumbling-baloth', 'serra-angel', 'baneslayer-angel'],
     team: ['rumbling-baloth', 'centaur-courser', 'serra-angel'],

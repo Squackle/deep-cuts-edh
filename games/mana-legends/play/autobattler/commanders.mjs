@@ -19,10 +19,10 @@ export const COMMANDERS = [
     art: 'https://cards.scryfall.io/art_crop/front/1/0/10d42b35-844f-4a64-9981-c6118d45e826.jpg?1783915607',
     artist: 'Jaime Jones',
     plan: { name: 'Rainbow', text: 'Field as many different colors as you can.' },
-    passive: { kind: 'prism', name: 'Prismatic crown', perColor: 0.3, text: 'Each color on your board gets one extra pip toward its next tier.' },
+    passive: { kind: 'prism', name: 'Prismatic crown', perColor: 0.4, text: 'Each color on your board gets one extra pip toward its next tier.' },
     spell: {
-      kind: 'breath', splash: 0.18, name: "Dragon's Fire", first: 30, every: 44, base: 14, perRound: 6,
-      text: 'Burn the strongest enemy. Each color adds 30% damage. With three colors, nearby foes take 18% splash damage.',
+      kind: 'breath', splash: 0.18, name: "Dragon's Fire", first: 30, every: 44, base: 18, perRound: 6,
+      text: 'Burn the strongest enemy. Each color adds 40% damage. With three colors, nearby foes take 18% splash damage.',
       art: 'https://cards.scryfall.io/art_crop/front/3/a/3a06bf6c-1b18-4b00-84a4-d7e36b7ae0c1.jpg?1783908827',
     },
   },
@@ -49,7 +49,7 @@ export const COMMANDERS = [
     art: 'https://cards.scryfall.io/art_crop/front/d/0/d0d33d52-3d28-4635-b985-51e126289259.jpg?1783930136',
     artist: 'Victor Adame Minguez',
     plan: { name: 'Keywords', text: 'Field creatures with flying, vigilance, deathtouch or lifelink, and shields.' },
-    passive: { kind: 'keywords', name: 'Praetors’ Voice', bonus: 0.32, text: 'Creatures with flying, vigilance, deathtouch or lifelink get +32% attack.' },
+    passive: { kind: 'keywords', name: 'Praetors’ Voice', bonus: 0.3, text: 'Creatures with flying, vigilance, deathtouch or lifelink get +30% attack.' },
     spell: {
       kind: 'proliferate', regrow: 0.5, name: "Tezzeret's Gambit", first: 30, every: 46, base: 5, perRound: 2,
       text: 'Raise allied attack and grow existing shields by twice as much. Unshielded keyword allies sprout a small shield.',
@@ -64,7 +64,7 @@ export const COMMANDERS = [
     art: 'https://cards.scryfall.io/art_crop/front/8/6/86c5c337-d25f-4c3e-9762-09ed0c2d36d7.jpg?1783911897',
     artist: 'Svetlin Velinov',
     plan: { name: 'Spells', text: 'Field creatures that use abilities. Every ability makes Niv-Mizzet strike.' },
-    passive: { kind: 'spellslinger', name: 'Parun', haste: 0.35, text: 'Each allied cast sparks a random enemy. Repeating abilities recharge 35% faster.' },
+    passive: { kind: 'spellslinger', name: 'Parun', haste: 0.42, text: 'Each allied cast sparks a random enemy. Repeating abilities recharge 42% faster.' },
     spell: {
       kind: 'outburst', perSpark: 0.12, cap: 3, name: "Ral's Outburst", first: 20, every: 30, base: 20, perRound: 9,
       text: 'Blast the back row. Each Spark since the last blast adds 12% damage, up to 36%.',
@@ -79,9 +79,9 @@ export const COMMANDERS = [
     art: 'https://cards.scryfall.io/art_crop/front/e/b/ebdd967d-b364-47ad-a1c2-49b155f72c5b.jpg?1783915611',
     artist: 'Michael Komarck',
     plan: { name: 'Go tall', text: 'Field fewer creatures, merged to more stars.' },
-    passive: { kind: 'exalted', name: 'Exalted', perSlot: 0.16, maxSlots: 3, text: 'For each open space under your creature limit, your creatures get +16% life and attack (up to +48%).' },
+    passive: { kind: 'exalted', name: 'Exalted', perSlot: 0.15, maxSlots: 3, text: 'For each open space under your creature limit, your creatures get +15% life and attack (up to +45%).' },
     spell: {
-      kind: 'courage', strikes: 1, name: 'Unflinching Courage', first: 19, every: 38, base: 6, perRound: 3,
+      kind: 'courage', strikes: 1, name: 'Unflinching Courage', first: 19, every: 44, base: 6, perRound: 3,
       text: 'Grant your strongest ally attack and lifelink. Its next attack hits twice.',
       art: 'https://cards.scryfall.io/art_crop/front/a/1/a1201875-b3d8-4f95-801e-bf18ee77919b.jpg?1783908888',
     },
@@ -96,7 +96,7 @@ export const COMMANDERS = [
     plan: { name: 'Sacrifice', text: 'Field cheap creatures to fall first. Every death makes the rest stronger and pays mana.' },
     passive: { kind: 'sacrifice', name: 'Fae-Cursed', maxTreasure: 2, text: 'Each fallen ally raises allied attack and earns 1 mana next round, up to 2 mana.' },
     spell: {
-      kind: 'fling', stun: 3, sacrificeAt: 4, name: 'Fling', first: 20, every: 34, base: 18, perRound: 8,
+      kind: 'fling', stun: 3, sacrificeAt: 4, name: 'Fling', first: 20, every: 34, base: 24, perRound: 8,
       text: 'Hit the strongest enemy and stun it for 3 beats. With 4 or more allies, hurl your lowest-life ally too for extra damage.',
       art: 'https://cards.scryfall.io/art_crop/front/a/8/a8beb929-b502-4ed5-940a-d6de233c09a6.jpg?1783908686',
     },

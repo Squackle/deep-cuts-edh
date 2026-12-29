@@ -201,7 +201,34 @@ function fitLegacyTeam(run) {
   run.opponent = buildOpponent(run.seed, run.round, run.mode, run.plane, run.lineup);
 }
 
+// 2.21 changes balance numbers only: color tiers, commander numbers, cost 4
+// and 5 pools. A 2.13 run keeps everything, gains the new pool copies and
+// never replays an old fight under the new numbers.
+const POOL_2_13 = { 4: 6, 5: 4 };
+function upgradeFrom213(parsed) {
+  if (!plain(parsed.pool)) return null;
+  const pool = { ...emptyPool(), ...parsed.pool };
+  for (const card of UNITS) if (POOL_2_13[card.cost] && Number.isInteger(pool[card.id])) pool[card.id] = Math.min(poolMax(card), pool[card.id] + poolMax(card) - POOL_2_13[card.cost]);
+  const next = { ...parsed, pool, version: RULES_VERSION, lastResult: null };
+  if (!validSave(next)) return null;
+  if (next.phase === 'resolve') {
+    // The fight already counted: settle it once, never refight it.
+    const result = parsed.lastResult;
+    const winner = next.record?.path?.endsWith('W') ? 'A' : 'B';
+    const events = Array.isArray(result?.events) ? result.events.filter(e => e?.kind === 'death') : [];
+    next.lastResult = { winner: result?.winner ?? winner, events, treasure: result?.treasure };
+    return nextRound(next).state;
+  }
+  if (next.phase === 'shop') {
+    next.opponent = roundOpponent(next, { elite: parsed.opponent?.elite === true });
+    next.opponentLabel = opponentLabelFor(next.opponent);
+    next.match = { source: 'ai', id: null, seed: null };
+  }
+  return validSave(next) ? next : null;
+}
+
 function upgradeAutobattler(parsed) {
+  if (parsed?.version === 'mana-legends-2.13.0-combos') return upgradeFrom213(parsed);
   if (['mana-legends-2.11.0-roles', 'mana-legends-2.10.0-lineups', 'mana-legends-2.9.4-planes', 'mana-legends-2.9.1-six', 'mana-legends-2.9.0-mastery', 'mana-legends-2.8.0-unified', 'mana-legends-2.7.0-artifacts', 'mana-legends-2.7.1-escort', 'mana-legends-2.8.0-ballista'].includes(parsed?.version)) {
     // Same roster and inventory. Never simulate an old seed under new combat rules.
     if (!plain(parsed.pool)) return null;
