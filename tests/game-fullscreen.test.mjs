@@ -75,7 +75,7 @@ test('a rejected full screen request falls back to covering the window', async (
 });
 
 test('all three Arcade games carry the toggle on their stage', () => {
-  for (const [path, id] of [['games/archemancy/index.html', 'archemancy-play'], ['games/mana-legends/index.html', 'mana-legends-play'], ['games/graftbound.html', 'gb-play']]) {
+  for (const [path, id] of [['games/archemancy/index.html', 'archemancy-play'], ['games/mana-legends/index.html', 'mana-legends-play'], ['games/austin-below/index.html', 'austin-below-play'], ['games/graftbound.html', 'gb-play']]) {
     const html = read(path);
     assert.match(html, new RegExp(`id="${id}"[^>]*data-game-fullscreen>\\s*<div class="game-fs-bar"><a class="game-fs-home" href="/games" hidden>[^<]+</a><button class="game-fs-button" type="button" aria-label="Full screen"`), path);
     assert.match(html, /<script type="module" src="\/games\/game-fullscreen\.js"><\/script>/, path);

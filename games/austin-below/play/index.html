@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#14252d">
+  <meta name="description" content="Run downtown towers in Austin, Houston and Dallas, keep tenants happy, outbid rivals, stay ahead of the bank, and build a metro that ties your towers together.">
+  <title>Austin Below · Deep Cuts EDH</title>
+  <link rel="canonical" href="https://deepcutsedh.com/games/austin-below/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./game.css">
+  <script type="module" src="./boot.mjs"></script>
+</head>
+<body data-view="boot">
+  <section id="title" class="title" aria-label="Austin Below">
+    <div class="title-bar">
+      <a class="symbol utility" href="/games" target="_top" data-icon="back" aria-label="Arcade" title="Arcade"></a>
+      <button class="symbol utility" id="title-settings" type="button" data-icon="gear" aria-label="Settings" title="Settings"></button>
+    </div>
+    <div class="title-main">
+      <h1>Austin <em>Below</em></h1>
+      <p id="title-error" class="title-error" role="alert" hidden></p>
+      <div id="title-continue"></div>
+      <div class="cities" id="title-cities" aria-label="Cities"></div>
+    </div>
+    <footer class="title-foot"><a href="./classic.html">Alpha 0.1</a></footer>
+  </section>
+  <p class="boot-note" id="boot-note" role="status"></p>
+  <main class="board" aria-label="Austin Below">
+    <canvas id="city" tabindex="0" aria-label="Interactive Austin map. Arrow keys move the map cursor, Enter selects, and Q and E rotate."></canvas>
+    <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+
+    <header class="hud">
+      <div class="brand">
+        <a class="symbol" href="/games" target="_top" data-icon="back" aria-label="Arcade" title="Arcade"></a>
+        <div><h1>Austin <em>Below</em></h1><span>1.0</span></div>
+      </div>
+      <div class="metrics" aria-label="Company">
+        <button class="metric" id="finance" type="button" title="Company finances"><span data-icon="cash"></span><strong id="cash">$5.20M</strong><small>Cash</small></button>
+        <button class="metric" id="loan" type="button" title="Loan and monthly payment"><span data-icon="debt"></span><strong id="debt">$5.20M</strong><small>Loan</small></button>
+        <div class="metric" title="Completed metro trips"><span data-icon="people"></span><strong id="trips">0</strong><small>Metro trips</small></div>
+        <div class="metric" title="Operating month"><span data-icon="calendar"></span><strong id="month">01</strong><small>Month</small></div>
+      </div>
+      <div class="right-hud">
+        <div class="speeds" aria-label="Simulation speed">
+          <button class="symbol" type="button" data-speed="0" data-icon="pause" aria-label="Pause" title="Pause"></button>
+          <button class="symbol" type="button" data-speed="1" data-icon="play" aria-label="Normal speed" title="Normal speed" aria-pressed="true"></button>
+          <button class="symbol" type="button" data-speed="3" data-icon="fast" aria-label="Triple speed" title="Triple speed"></button>
+          <button class="symbol" type="button" data-speed="8" data-icon="fastest" aria-label="Fastest speed" title="Fastest speed"></button>
+        </div>
+        <button class="symbol utility" id="help" type="button" data-icon="menu" aria-label="Menu" title="Menu"></button>
+      </div>
+    </header>
+
+    <section id="tower-view" class="tower-view" aria-label="Tower management" hidden>
+      <div class="tower-top">
+        <button type="button" id="return-city" class="symbol" data-icon="back" title="Back to city map" aria-label="Back to city map"></button>
+        <div><p id="tower-area"></p><h2 id="tower-name"></h2></div>
+      </div>
+      <div class="tower-readout" aria-label="Tower operations" id="tower-readout"></div>
+      <div id="tower-stage" class="tower-stage">
+        <canvas id="tower-canvas" aria-label="Cutaway of the tower, lobby, and elevator shafts"></canvas>
+        <div class="tower-targets" id="tower-targets" aria-label="Tower floors"></div>
+      </div>
+      <div class="tower-bottom">
+        <div class="tower-panel" id="tower-panel" aria-label="Tower controls"></div>
+        <p class="message" id="tower-message" role="status"></p>
+        <nav class="dock tower-dock" aria-label="Tower tools">
+          <button type="button" class="symbol" data-tower-tool="build" data-icon="plus" aria-label="Build floor" title="Build floor"></button>
+          <button type="button" class="symbol" data-tower-tool="services" data-icon="power" aria-label="Tower utilities" title="Tower utilities"></button>
+          <button type="button" class="symbol" data-tower-tool="manager" data-icon="manager" aria-label="Building manager" title="Building manager"></button>
+          <button type="button" class="symbol" data-tower-tool="metro" data-icon="station" aria-label="Tower metro access" title="Tower metro access"></button>
+          <button type="button" class="symbol" data-tower-tool="stars" data-icon="star" aria-label="Tower rating" title="Tower rating"></button>
+        </nav>
+      </div>
+    </section>
+    <div class="map-label" aria-hidden="true"><span id="map-place"></span><strong id="map-area"></strong></div>
+    <div class="camera" aria-label="Camera controls">
+      <div class="camera-row turn">
+        <button class="symbol" type="button" data-camera="left" data-icon="rotateLeft" aria-label="Rotate left" title="Rotate (Q)"></button>
+        <div class="compass" title="North"><span id="compass-north">N</span></div>
+        <button class="symbol" type="button" data-camera="right" data-icon="rotateRight" aria-label="Rotate right" title="Rotate (E)"></button>
+      </div>
+      <div class="camera-row">
+        <button class="symbol" type="button" data-camera="in" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+        <button class="symbol" type="button" data-camera="out" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+      </div>
+      <button class="symbol center" type="button" data-camera="reset" data-icon="center" aria-label="Fit map" title="Fit map"></button>
+    </div>
+
+    <div class="bottom">
+      <div class="depths" aria-label="Map depth">
+        <button class="symbol" type="button" data-depth="0" data-icon="surface" aria-label="Surface" aria-pressed="true" title="Surface"></button>
+        <button class="symbol" type="button" data-depth="1" title="Basement 1" aria-label="Basement 1" aria-pressed="false">B1</button>
+        <button class="symbol" type="button" data-depth="2" title="Basement 2" aria-label="Basement 2" aria-pressed="false">B2</button>
+        <button class="symbol" type="button" data-depth="3" title="Basement 3" aria-label="Basement 3" aria-pressed="false">B3</button>
+        <button class="symbol utility" type="button" id="xray" data-icon="xray" aria-pressed="false" aria-label="Show other track levels" title="Show other track levels"></button>
+      </div>
+
+      <div class="build-area">
+        <section id="selection" class="selection" aria-label="Selected parcel" hidden></section>
+        <div id="goal-bar" class="goal-bar" hidden></div>
+        <div id="message" class="message" role="status">Choose a parcel for your first tower.</div>
+        <nav class="dock" aria-label="Construction tools">
+          <button class="symbol" type="button" data-tool="select" data-icon="select" title="Inspect (1)" aria-label="Inspect" aria-pressed="true"></button>
+          <button class="symbol" type="button" data-tool="parcel" data-icon="parcel" title="Land (2)" aria-label="Land" aria-pressed="false"></button>
+          <button class="symbol" type="button" data-tool="tower" data-icon="tower" title="Towers (3)" aria-label="Towers" aria-pressed="false"></button>
+          <button class="symbol" type="button" data-tool="station" data-icon="station" title="Stations (4)" aria-label="Stations" aria-pressed="false"></button>
+          <button class="symbol" type="button" data-tool="track" data-icon="rail" title="Draw tunnels (5)" aria-label="Draw tunnels" aria-pressed="false"></button>
+          <button class="symbol" type="button" data-tool="bridge" data-icon="bridge" title="Skybridge (6)" aria-label="Skybridge" aria-pressed="false"></button>
+        </nav>
+      </div>
+
+      <div class="network" id="network" aria-label="Metro lines"></div>
+    </div>
+  </main>
+  <dialog id="finance-dialog">
+    <form method="dialog">
+      <header><h2>Company finances</h2><button class="symbol" data-icon="close" aria-label="Close finances"></button></header>
+      <div id="statement"></div>
+      <p class="warn" id="finance-note" role="status"></p>
+      <p>Bills settle each month. Three months below zero and the bank forecloses.</p>
+    </form>
+  </dialog>
+  <dialog id="help-dialog">
+    <form method="dialog">
+      <header><h2>Austin <em>Below</em></h2><button class="symbol" data-icon="close" aria-label="Close menu"></button></header>
+      <div class="menu" id="menu"></div>
+      <details class="how-details"><summary>How to play</summary>
+      <div class="how-to">
+        <p><span data-icon="parcel"></span><span>Buy a block with your investors' <strong id="how-equity">$250M</strong>, parcel by parcel, pick a footprint, then double-tap the tower to go inside.</span></p>
+        <p><span data-icon="cutaway"></span><span>Tap the roof to add a floor, then fill it with units: flats, offices, shops, hotel rooms. Mix them. Tap a vacant unit to pick a tenant. Each wants short elevator waits, quiet (shops are noisy neighbours), a view, shops and transit.</span></p>
+        <p><span data-icon="smile"></span><span>Happy tenants pay more and renew after 12 months. Unhappy ones leave.</span></p>
+        <p><span data-icon="star"></span><span>Stars raise rent and unlock tall and supertall towers. 4★ needs a metro station within 2 blocks.</span></p>
+        <p><span data-icon="manager"></span><span>A manager fills empty units and pays for repairs. Inspections every 6 months: three fails in a row and the city closes that tower (no rent) until you fix and reopen it.</span></p>
+        <p><span data-icon="condo"></span><span>Condos presell off the plans for a 20% deposit. Affordable homes (up to 8 floors), or a fee, add floors of height.</span></p>
+        <p><span data-icon="parking"></span><span>Big towers bring more drivers than the street holds. Garage levels under the lobby or a metro station keep tenants happy.</span></p>
+        <p><span data-icon="trend"></span><span>Markets and interest rates rise and fall. Land near your towers and stations gets dearer, and rivals buy lots near you.</span></p>
+        <p><span data-icon="crane"></span><span>Permits take 4 to 12 months, then about two floors a month. Delays and overruns happen. Tenants arrive over months.</span></p>
+        <p><span data-icon="wrench"></span><span>Start small: renovate an old low-rise and it rents in 2 months.</span></p>
+        <p><span data-icon="swap"></span><span>Refinance or sell a leased building from the cash screen to fund the next one.</span></p>
+        <p><span data-icon="people"></span><span>A line over 90% full makes its stations count for less. Longer platforms carry more riders.</span></p>
+        <p><span data-icon="trophy"></span><span>No time limit. Milestones under the map count net worth, towers, stars, riders and lines.</span></p>
+        <p id="how-corridor"><span data-icon="view"></span><span>Congress Avenue south of the Capitol is a view corridor: 25 floors max.</span></p>
+        <p><span data-icon="bank"></span><span>Tap cash for loans and partners. Banks lend on what you own and what rent covers.</span></p>
+        <p><span data-icon="bank"></span><span>A station inside your own tower on a running line can partner with the transit agency (CapMetro, METRO or DART): 30% of the station back over a year, faster permits, half-price hookups and more tax kept within 2 blocks.</span></p>
+        <p><span data-icon="station"></span><span>A 2★ first tower with a manager that turns a profit earns the metro permit. Towers near a station rent for more and keep half their property tax.</span></p>
+        <p><span data-icon="rail"></span><span>Start at a platform, tap blocks to add bends, and finish at another platform at the same depth.</span></p>
+        <p><span data-icon="rotateRight"></span><span>Drag to pan. Scroll or pinch to zoom. Q and E rotate.</span></p>
+      </div>
+      </details>
+      <footer><a href="./classic.html">Play Alpha 0.1</a></footer>
+    </form>
+  </dialog>
+  <div id="month-toast" class="month-toast" role="status" hidden></div>
+  <div id="flash-toast" class="month-toast flash" role="status" hidden></div>
+  <dialog id="over-dialog">
+    <form method="dialog">
+      <header><h2 id="over-title">The bank foreclosed</h2></header>
+      <div class="over-stats" id="over-stats"></div>
+      <footer><button value="home">Cities</button><button value="reset" autofocus>New game</button></footer>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog" aria-label="Settings">
+    <form method="dialog">
+      <header><span class="dialog-icon" data-icon="gear"></span><button class="symbol" data-icon="close" aria-label="Close settings"></button></header>
+      <div class="settings" id="settings"></div>
+    </form>
+  </dialog>
+  <dialog id="event-dialog" class="event-dialog">
+    <form method="dialog">
+      <header><h2 id="event-title">Inspection failed</h2></header>
+      <div class="over-stats event-facts" id="event-facts"></div>
+      <footer><button value="later">Later</button><button value="go" autofocus>Go to tower</button></footer>
+    </form>
+  </dialog>
+  <dialog id="wipe-dialog">
+    <form method="dialog">
+      <header><h2>Reset local save?</h2></header>
+      <p>Clears Austin Below saves in every city, awards and settings on this device.</p>
+      <footer><button value="cancel" autofocus>Keep</button><button value="wipe" class="danger">Reset</button></footer>
+    </form>
+  </dialog>
+  <dialog id="restart-dialog">
+    <form method="dialog">
+      <header><h2>Start a new game?</h2></header>
+      <p>This replaces this city's save in this browser.</p>
+      <footer><button value="cancel" autofocus>Keep playing</button><button value="reset">Start over</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

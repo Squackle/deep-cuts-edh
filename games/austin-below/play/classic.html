@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101a21">
+  <meta name="description" content="Build a downtown Austin metro and shape the towers it serves.">
+  <title>Austin Below · Deep Cuts EDH</title>
+  <link rel="canonical" href="https://deepcutsedh.com/games/austin-below/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <a class="back" href="./" aria-label="Back to Austin Below">‹ <span>Austin Below</span></a>
+      <div class="wordmark"><h1>Austin <em>Below</em></h1><span>ALPHA 0.1</span></div>
+    </div>
+    <div class="readouts" aria-label="City statistics">
+      <div><span>Treasury</span><strong id="cash">$2.70M</strong></div>
+      <div><span>Metro trips</span><strong id="trips">0</strong></div>
+      <div><span>Local time</span><strong id="clock">07:30</strong></div>
+    </div>
+    <div class="speeds" aria-label="Simulation speed">
+      <button type="button" data-speed="0" aria-label="Pause" title="Pause"></button>
+      <button type="button" data-speed="1" aria-label="Normal speed" aria-pressed="true">1×</button>
+      <button type="button" data-speed="3" aria-label="Triple speed">3×</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="city" id="city" aria-label="Downtown Austin model">
+      <canvas id="map" aria-label="Isometric model of downtown Austin and the Mint Line"></canvas>
+      <div class="map-header">
+        <div class="map-title"><p>Central Austin</p><h2>Downtown</h2></div>
+        <div class="views" aria-label="Map layer">
+          <button type="button" data-view="surface" aria-pressed="false">Surface</button>
+          <button type="button" data-view="cutaway" aria-pressed="true">Cutaway</button>
+        </div>
+      </div>
+      <div class="markers" aria-label="Districts">
+        <button type="button" class="marker" data-site="0" aria-label="Select Seaholm" aria-pressed="true"><i></i>Seaholm</button>
+        <button type="button" class="marker" data-site="1" aria-label="Select Congress" aria-pressed="false"><i></i>Congress</button>
+      </div>
+      <div class="map-footer"><span><i></i><strong>Mint Line</strong><span id="line-status">Planned</span></span><span id="map-note">Select a district to build</span></div>
+    </section>
+
+    <aside class="inspector" aria-label="District controls">
+      <section class="mission">
+        <div class="row"><h2>Opening day</h2><output id="progress">0 / 4</output></div>
+        <ol id="goals">
+          <li>Build both metro stations</li>
+          <li>Connect the Mint Line</li>
+          <li>Complete 40 metro trips</li>
+          <li>Serve 12 customers at a vendor</li>
+        </ol>
+      </section>
+      <section class="district">
+        <div class="district-nav" aria-label="Inspect district">
+          <button type="button" data-district="0" aria-pressed="true">Seaholm</button>
+          <button type="button" data-district="1" aria-pressed="false">Congress</button>
+        </div>
+        <div class="district-title"><div><p id="address">West 3rd Street</p><h2 id="tower-name">Seaholm Tower</h2></div><span id="levels"></span></div>
+        <div class="stats">
+          <div><span>Residents</span><strong id="residents">48</strong></div>
+          <div><span>Jobs</span><strong id="jobs">0</strong></div>
+          <div><span>Lift queue</span><strong id="queue">0</strong></div>
+        </div>
+        <div class="building" id="floors" aria-label="Tower floors"></div>
+        <div id="capacity" class="capacity"></div>
+        <div class="tabs" aria-label="Construction menu">
+          <button type="button" data-panel="floors" aria-pressed="true">Floors</button>
+          <button type="button" data-panel="utilities" aria-pressed="false">Utilities</button>
+          <button type="button" data-panel="station" aria-pressed="false">Station</button>
+        </div>
+        <div id="build-menu" class="build-menu" aria-label="Available construction"></div>
+      </section>
+      <footer class="inspector-footer"><span id="vendor-count">0 vendor sales</span><button type="button" id="reset">New game</button></footer>
+    </aside>
+
+    <nav class="toolbox" aria-label="Map construction tools">
+      <button type="button" data-tool="inspect" aria-pressed="true"><b aria-hidden="true">⌖</b><span>Inspect<small>1</small></span></button>
+      <button type="button" data-tool="station" aria-pressed="false"><b aria-hidden="true">▣</b><span>Station<small>$380k</small></span></button>
+      <button type="button" data-tool="tunnel" aria-pressed="false"><b aria-hidden="true">⛓</b><span>Tunnel<small>$520k</small></span></button>
+      <button type="button" data-tool="parking" aria-pressed="false"><b aria-hidden="true">P</b><span>Parking<small>$145k</small></span></button>
+      <p id="game-message" role="status">Build a station at each district, then connect them.</p>
+    </nav>
+  </main>
+  <dialog id="restart-dialog">
+    <form method="dialog">
+      <h2>Start a new district?</h2>
+      <p>Your current local save will be replaced.</p>
+      <div><button value="cancel" autofocus>Keep playing</button><button value="reset">Start over</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
