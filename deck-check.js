@@ -186,7 +186,10 @@ function renderBracket(){
  linkBtn.addEventListener("click",()=>copy(linkBtn,async()=>await podLink(),"Copy pod link"));
  const copyBtn=mk("button","dc-btn dc-btn-quiet","Copy text");copyBtn.type="button";
  copyBtn.addEventListener("click",()=>copy(copyBtn,async()=>await currentShareText(),"Copy text"));
- actions.append(shareBtn,linkBtn,copyBtn);root.append(actions);
+ const podBtn=mk("button","dc-btn dc-btn-quiet","👥 Pod check");podBtn.type="button";
+ podBtn.title="Compare this deck with the rest of your table";
+ podBtn.addEventListener("click",()=>dispatchEvent(new CustomEvent("deckcheck:pod",{detail:{text:canonicalText(state.commanders,entries(false).map(e=>({name:e.name,qty:e.qty})))}})));
+ actions.append(shareBtn,linkBtn,copyBtn,podBtn);root.append(actions);
  const fine=mk("p","dc-fine","Cards set the floor; how you play sets the rest, so talk it over before you play. ");
  const a=mk("a",null,"Wizards' rules, Dec 14 2026");a.href=GAME_CHANGERS_SOURCE;a.target="_blank";a.rel="noopener noreferrer";
  fine.append(a);root.append(fine);
