@@ -1224,6 +1224,7 @@ if (params.has('new')) {
   history.replaceState(null, '', `${location.pathname}?${params}`);
 }
 // ?tower=<lot> opens one of your towers straight away, for links and tests.
-const askedTower = params.get('tower');
-if (askedTower && state.holdings[askedTower]?.footprint) openTower(askedTower);
+// The lot id is taken from your own holdings, never straight from the address.
+const askedTower = Object.keys(state.holdings).find(id => id === params.get('tower'));
+if (askedTower && state.holdings[askedTower].footprint) openTower(askedTower);
 requestAnimationFrame(frame);

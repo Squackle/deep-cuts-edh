@@ -1057,6 +1057,76 @@ export function createMap(canvas) {
     }
   }
 
+  // A band painted along the sides the camera can see, from height low to high.
+  // Only the faces in sides (0: y edge, 1: x + w edge, 2: y + d edge, 3: x edge) are painted.
+  function sideBand(item, low, high, fill, sides) {
+    const { x, y, w, d } = item;
+    const top = corners(x, y, w, d, high);
+    const base = corners(x, y, w, d, low);
+    for (const side of [[1, 2], [2, 3], [3, 0], [0, 1]][camera.quarter]) {
+      if (!sides.includes(side)) continue;
+      const next = (side + 1) % 4;
+      polygon([top[side], top[next], base[next], base[side]], fill);
+    }
+  }
+
+  // The map's train is the same light rail as the tower view: two cars in the agency's colours,
+  // rounded silver cabs at both ends, a window band, the agency stripes, the line's colour on the roof.
+  function lightRail(pose, z, color) {
+    const alongX = pose.axis === 'x';
+    const length = .44;
+    const wide = .17;
+    const cab = .08;
+    const gap = .02;
+    const detail = scale() >= .28;
+    const box = (from, to, inset = 0) => alongX
+      ? { x: pose.x + from, y: pose.y - wide / 2 + inset, w: to - from, d: wide - inset * 2 }
+      : { x: pose.x - wide / 2 + inset, y: pose.y + from, w: wide - inset * 2, d: to - from };
+    const long = alongX ? [0, 2] : [1, 3];
+    const pieces = [];
+    for (const [from, to] of [[-length - gap / 2, -gap / 2], [gap / 2, length + gap / 2]]) {
+      const front = from < 0;
+      const middle = front ? [from + cab, to] : [from, to - cab];
+      const end = front ? [from, from + cab] : [to - cab, to];
+      const body = box(...middle);
+      const nose = box(...end);
+      const cabSides = [...long, alongX ? (front ? 3 : 1) : (front ? 0 : 2)];
+      const brow = box(front ? end[0] + cab * .45 : end[0], front ? end[1] : end[1] - cab * .45, .015);
+      pieces.push({ at: body, draw() {
+        block(body.x, body.y, body.w, body.d, z + 3, z + 11, ['#c9d0d4', LIVERY.body, LIVERY.shade], '#0b161a80');
+        slab(body.x + (alongX ? 0 : body.w * .3), body.y + (alongX ? body.d * .3 : 0), alongX ? body.w : body.w * .4, alongX ? body.d * .4 : body.d, z + 11.05, color);
+        if (!detail) return;
+        sideBand(body, z + 6.4, z + 8.9, LIVERY.glass, long);
+        if (LIVERY.band) sideBand(body, z + 5.1, z + 5.8, LIVERY.band, long);
+        sideBand(body, z + 4.2, z + 4.9, LIVERY.accent, long);
+        // Two doors a side, and the pantograph on the front car.
+        for (const at of [.3, .7]) {
+          const a = middle[0] + (middle[1] - middle[0]) * at;
+          sideBand(box(a - .022, a + .022), z + 3.4, z + 9.2, LIVERY.shade, long);
+          sideBand(box(a - .016, a + .016), z + 6.4, z + 8.9, LIVERY.glass, long);
+        }
+        if (front) {
+          const mid = (middle[0] + middle[1]) / 2;
+          const c = alongX ? { x: pose.x + mid, y: pose.y } : { x: pose.x, y: pose.y + mid };
+          const off = alongX ? { x: .035, y: 0 } : { x: 0, y: .035 };
+          line([project(c.x - off.x, c.y - off.y, z + 11), project(c.x, c.y, z + 12.4), project(c.x + off.x, c.y + off.y, z + 11)], '#2a3439', Math.max(1, 1.1 * scale()));
+        }
+      } });
+      // The cab: a lower silver nose under a rounded, set-back windscreen.
+      pieces.push({ at: nose, draw() {
+        block(nose.x, nose.y, nose.w, nose.d, z + 3, z + 8.6, [LIVERY.nose, LIVERY.nose, '#b9c2c7'], '#0b161a80');
+        block(brow.x, brow.y, brow.w, brow.d, z + 8.6, z + 10.6, ['#d6dcdf', LIVERY.glass, LIVERY.glass], '#0b161a60');
+        if (!detail) return;
+        sideBand(nose, z + 6.4, z + 8.2, LIVERY.glass, cabSides);
+        if (LIVERY.band) sideBand(nose, z + 5.1, z + 5.8, LIVERY.band, cabSides);
+        sideBand(nose, z + 4.2, z + 4.9, LIVERY.accent, cabSides);
+      } });
+    }
+    // Farther pieces first, so the near cab or car is drawn over the far one.
+    const near = piece => project(piece.at.x + piece.at.w / 2, piece.at.y + piece.at.d / 2, z).y;
+    pieces.sort((a, b) => near(a) - near(b)).forEach(piece => piece.draw());
+  }
+
   function backgroundBuilding(item) {
     const { x, y, w, d, h, kind } = item;
     const palettes = [
@@ -1788,16 +1858,7 @@ export function createMap(canvas) {
     }
     for (const route of state.lines) {
       if (route.depth !== settings.depth) continue;
-      const pose = trainPose(route);
-      for (const shift of [-.23, .23]) {
-        const alongX = pose.axis === 'x';
-        const w = alongX ? .43 : .17;
-        const d = alongX ? .17 : .43;
-        const car = { x: pose.x - w / 2 + (alongX ? shift : 0), y: pose.y - d / 2 + (alongX ? 0 : shift), w, d };
-        // The agency's livery on the sides, the line's colour on the roof.
-        block(car.x, car.y, car.w, car.d, z + 3, z + 11, [COLORS[route.id], LIVERY.body, LIVERY.shade], '#f1fae8');
-        windows(car, z + 6, z + 8, LIVERY.glass, 3);
-      }
+      lightRail(trainPose(route), z, COLORS[route.id]);
     }
     if (settings.rail?.length > 1) trackArt(settings.rail, z + 6, settings.railValid ? '#dcf9a3' : '#ffb38c', true);
     if (settings.rail?.length) {

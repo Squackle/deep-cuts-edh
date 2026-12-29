@@ -1,5 +1,5 @@
 {
- "labSha": "81798fa31a0cf8cd9861879d977096e2d112c475",
+ "labSha": "e1ae09c886cf18af9b91683025bb819600ce5b25",
  "bootstrap": [
   "index.html",
   "classic.html"
@@ -8,14 +8,14 @@
   "awards.mjs": "7fafb8d414c86874f57ac052bc1d56b45f9aede81bda8f1221f10d76d17a3c10",
   "boot.mjs": "e945afd6a85c4f57458670f79f7932ba79976e6f3012053161372c2300462b85",
   "cities.mjs": "3dc64dff88fa659116cd25809bf2f8d93eca08afd461cf3f21dbc47974b1c66d",
-  "city-map.mjs": "ae76b4b6ba839f323952100bc81e3bcae7674e6c53ffae5ea788775f0153533e",
+  "city-map.mjs": "c200658f3c9c18a6f3d36ce0e3731943142d5be84d420dfe09d02918749857eb",
   "city.mjs": "a713e72c57a7f13e620d2f73569e5ace80bd164a3b4a4f78f6c7cf7f5b17ee60",
   "classic.html": "8e4822be1dab92bf710c6d57dfc28b0ccb8544b1c538dc7664a8bafe94746692",
   "construction.mjs": "0c423f614f167a642a3eda88d52aeeab51fa77cc4720729862058ce11a944d76",
   "districts.mjs": "4ea9fd80d267f2c06a80feb2f96b34cc9344bc0fac2b87a94e61e55eefee6031",
   "finance.mjs": "2c0b64e8284ace566e48c520ed1d347f429dd70e0f332d4d0410ae655da9a880",
   "game.css": "27e951316cf5d3fe0b3a9f7a0ce83a120897ff3338ed9b2d7b288c00cf814ac3",
-  "game.mjs": "25a2d09eec168e35de9679bfb55ccb87f03428a3dda0341a9ed281b5a96e727c",
+  "game.mjs": "498ed9d4f03d7ede10e8e769629365ce5ea013854762dff0cac0a05793622b37",
   "icons.mjs": "d4b53fb5085aa8cc09c5eae83471a227c9c4f000f670dd262b70295cb99dc293",
   "index.html": "a36f8aff9e46a7eed267048c573304a4b81a9ade71441f6739dd74e4f53cb582",
   "livery.mjs": "c65aa26dd400aff1b837c3c8df6bb6c0312dfae34d1ab6c97f878772a41b4414",
